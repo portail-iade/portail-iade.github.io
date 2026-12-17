@@ -284,7 +284,10 @@ async function vueDossier(C, id){
     const groupes = [['Semaine', /semaine/i], ['Mois', /mois/i], ['Année', /ann[ée]e/i], ['Autres', /.*/]];
     const vus = new Set(); let h = '';
     for(const [lib, re] of groupes){
-      const l = d.fichiers.filter(f => !vus.has(f.id) && re.test(f.nom)).slice(0, lib === 'Autres' ? 50 : 1);
+      const auj = iso(new Date()), fin = n => { const m = n.match(/au (\d\d)-(\d\d)-(\d{4})/); return m ? m[3]+'-'+m[2]+'-'+m[1] : ''; };
+      let l = d.fichiers.filter(f => !vus.has(f.id) && re.test(f.nom));
+      if(lib === 'Semaine') l = l.filter((f,i) => i === 0 || fin(f.nom) >= auj).sort((a,b) => fin(a.nom).localeCompare(fin(b.nom)));
+      else if(lib !== 'Autres') l = l.slice(0, 1);
       l.forEach(f => vus.add(f.id));
       if(l.length) h += `<h2>${lib}</h2>` + l.map(ligneF).join('');
     }
