@@ -204,7 +204,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-17-11';
+const VERSION = '2026-12-17-12';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(v && v !== VERSION && sessionStorage.getItem('maj_essai') !== v){ sessionStorage.setItem('maj_essai', v); location.replace('./?v=' + encodeURIComponent(v) + location.hash); }
@@ -657,7 +657,7 @@ async function remplirAnnonces(){
       const g = await api('fichier', fg.id);
       const dat = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(g.base64), c => c.charCodeAt(0))));
       if(dat.date === auj && dat.liste && dat.liste.length)
-        h += `<div class="annonce-mini geste"><span class="pi">${ico('alerte')}</span><div><b>Midline / VVP à poser</b><small>Aujourd'hui, jusqu'à 17h</small>${dat.liste.slice().reverse().map(x => `<div class="geste-l"><b>${esc(x.heure)}</b> · ${esc(x.auteur)} : ${esc(x.texte)}</div>`).join('')}</div></div>`;
+        h += `<div class="annonce-mini geste"><span class="pi">${ico('alerte')}</span><div><b>Midline / VVP à poser</b><small>Aujourd'hui, jusqu'à 17h</small>${dat.liste.slice().reverse().map(x => `<div class="geste-l">${esc(x.texte)}</div>`).join('')}</div></div>`;
     }
     // Remarques du bas du planning : la prochaine date concernée (aujourd'hui avant 17h, sinon à partir de demain)
     await initListe();
