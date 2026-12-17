@@ -284,9 +284,9 @@ async function vueDossier(C, id){
     const groupes = [['Semaine', /semaine/i], ['Mois', /mois/i], ['Année', /ann[ée]e/i], ['Autres', /.*/]];
     const vus = new Set(); let h = '';
     for(const [lib, re] of groupes){
-      const l = d.fichiers.filter(f => !vus.has(f.id) && re.test(f.nom)).slice(0, 2);
+      const l = d.fichiers.filter(f => !vus.has(f.id) && re.test(f.nom)).slice(0, lib === 'Autres' ? 50 : 1);
       l.forEach(f => vus.add(f.id));
-      if(l.length) h += `<h2>${lib}</h2>` + l.map((f,i) => ligneF(f).replace('</b>', i===0 ? ' <small style="display:inline;color:rgb(var(--vert))">· dernière version</small></b>' : ' <small style="display:inline">· version précédente</small></b>')).join('');
+      if(l.length) h += `<h2>${lib}</h2>` + l.map(ligneF).join('');
     }
     C.innerHTML = h;
     C.querySelectorAll('.fichier').forEach(b => b.onclick = () => ouvrirFichier(b.dataset.id, b));
