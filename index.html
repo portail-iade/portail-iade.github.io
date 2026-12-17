@@ -138,7 +138,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-17-7';
+const VERSION = '2026-12-17-8';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(v && v !== VERSION && sessionStorage.getItem('maj_essai') !== v){ sessionStorage.setItem('maj_essai', v); location.replace('./?v=' + encodeURIComponent(v) + location.hash); }
@@ -370,7 +370,7 @@ function postesDuJour(p, j){
   return r;
 }
 // journée de 9h22 : case jaune, SSPI viscéral, ou SSPI ortho (colonne « IADE 9h/18h22 » du tableau Bloc ORTHO)
-function estLong(x){ return !x.decale && x.role!=='AS' && (x.surlignage==='jaune' || /sspi/i.test(x.sect) || (/ortho/i.test(x.sect) && !!x.horaire)); }
+function estLong(x){ if(x.decale) return /^\s*(11h30|12h)/i.test(x.sect); return x.role!=='AS' && (x.surlignage==='jaune' || /sspi/i.test(x.sect) || (/ortho/i.test(x.sect) && !!x.horaire)); } // 11h30 et 12h = 9h22 aussi
 function duree(x){ if(x.decale || x.role==='AS') return ''; if(/sspi/i.test(x.sect)) return '9h22'; if(x.surlignage==='jaune') return '9h22'; if(x.horaire) return ''; return '7h22'; } // SSPI (viscéral et ortho) = toujours 9h22, matin ou soir
 function enRepos(p, j, ini){ const r=(p.repos||[]).find(x=>x.date===j); return !!(r && r.initiales.includes(ini)); }
 function toutesInitiales(p){ const s=new Set(); semaineJours(p).forEach(j=>postesDuJour(p,j).forEach(x=>x.role!=='AS'&&s.add(x.initiales))); (p.repos||[]).forEach(r=>r.initiales.forEach(i=>s.add(i))); return [...s].filter(Boolean).sort(); }
@@ -431,7 +431,7 @@ async function vuePlanning(C){
       h += `<div class="sect" style="--sc:${coul(s.nom)}"><h3>${esc(s.nom)}${l&&l.salles?`<small>${esc(l.salles)} salle(s)</small>`:''}</h3><div class="puces">${ps.map(puce).join('')||'<span class="nt">Personne</span>'}</div>${l&&l.note?`<div class="nt">${esc(l.note)}</div>`:''}</div>`;
     }
     const dec = tous.filter(x=>x.decale);
-    if(dec.length) h += `<div class="sect" style="--sc:77,208,225"><h3>Horaires décalés · gardes</h3><div class="puces">${dec.map(x=>`<span class="pu ${x.initiales===ini?'moi':''} ${x.initiales===PL.vu?'vu':''}" style="--sc:${coul(x.sect)}" onclick="PL.vu=PL.vu==='${esc(x.initiales)}'?null:'${esc(x.initiales)}';afficher()">${esc(x.initiales)}<small>${esc(x.sect)}</small></span>`).join('')}</div></div>`;
+    if(dec.length) h += `<div class="sect" style="--sc:77,208,225"><h3>Horaires décalés · gardes</h3><div class="puces">${dec.map(x=>`<span class="pu ${estLong(x)?'jaune':''} ${x.initiales===ini?'moi':''} ${x.initiales===PL.vu?'vu':''}" style="--sc:${coul(x.sect)}" onclick="PL.vu=PL.vu==='${esc(x.initiales)}'?null:'${esc(x.initiales)}';afficher()">${esc(x.initiales)}<small>${esc(x.sect)}</small></span>`).join('')}</div></div>`;
     const rep=(p.repos||[]).find(x=>x.date===j);
     if(rep&&rep.initiales.length) h += `<div class="sect" style="--sc:102,187,106"><h3>Repos <small>${rep.initiales.length} personnes</small></h3><div class="puces">${rep.initiales.map(i=>`<span class="pu ${i===ini?'moi':''}" style="font-size:14px;min-width:44px;padding:4px 8px">${esc(i)}</span>`).join('')}</div></div>`;
     if(!h) h = '<div class="vide">Rien de prévu ce jour-là.</div>';
