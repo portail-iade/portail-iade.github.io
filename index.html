@@ -155,6 +155,16 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .annonce-mini b{display:block;font-size:15.5px}
 .annonce-mini small{color:var(--doux);font-size:12.5px}
 .annonce-mini p{margin:5px 0 0;font-size:14px;color:#c9d1db;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+
+.annonce-mini.epingle{border-color:rgba(var(--sarcelle),.5);background:linear-gradient(150deg,rgba(var(--sarcelle),.14),var(--carte))}
+.annonce-mini.epingle .pi{background:rgba(var(--sarcelle),.18);color:rgb(var(--sarcelle))}
+.annonce-mini.geste{border-color:rgba(var(--rouge),.6);background:linear-gradient(150deg,rgba(var(--rouge),.22),var(--carte))}
+.annonce-mini.geste .pi{background:rgba(var(--rouge),.2);color:#ff8a80}
+.annonce-mini.remarque{border-color:rgba(var(--ambre),.45)}
+.annonce-mini ul{margin:6px 0 0;padding-left:18px;font-size:14px;color:#c9d1db}
+.annonce-mini ul li{margin-bottom:4px}
+.annonce-mini .geste-l{margin-top:7px;font-size:14px;color:#e8edf3}
+.annonce-mini .geste-l b{display:inline;font-size:14px;color:#ff8a80}
 </style>
 </head>
 <body>
@@ -194,13 +204,16 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-17-10';
+const VERSION = '2026-12-17-11';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(v && v !== VERSION && sessionStorage.getItem('maj_essai') !== v){ sessionStorage.setItem('maj_essai', v); location.replace('./?v=' + encodeURIComponent(v) + location.hash); }
 }).catch(() => {});
 
 const IC = {
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5h.01"/>',
+  alerte:'<path d="M12 3.5L2.5 20h19z"/><path d="M12 10v4.5M12 17.5h.01"/>',
+  note:'<path d="M5 3.5h14v17l-7-4-7 4z"/>',
   cal:'<rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
   tel:'<path d="M5 3.5h3.5l2 5-2.5 1.6a11.5 11.5 0 0 0 5.4 5.4l1.6-2.5 5 2v3.5a2 2 0 0 1-2 2A17 17 0 0 1 3 5.5a2 2 0 0 1 2-2z"/>',
   equipe:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20.5a6.5 6.5 0 0 1 13 0"/><path d="M15.5 4.6a3.5 3.5 0 0 1 0 6.8M17.5 14a6.2 6.2 0 0 1 4 6.5"/>',
@@ -332,7 +345,7 @@ async function vueAccueil(C){
       <button onclick="location.hash='#page/antibioprophylaxie'"><span class="rd" style="--c:var(--vert)">${ico('bouclier')}</span>Antibio&shy;prophylaxie</button>
       <button onclick="location.hash='#page/doses'"><span class="rd" style="--c:var(--ambre)">${ico('calc')}</span>Calcul des doses</button>
     </div>
-    ${ann ? '<h2>Annonces</h2>' + ann + (d.annonces.length>2?`<button class="bouton-plein" onclick="location.hash='#annonces'">Toutes les annonces</button>`:'') : ''}
+    <h2>Annonces</h2><div id="annonces-dyn"></div>${ann}${d.annonces.length>2?`<button class="bouton-plein" onclick="location.hash='#annonces'">Toutes les annonces</button>`:''}
     <h2>Outils</h2>
     <div class="liste-outils">
       ${outil('--rouge','seringue','Médicaments d\'urgence','Guide pratique','#page/medicaments')}
@@ -341,6 +354,7 @@ async function vueAccueil(C){
       ${outil('--sarcelle','lien','Fiches pratiques','SFAR, Vidal…','#liens')}
     </div>`;
   remplirHero();
+  remplirAnnonces();
 }
 
 function horairesTexte(x){
@@ -617,6 +631,49 @@ async function resumePlanning(){
     if(!lignes.length) lignes = ['Rien de prévu'];
     el() && (el().innerHTML = lignes.map(esc).join('<br>'));
   }catch(e){ el() && (el().textContent = 'Ouvrir'); }
+}
+
+// ---------- Annonces automatiques ----------
+const EPINGLE = { fin: '2027-01-17', titre: 'Une erreur dans le portail ?', texte: 'Si vous constatez une erreur, merci de la signaler à Mathieu ou à Laurent.' };
+
+function datesDeNote(n, annee){
+  // « Le 21/12 », « Le 23 et 24/12 », « les 22, 23 et 24/12 » → ['AAAA-12-21', …]
+  const r = []; const re = /((?:\d{1,2}\s*(?:et|,|&|-|à)\s*)*\d{1,2})\s*\/\s*(\d{1,2})/g; let m;
+  while((m = re.exec(n))){ const mois = String(m[2]).padStart(2,'0'); m[1].split(/\D+/).filter(Boolean).forEach(j => r.push(`${annee}-${mois}-${String(j).padStart(2,'0')}`)); }
+  return r;
+}
+
+async function remplirAnnonces(){
+  const Z = document.getElementById('annonces-dyn'); if(!Z) return;
+  const maintenant = new Date(), auj = iso(maintenant), avant17 = maintenant.getHours() < 17;
+  let h = '';
+  if(auj <= EPINGLE.fin) h += `<div class="annonce-mini epingle"><span class="pi">${ico('info')}</span><div><b>${esc(EPINGLE.titre)}</b><p style="-webkit-line-clamp:unset">${esc(EPINGLE.texte)}</p></div></div>`;
+  Z.innerHTML = h;
+  try{
+    const d = await api('dossier', 'planning');
+    // Midline / VVP du jour (en direct, effacées à 17h)
+    const fg = d.fichiers.find(f => f.nom === 'alertes-gestes.json');
+    if(fg && avant17){
+      const g = await api('fichier', fg.id);
+      const dat = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(g.base64), c => c.charCodeAt(0))));
+      if(dat.date === auj && dat.liste && dat.liste.length)
+        h += `<div class="annonce-mini geste"><span class="pi">${ico('alerte')}</span><div><b>Midline / VVP à poser</b><small>Aujourd'hui, jusqu'à 17h</small>${dat.liste.slice().reverse().map(x => `<div class="geste-l"><b>${esc(x.heure)}</b> · ${esc(x.auteur)} : ${esc(x.texte)}</div>`).join('')}</div></div>`;
+    }
+    // Remarques du bas du planning : la prochaine date concernée (aujourd'hui avant 17h, sinon à partir de demain)
+    await initListe();
+    const cible = avant17 ? auj : iso(new Date(maintenant.getTime() + 864e5));
+    const parDate = {};
+    for(let i = 0; i < PL.liste.length; i++){
+      const p = await chargerSemaine(i), an = (p.du || auj).slice(0,4);
+      (p.notes || []).forEach(n => datesDeNote(n, an).forEach(dt => { if(dt >= cible) (parDate[dt] = parDate[dt] || new Set()).add(n); }));
+    }
+    const prochaine = Object.keys(parDate).sort()[0];
+    if(prochaine){
+      const dd = dloc(prochaine), lib = prochaine === auj ? "Aujourd'hui" : (prochaine === iso(new Date(maintenant.getTime()+864e5)) ? 'Demain' : dd.toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' }).replace(/^./, c => c.toUpperCase()));
+      h += `<div class="annonce-mini remarque"><span class="pi">${ico('note')}</span><div><b>Remarques du planning</b><small>${esc(lib)}</small><ul>${[...parDate[prochaine]].map(n => `<li>${esc(n)}</li>`).join('')}</ul></div></div>`;
+    }
+  }catch(e){ /* les annonces du tableau restent affichées */ }
+  Z.innerHTML = h;
 }
 
 function choisirInitiales(C, p){
