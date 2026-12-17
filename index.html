@@ -81,6 +81,7 @@ iframe.page{width:100%;border:0;border-radius:16px;background:var(--bg);height:c
 .pu small{font-weight:600;font-size:11px;color:var(--doux);margin-top:1px}
 .pu.as{background:none;border-style:dashed;font-weight:700}
 .pu.jaune{box-shadow:inset 0 -4px 0 rgb(253,216,53)}
+.pu.pedia{box-shadow:inset 0 -4px 0 rgb(66,165,245)}
 .legende{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--doux);margin:2px 2px 12px}
 .legende i{display:inline-block;width:14px;height:10px;border-radius:3px;vertical-align:-1px;margin-right:5px}
 .pu.moi{background:rgb(var(--ambre));color:#1d1400;border-color:rgb(var(--ambre))}
@@ -137,7 +138,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-17-4';
+const VERSION = '2026-12-17-5';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(v && v !== VERSION && sessionStorage.getItem('maj_essai') !== v){ sessionStorage.setItem('maj_essai', v); location.replace('./?v=' + encodeURIComponent(v) + location.hash); }
@@ -368,7 +369,7 @@ function postesDuJour(p, j){
   for(const w of p.week_end||[]) if(w.date===j) for(const [k,lib] of [['garde','Garde'],['nuit','Nuit'],['astreinte_jour','Astreinte jour'],['astreinte_nuit','Astreinte nuit']]) if(w[k]) r.push({sect:lib, initiales:w[k], role:'IADE', horaire:null, decale:true});
   return r;
 }
-function duree(x){ if(x.decale || x.role==='AS') return ''; if(x.surlignage==='jaune') return '9h22'; if(x.horaire) return ''; return '7h30'; }
+function duree(x){ if(x.decale || x.role==='AS') return ''; if(x.surlignage==='jaune') return '9h22'; if(x.horaire) return ''; return '7h22'; }
 function enRepos(p, j, ini){ const r=(p.repos||[]).find(x=>x.date===j); return !!(r && r.initiales.includes(ini)); }
 function toutesInitiales(p){ const s=new Set(); semaineJours(p).forEach(j=>postesDuJour(p,j).forEach(x=>x.role!=='AS'&&s.add(x.initiales))); (p.repos||[]).forEach(r=>r.initiales.forEach(i=>s.add(i))); return [...s].filter(Boolean).sort(); }
 
@@ -407,7 +408,7 @@ async function vuePlanning(C){
         const x = mes[0]; sc = coul(x.sect);
         titre = mes.map(m=>m.sect).join(' + ');
         const coll = postesDuJour(p,j).filter(y=>y.sect===x.sect && y.initiales!==ini).map(y=>y.initiales);
-        detail = [x.horaire, duree(x) ? 'journée de ' + duree(x) : '', x.note, coll.length?'avec '+coll.join(', '):''].filter(Boolean).join(' · ');
+        detail = [x.horaire, duree(x) ? (duree(x)==='9h22' ? '9h22 : 7h30→16h42 ou 8h→17h12' : '7h22 : 7h30→14h52 ou 8h→15h22') : '', x.surlignage==='bleu' ? 'pédiatrie' : '', x.note, coll.length?'avec '+coll.join(', '):''].filter(Boolean).join(' · ');
       } else if(enRepos(p,j,ini)){ titre='Repos'; detail=''; sc='102,187,106'; }
       else if(mj){ titre=mj.texte; detail=''; sc='255,179,0'; }
       else { titre='—'; detail='Rien sur ta ligne ce jour-là'; sc='60,66,76'; }
@@ -416,7 +417,7 @@ async function vuePlanning(C){
   } else {
     const barreJ = `<div class="jours">${jours.map(j=>{ const d=dloc(j); const moi=postesDuJour(p,j).some(x=>x.initiales===ini); return `<button class="${j===PL.jour?'on':''} ${j===auj?'auj':''} ${moi?'moi':''}" onclick="PL.jour='${j}';afficher()"><small>${JS[d.getDay()]}</small><b>${d.getDate()}</b></button>`; }).join('')}</div>`;
     const j = PL.jour, tous = postesDuJour(p,j);
-    const puce = x => { const s=[x.role==='AS'?'AS':'', x.horaire, duree(x)].filter(Boolean).join(' · '); return `<span class="pu ${x.role==='AS'?'as':''} ${x.surlignage==='jaune'?'jaune':''} ${x.initiales===ini?'moi':''} ${x.initiales===PL.vu?'vu':''}" onclick="PL.vu=PL.vu==='${esc(x.initiales)}'?null:'${esc(x.initiales)}';afficher()">${esc(x.initiales)}${s?`<small>${esc(s)}</small>`:''}</span>`; };
+    const puce = x => { const s=[x.role==='AS'?'AS':'', x.horaire, duree(x), x.surlignage==='bleu'?'pédia':''].filter(Boolean).join(' · '); return `<span class="pu ${x.role==='AS'?'as':''} ${x.surlignage==='jaune'?'jaune':''} ${x.surlignage==='bleu'?'pedia':''} ${x.initiales===ini?'moi':''} ${x.initiales===PL.vu?'vu':''}" onclick="PL.vu=PL.vu==='${esc(x.initiales)}'?null:'${esc(x.initiales)}';afficher()">${esc(x.initiales)}${s?`<small>${esc(s)}</small>`:''}</span>`; };
     const mj=(p.mention_jour||[]).find(x=>x.date===j);
     let h = mj?`<div class="alerte-note">${esc(mj.texte)}</div>`:'';
     const dd = dloc(j), jj = String(dd.getDate()).padStart(2,'0')+'/'+String(dd.getMonth()+1).padStart(2,'0');
@@ -432,7 +433,7 @@ async function vuePlanning(C){
     const rep=(p.repos||[]).find(x=>x.date===j);
     if(rep&&rep.initiales.length) h += `<div class="sect" style="--sc:102,187,106"><h3>Repos <small>${rep.initiales.length} personnes</small></h3><div class="puces">${rep.initiales.map(i=>`<span class="pu ${i===ini?'moi':''}" style="font-size:14px;min-width:44px;padding:4px 8px">${esc(i)}</span>`).join('')}</div></div>`;
     if(!h) h = '<div class="vide">Rien de prévu ce jour-là.</div>';
-    const leg = `<div class="legende"><span><i style="background:rgba(154,165,177,.3);box-shadow:inset 0 -3px 0 rgb(253,216,53)"></i>jaune sur la feuille = 9h22</span><span><i style="background:rgba(154,165,177,.3)"></i>sans couleur = 7h30</span><span><i style="border:1px dashed #9aa5b1"></i>AS</span></div>`;
+    const leg = `<div class="legende"><span><i style="background:rgba(154,165,177,.3);box-shadow:inset 0 -3px 0 rgb(253,216,53)"></i>jaune = 9h22</span><span><i style="background:rgba(154,165,177,.3)"></i>sans couleur = 7h22</span><span><i style="background:rgba(154,165,177,.3);box-shadow:inset 0 -3px 0 rgb(66,165,245)"></i>bleu = pédiatrie</span><span><i style="border:1px dashed #9aa5b1"></i>AS</span></div>`;
     corps = barreJ + leg + h;
   }
   const orig = PL.images.length ? `<button class="bouton-plein" onclick="location.hash='#dossier/planning'">Voir la feuille d'origine (photo)</button>` : '';
