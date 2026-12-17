@@ -56,6 +56,45 @@ iframe.page{width:100%;border:0;border-radius:16px;background:var(--bg);height:c
 .msg{background:rgba(var(--rouge),.14);border:1px solid rgba(var(--rouge),.5);border-radius:14px;padding:12px;margin-top:14px;font-size:15px}
 .charge{color:var(--doux);text-align:center;padding:40px 0}
 .lien-ext{display:block;text-decoration:none;color:inherit}
+
+/* ---------- Planning ---------- */
+.seg{display:flex;gap:6px;background:var(--carte);border:1px solid var(--ligne);border-radius:16px;padding:5px;margin:4px 0 12px}
+.seg button{flex:1;border:0;background:none;padding:10px 6px;border-radius:12px;font-weight:700;font-size:15px;color:var(--doux);cursor:pointer}
+.seg button.on{background:rgba(var(--sarcelle),.2);color:#fff;box-shadow:inset 0 0 0 1px rgba(var(--sarcelle),.55)}
+.semnav{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.semnav b{flex:1;text-align:center;font-size:15px}
+.semnav button{width:40px;height:40px;border-radius:12px;border:1px solid var(--ligne);background:var(--carte);font-size:18px;cursor:pointer}
+.semnav button:disabled{opacity:.3}
+.jours{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.jours button{flex:none;min-width:58px;border:1px solid var(--ligne);background:var(--carte);border-radius:14px;padding:7px 8px;cursor:pointer;text-align:center}
+.jours button small{display:block;color:var(--doux);font-size:11.5px;text-transform:uppercase;letter-spacing:.05em}
+.jours button b{font-size:19px}
+.jours button.on{background:rgba(var(--sarcelle),.22);border-color:rgba(var(--sarcelle),.7)}
+.jours button.auj b{color:rgb(var(--sarcelle))}
+.jours button.moi::after{content:'';display:block;width:6px;height:6px;border-radius:3px;background:rgb(var(--ambre));margin:3px auto 0}
+.sect{background:var(--carte);border:1px solid var(--ligne);border-left:5px solid rgb(var(--sc));border-radius:16px;padding:11px 13px;margin-bottom:10px}
+.sect.vide{opacity:.45}
+.sect h3{margin:0 0 8px;font-size:14px;letter-spacing:.05em;text-transform:uppercase;color:rgb(var(--sc));display:flex;gap:8px;align-items:baseline}
+.sect h3 small{color:var(--doux);font-weight:600;text-transform:none;letter-spacing:0;font-size:12.5px}
+.puces{display:flex;flex-wrap:wrap;gap:7px}
+.pu{display:inline-flex;flex-direction:column;align-items:center;min-width:52px;padding:6px 10px;border-radius:12px;background:rgba(var(--sc),.16);border:1px solid rgba(var(--sc),.45);font-weight:800;font-size:16px;cursor:pointer}
+.pu small{font-weight:600;font-size:11px;color:var(--doux);margin-top:1px}
+.pu.as{background:none;border-style:dashed;font-weight:700}
+.pu.moi{background:rgb(var(--ambre));color:#1d1400;border-color:rgb(var(--ambre))}
+.pu.moi small{color:#4a3800}
+.pu.vu{outline:2px solid #fff}
+.nt{margin-top:8px;font-size:13px;color:var(--doux)}
+.mj{display:flex;align-items:center;gap:12px;background:var(--carte);border:1px solid var(--ligne);border-radius:16px;padding:12px 14px;margin-bottom:8px}
+.mj .d{flex:none;width:52px;text-align:center}
+.mj .d small{display:block;color:var(--doux);font-size:11.5px;text-transform:uppercase}
+.mj .d b{font-size:21px}
+.mj .p{flex:1;min-width:0}
+.mj .p b{display:block;font-size:16.5px}
+.mj .p span{color:var(--doux);font-size:13.5px}
+.mj.auj{border-color:rgba(var(--sarcelle),.7)}
+.mj .tag{flex:none;width:12px;align-self:stretch;border-radius:6px;background:rgb(var(--sc))}
+.alerte-note{background:rgba(var(--ambre),.1);border:1px solid rgba(var(--ambre),.4);border-radius:14px;padding:10px 12px;font-size:14px;margin-bottom:10px}
+.bouton-plein{width:100%;padding:14px;border-radius:16px;border:1px solid rgba(var(--sarcelle),.5);background:rgba(var(--sarcelle),.14);font-weight:700;cursor:pointer;margin-top:6px}
 </style>
 </head>
 <body>
@@ -156,6 +195,7 @@ async function afficher(){
     if(vue === 'annuaire') return vueAnnuaire(C);
     if(vue === 'page') return vuePage(C, id);
     if(vue === 'dossier') return vueDossier(C, id);
+    if(vue === 'planning') return vuePlanning(C, id);
     if(vue === 'annonces') return vueAnnonces(C);
     if(vue === 'liens') return vueLiens(C);
     location.hash = 'accueil';
@@ -165,7 +205,7 @@ async function afficher(){
 const TUILES = {
   urgence:   { ic:'❤', c:'--rouge',    t:'Arrêt cardiaque / ACAR', d:'Aides cognitives SFAR', lien:'https://sfar.org/espace-professionel-anesthesiste-reanimateur/outils-professionnels/boite-a-outils/aides-cognitives-en-anesthesie-reanimation/' },
   annuaire:  { ic:'☎', c:'--sarcelle', t:'Annuaire', d:'Numéros du bloc et de l\'hôpital', h:'#annuaire' },
-  planning:  { ic:'▦', c:'--bleu',     t:'Planning', d:'Dernier planning IADE', h:'#dossier/planning' },
+  planning:  { ic:'▦', c:'--bleu',     t:'Planning', d:'Ma semaine et toute l\'équipe', h:'#planning' },
   antibio:   { ic:'✚', c:'--vert',     t:'Antibioprophylaxie', d:'Par chirurgie', h:'#page/antibioprophylaxie' },
   medic:     { ic:'⚕', c:'--rouge',    t:'Médicaments d\'urgence', d:'Guide pratique', h:'#page/medicaments' },
   doses:     { ic:'⚖', c:'--ambre',    t:'Calcul des doses', d:'Selon le poids', h:'#page/doses' },
@@ -231,6 +271,7 @@ async function vueDossier(C, id){
   barre(titres[id] || 'Documents', 'Touche un document pour l\'ouvrir', true);
   C.innerHTML = '<div class="charge">Chargement…</div>';
   const d = await api('dossier', id);
+  d.fichiers = d.fichiers.filter(f => !/\.json$/i.test(f.nom));
   if(!d.fichiers.length){ C.innerHTML = '<div class="vide">Aucun document pour le moment.</div>'; return; }
   C.innerHTML = d.fichiers.map(f => `<button class="fichier" data-id="${esc(f.id)}"><span style="font-size:24px">${f.type.includes('pdf')?'📄':f.type.includes('image')?'🖼':'📎'}</span><span><b>${esc(f.nom.replace(/\.[^.]+$/,''))}</b><small>Mis à jour le ${new Date(f.modifie).toLocaleDateString('fr-FR')}</small></span></button>`).join('');
   C.querySelectorAll('.fichier').forEach(b => b.onclick = () => ouvrirFichier(b.dataset.id, b));
@@ -263,6 +304,97 @@ async function vueLiens(C){
     html += `<a class="carte lien-ext" style="margin-bottom:8px" href="${esc(x['URL'])}" target="_blank" rel="noopener"><div class="ic" style="--c:var(--sarcelle)">↗</div><div><div class="t">${esc(x['Titre'])}</div>${x['Description']?`<div class="d">${esc(x['Description'])}</div>`:''}</div></a>`;
   }
   C.innerHTML = html || '<div class="vide">Aucun lien.</div>';
+}
+
+// ---------- Planning de l'équipe (lu automatiquement sur la feuille du planning) ----------
+const COUL = [[/visc/i,'229,57,53'],[/sspi/i,'149,117,205'],[/ortho/i,'102,187,106'],[/orl|oph/i,'253,216,53'],[/endo/i,'30,136,229'],
+  [/^ri|midl/i,'100,181,246'],[/mater/i,'244,143,177'],[/cardio/i,'255,179,0'],[/interv/i,'251,140,0'],[/nuit/i,'120,144,156'],
+  [/astreinte/i,'239,83,80'],[/garde/i,'38,198,218'],[/11h|12h|14h/i,'77,208,225'],[/repos/i,'102,187,106']];
+const coul = n => (COUL.find(c => c[0].test(n)) || [0,'154,165,177'])[1];
+const JS = ['Di','Lu','Ma','Me','Je','Ve','Sa'];
+const dloc = s => new Date(s + 'T12:00:00');
+const iso = d => d.toISOString().slice(0,10);
+let PL = { liste:null, idx:0, data:{}, jour:null, mode: localStorage.getItem('pl_mode') || 'moi', vu:null };
+
+function semaineJours(p){ const r=[]; for(let d=dloc(p.du); d<=dloc(p.au); d.setDate(d.getDate()+1)) r.push(iso(d)); return r; }
+function postesDuJour(p, j){
+  const r = [];
+  for(const s of p.secteurs||[]) for(const l of s.lignes||[]) if(l.date===j) for(const x of l.postes||[]) r.push({sect:s.nom, ...x, note:l.note, salles:l.salles});
+  for(const h of p.horaires||[]) for(const l of h.lignes||[]) if(l.date===j && l.initiales) r.push({sect:h.nom, initiales:l.initiales, role:'IADE', horaire:null, decale:true});
+  for(const w of p.week_end||[]) if(w.date===j) for(const [k,lib] of [['garde','Garde'],['nuit','Nuit'],['astreinte_jour','Astreinte jour'],['astreinte_nuit','Astreinte nuit']]) if(w[k]) r.push({sect:lib, initiales:w[k], role:'IADE', horaire:null, decale:true});
+  return r;
+}
+function enRepos(p, j, ini){ const r=(p.repos||[]).find(x=>x.date===j); return !!(r && r.initiales.includes(ini)); }
+function toutesInitiales(p){ const s=new Set(); semaineJours(p).forEach(j=>postesDuJour(p,j).forEach(x=>x.role!=='AS'&&s.add(x.initiales))); (p.repos||[]).forEach(r=>r.initiales.forEach(i=>s.add(i))); return [...s].filter(Boolean).sort(); }
+
+async function chargerSemaine(i){
+  const f = PL.liste[i];
+  if(!PL.data[f.id]){ const d = await api('fichier', f.id); PL.data[f.id] = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(d.base64), c=>c.charCodeAt(0)))); }
+  return PL.data[f.id];
+}
+
+async function vuePlanning(C){
+  barre('Planning', 'Lu automatiquement sur la feuille du planning', true);
+  C.innerHTML = '<div class="charge">Chargement…</div>';
+  if(!PL.liste){
+    const d = await api('dossier', 'planning');
+    PL.liste = d.fichiers.filter(f => /\.json$/i.test(f.nom)).sort((a,b) => b.nom.localeCompare(a.nom)); // nom = … du AAAA-MM-JJ
+    PL.images = d.fichiers.filter(f => !/\.json$/i.test(f.nom));
+    const auj = iso(new Date());
+    PL.idx = 0;
+    for(let i=0;i<PL.liste.length;i++){ const m = PL.liste[i].nom.match(/(\d{4}-\d\d-\d\d)_(\d{4}-\d\d-\d\d)/); if(m && m[1]<=auj && auj<=m[2]){ PL.idx=i; break; } }
+  }
+  if(!PL.liste.length){ C.innerHTML = '<div class="vide">Aucun planning lu pour le moment.<br>Il apparaîtra ici dès le prochain planning reçu.</div>' + (PL.images.length?'<button class="bouton-plein" onclick="location.hash=\'#dossier/planning\'">Voir les plannings (photos)</button>':''); return; }
+  const p = await chargerSemaine(PL.idx);
+  const jours = semaineJours(p), auj = iso(new Date());
+  if(!PL.jour || !jours.includes(PL.jour)) PL.jour = jours.includes(auj) ? auj : jours[0];
+  let ini = localStorage.getItem('pl_ini') || '';
+  if(!ini){ return choisirInitiales(C, p); }
+  const nav = `<div class="semnav"><button ${PL.idx>=PL.liste.length-1?'disabled':''} onclick="PL.idx++;PL.jour=null;afficher()">‹</button><b>${esc(p.titre||'')}</b><button ${PL.idx<=0?'disabled':''} onclick="PL.idx--;PL.jour=null;afficher()">›</button></div>`;
+  const seg = `<div class="seg"><button class="${PL.mode==='moi'?'on':''}" onclick="PL.mode='moi';localStorage.setItem('pl_mode','moi');afficher()">Ma semaine</button><button class="${PL.mode==='jour'?'on':''}" onclick="PL.mode='jour';localStorage.setItem('pl_mode','jour');afficher()">L'équipe</button></div>`;
+  let corps = '';
+  if(PL.mode==='moi'){
+    corps = jours.map(j => {
+      const d = dloc(j), mes = postesDuJour(p,j).filter(x=>x.initiales===ini), mj=(p.mention_jour||[]).find(x=>x.date===j);
+      let titre, detail, sc;
+      if(mes.length){
+        const x = mes[0]; sc = coul(x.sect);
+        titre = mes.map(m=>m.sect).join(' + ');
+        const coll = postesDuJour(p,j).filter(y=>y.sect===x.sect && y.initiales!==ini).map(y=>y.initiales);
+        detail = [x.horaire, x.note, coll.length?'avec '+coll.join(', '):''].filter(Boolean).join(' · ');
+      } else if(enRepos(p,j,ini)){ titre='Repos'; detail=''; sc='102,187,106'; }
+      else if(mj){ titre=mj.texte; detail=''; sc='255,179,0'; }
+      else { titre='—'; detail='Rien sur ta ligne ce jour-là'; sc='60,66,76'; }
+      return `<div class="mj ${j===auj?'auj':''}" style="--sc:${sc}" onclick="PL.mode='jour';PL.jour='${j}';afficher()"><div class="tag"></div><div class="d"><small>${JS[d.getDay()]}</small><b>${d.getDate()}</b></div><div class="p"><b>${esc(titre)}</b><span>${esc(detail)}</span></div></div>`;
+    }).join('') + `<button class="bouton-plein" onclick="localStorage.removeItem('pl_ini');afficher()">Initiales : ${esc(ini)} · changer</button>`;
+  } else {
+    const barreJ = `<div class="jours">${jours.map(j=>{ const d=dloc(j); const moi=postesDuJour(p,j).some(x=>x.initiales===ini); return `<button class="${j===PL.jour?'on':''} ${j===auj?'auj':''} ${moi?'moi':''}" onclick="PL.jour='${j}';afficher()"><small>${JS[d.getDay()]}</small><b>${d.getDate()}</b></button>`; }).join('')}</div>`;
+    const j = PL.jour, tous = postesDuJour(p,j);
+    const puce = x => `<span class="pu ${x.role==='AS'?'as':''} ${x.initiales===ini?'moi':''} ${x.initiales===PL.vu?'vu':''}" onclick="PL.vu=PL.vu==='${esc(x.initiales)}'?null:'${esc(x.initiales)}';afficher()">${esc(x.initiales)}${x.horaire||x.role==='AS'?`<small>${esc([x.role==='AS'?'AS':'',x.horaire].filter(Boolean).join(' '))}</small>`:''}</span>`;
+    const mj=(p.mention_jour||[]).find(x=>x.date===j);
+    let h = mj?`<div class="alerte-note">${esc(mj.texte)}</div>`:'';
+    const dd = dloc(j), jj = String(dd.getDate()).padStart(2,'0')+'/'+String(dd.getMonth()+1).padStart(2,'0');
+    (p.notes||[]).filter(n=>n.includes(jj)||n.includes(String(dd.getDate())+'/')).forEach(n=> h += `<div class="alerte-note">${esc(n)}</div>`);
+    const blocs = {}; tous.filter(x=>!x.decale).forEach(x=>(blocs[x.sect]=blocs[x.sect]||[]).push(x));
+    for(const s of p.secteurs||[]){
+      const l=(s.lignes||[]).find(x=>x.date===j); const ps=blocs[s.nom]||[];
+      if(!ps.length && !(l&&l.note)) continue;
+      h += `<div class="sect" style="--sc:${coul(s.nom)}"><h3>${esc(s.nom)}${l&&l.salles?`<small>${esc(l.salles)} salle(s)</small>`:''}</h3><div class="puces">${ps.map(puce).join('')||'<span class="nt">Personne</span>'}</div>${l&&l.note?`<div class="nt">${esc(l.note)}</div>`:''}</div>`;
+    }
+    const dec = tous.filter(x=>x.decale);
+    if(dec.length) h += `<div class="sect" style="--sc:77,208,225"><h3>Horaires décalés · gardes</h3><div class="puces">${dec.map(x=>`<span class="pu ${x.initiales===ini?'moi':''} ${x.initiales===PL.vu?'vu':''}" style="--sc:${coul(x.sect)}" onclick="PL.vu=PL.vu==='${esc(x.initiales)}'?null:'${esc(x.initiales)}';afficher()">${esc(x.initiales)}<small>${esc(x.sect)}</small></span>`).join('')}</div></div>`;
+    const rep=(p.repos||[]).find(x=>x.date===j);
+    if(rep&&rep.initiales.length) h += `<div class="sect" style="--sc:102,187,106"><h3>Repos <small>${rep.initiales.length} personnes</small></h3><div class="puces">${rep.initiales.map(i=>`<span class="pu ${i===ini?'moi':''}" style="font-size:14px;min-width:44px;padding:4px 8px">${esc(i)}</span>`).join('')}</div></div>`;
+    if(!h) h = '<div class="vide">Rien de prévu ce jour-là.</div>';
+    corps = barreJ + h;
+  }
+  const orig = PL.images.length ? `<button class="bouton-plein" onclick="location.hash='#dossier/planning'">Voir la feuille d'origine (photo)</button>` : '';
+  C.innerHTML = nav + seg + corps + orig;
+}
+
+function choisirInitiales(C, p){
+  const l = toutesInitiales(p);
+  C.innerHTML = `<h1 style="font-size:22px">Qui es-tu ?</h1><div class="sous">Touche tes initiales telles qu'elles apparaissent sur le planning. Tu pourras les changer plus tard.</div><div class="puces">${l.map(i=>`<span class="pu" style="--sc:38,198,218;min-width:64px;padding:10px" onclick="localStorage.setItem('pl_ini','${esc(i)}');afficher()">${esc(i)}</span>`).join('')}</div>`;
 }
 
 initGoogle();
