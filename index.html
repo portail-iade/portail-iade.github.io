@@ -204,10 +204,12 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-17-13';
+const VERSION = '2026-12-17-14';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
-  if(v && v !== VERSION && sessionStorage.getItem('maj_essai') !== v){ sessionStorage.setItem('maj_essai', v); location.replace('./?v=' + encodeURIComponent(v) + location.hash); }
+  if(!v || v === VERSION) return;
+  const k = 'maj_' + v, n = +(sessionStorage.getItem(k) || 0);   // jusqu'à 3 essais (le serveur peut mettre quelques minutes à se mettre à jour)
+  if(n < 3){ sessionStorage.setItem(k, n + 1); location.replace('./?v=' + encodeURIComponent(v) + '&t=' + Date.now() + location.hash); }
 }).catch(() => {});
 
 const IC = {
