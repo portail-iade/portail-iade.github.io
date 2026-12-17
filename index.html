@@ -95,6 +95,12 @@ iframe.page{width:100%;border:0;border-radius:16px;background:var(--bg);height:c
 .mj .tag{flex:none;width:12px;align-self:stretch;border-radius:6px;background:rgb(var(--sc))}
 .alerte-note{background:rgba(var(--ambre),.1);border:1px solid rgba(var(--ambre),.4);border-radius:14px;padding:10px 12px;font-size:14px;margin-bottom:10px}
 .bouton-plein{width:100%;padding:14px;border-radius:16px;border:1px solid rgba(var(--sarcelle),.5);background:rgba(var(--sarcelle),.14);font-weight:700;cursor:pointer;margin-top:6px}
+.visio{position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column}
+.visio-barre{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:#0a0c0f}
+.visio-barre b{flex:1;font-size:15px}
+.visio-zone{flex:1;overflow:auto;touch-action:pan-x pan-y pinch-zoom}
+.visio-zone img{width:100%;height:auto;display:block}
+@media (orientation:portrait){.visio-zone img{width:250%;max-width:none}}
 </style>
 </head>
 <body>
@@ -273,10 +279,35 @@ async function vueDossier(C, id){
   const d = await api('dossier', id);
   d.fichiers = d.fichiers.filter(f => !/\.json$/i.test(f.nom));
   if(!d.fichiers.length){ C.innerHTML = '<div class="vide">Aucun document pour le moment.</div>'; return; }
+  const ligneF = f => `<button class="fichier" data-id="${esc(f.id)}" data-type="${esc(f.type)}"><span style="font-size:24px">${f.type.includes('pdf')?'📄':f.type.includes('image')?'🖼':'📎'}</span><span><b>${esc(f.nom.replace(/\.[^.]+$/,''))}</b><small>Reçu le ${new Date(f.modifie).toLocaleDateString('fr-FR')}</small></span></button>`;
+  if(id === 'planning'){
+    const groupes = [['Semaine', /semaine/i], ['Mois', /mois/i], ['Année', /ann[ée]e/i], ['Autres', /.*/]];
+    const vus = new Set(); let h = '';
+    for(const [lib, re] of groupes){
+      const l = d.fichiers.filter(f => !vus.has(f.id) && re.test(f.nom)).slice(0, 2);
+      l.forEach(f => vus.add(f.id));
+      if(l.length) h += `<h2>${lib}</h2>` + l.map((f,i) => ligneF(f).replace('</b>', i===0 ? ' <small style="display:inline;color:rgb(var(--vert))">· dernière version</small></b>' : ' <small style="display:inline">· version précédente</small></b>')).join('');
+    }
+    C.innerHTML = h;
+    C.querySelectorAll('.fichier').forEach(b => b.onclick = () => ouvrirFichier(b.dataset.id, b));
+    return;
+  }
   C.innerHTML = d.fichiers.map(f => `<button class="fichier" data-id="${esc(f.id)}"><span style="font-size:24px">${f.type.includes('pdf')?'📄':f.type.includes('image')?'🖼':'📎'}</span><span><b>${esc(f.nom.replace(/\.[^.]+$/,''))}</b><small>Mis à jour le ${new Date(f.modifie).toLocaleDateString('fr-FR')}</small></span></button>`).join('');
   C.querySelectorAll('.fichier').forEach(b => b.onclick = () => ouvrirFichier(b.dataset.id, b));
 }
 async function ouvrirFichier(id, bouton){
+  const typ = bouton.dataset.type || '';
+  if(!typ.includes('pdf')){
+    bouton.style.opacity = .5;
+    try{
+      const d = await api('fichier', id);
+      const v = document.createElement('div'); v.className = 'visio';
+      v.innerHTML = `<div class="visio-barre"><b>${esc(d.nom.replace(/\.[^.]+$/,''))}</b><button class="rond" aria-label="Fermer">✕</button></div><div class="visio-zone"><img alt="" src="data:${esc(d.type.includes('image')?d.type:'image/jpeg')};base64,${d.base64}"></div>`;
+      v.querySelector('button').onclick = () => v.remove();
+      document.body.appendChild(v);
+    }catch(e){ alert('Impossible d\'ouvrir : ' + e.message); }
+    bouton.style.opacity = 1; return;
+  }
   const fen = window.open('', '_blank');
   bouton.style.opacity = .5;
   try{
