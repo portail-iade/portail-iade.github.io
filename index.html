@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0c0f">
+<meta name="robots" content="noindex,nofollow">
+<title>Portail IADE</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+:root{--bg:#0a0c0f;--carte:#181c22;--carte2:#20252d;--ligne:rgba(255,255,255,.08);--txt:#eef1f6;--doux:#9aa5b1;
+--bleu:66,165,245;--rouge:229,57,53;--vert:102,187,106;--ambre:255,179,0;--violet:149,117,205;--sarcelle:38,198,218}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding:env(safe-area-inset-top) 14px calc(24px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit}
+.cache{display:none!important}
+header.barre{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:10px;padding:12px 0}
+header.barre .logo{width:40px;height:40px;border-radius:12px;background:rgba(var(--sarcelle),.18);border:1px solid rgba(var(--sarcelle),.5);display:grid;place-items:center;font-weight:800;color:rgb(var(--sarcelle))}
+header.barre .titre{flex:1;min-width:0}
+header.barre .titre b{display:block;font-size:17px}
+header.barre .titre small{color:var(--doux);font-size:13px}
+.rond{width:42px;height:42px;border-radius:14px;border:1px solid var(--ligne);background:var(--carte);display:grid;place-items:center;font-size:18px;cursor:pointer}
+h1{font-size:26px;margin:6px 0 2px}
+.sous{color:var(--doux);font-size:14px;margin-bottom:16px}
+h2{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--doux);margin:22px 4px 10px}
+.carte{background:var(--carte);border:1px solid var(--ligne);border-radius:20px;padding:16px;display:flex;gap:14px;align-items:center;cursor:pointer;text-align:left;width:100%}
+.carte .ic{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:rgba(var(--c),.16);border:1px solid rgba(var(--c),.45)}
+.carte .t{font-weight:700;font-size:16.5px}
+.carte .d{color:var(--doux);font-size:13.5px;margin-top:2px}
+.carte.vertical{flex-direction:column;align-items:flex-start;gap:10px;min-height:138px}
+.grille{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pile{display:grid;gap:12px}
+.alerte{background:linear-gradient(160deg,rgba(var(--rouge),.28),rgba(var(--rouge),.08));border-color:rgba(var(--rouge),.6)}
+.annonce{background:var(--carte);border:1px solid var(--ligne);border-left:4px solid rgb(var(--ambre));border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.annonce b{display:block}
+.annonce small{color:var(--doux)}
+.annonce p{margin:6px 0 0;white-space:pre-wrap;font-size:15px}
+.recherche{position:sticky;top:66px;z-index:4;background:var(--bg);padding:4px 0 10px}
+.recherche input{width:100%;padding:14px 16px;border-radius:16px;border:1.5px solid rgba(var(--sarcelle),.5);background:var(--carte);color:var(--txt);font:inherit}
+.rub{font-size:12px;letter-spacing:.08em;color:rgb(var(--sarcelle));margin:16px 4px 6px;font-weight:700}
+.num{display:flex;align-items:center;gap:10px;background:var(--carte);border:1px solid var(--ligne);border-radius:14px;padding:11px 14px;margin-bottom:6px}
+.num .n{flex:1;min-width:0}
+.num .n small{display:block;color:var(--doux);font-size:12.5px}
+.num a{flex:none;text-decoration:none;color:#06222a;background:rgb(var(--sarcelle));font-weight:800;border-radius:12px;padding:8px 12px;font-size:16px}
+.vide{color:var(--doux);text-align:center;padding:30px 10px}
+iframe.page{width:100%;border:0;border-radius:16px;background:var(--bg);height:calc(100vh - 90px)}
+.fichier{display:flex;align-items:center;gap:12px;background:var(--carte);border:1px solid var(--ligne);border-radius:16px;padding:12px 14px;margin-bottom:8px;cursor:pointer;width:100%;text-align:left}
+.fichier small{display:block;color:var(--doux);font-size:12.5px}
+.connexion{min-height:80vh;display:grid;place-items:center;text-align:center}
+.connexion .boite{max-width:360px}
+.connexion p{color:var(--doux)}
+#gbouton{display:flex;justify-content:center;margin:22px 0}
+.msg{background:rgba(var(--rouge),.14);border:1px solid rgba(var(--rouge),.5);border-radius:14px;padding:12px;margin-top:14px;font-size:15px}
+.charge{color:var(--doux);text-align:center;padding:40px 0}
+.lien-ext{display:block;text-decoration:none;color:inherit}
+</style>
+</head>
+<body>
+
+<!-- Écran de connexion -->
+<section id="ecran-connexion" class="connexion">
+  <div class="boite">
+    <div class="logo" style="width:72px;height:72px;margin:0 auto 14px;border-radius:22px;display:grid;place-items:center;font:800 26px system-ui;background:rgba(38,198,218,.18);border:1px solid rgba(38,198,218,.5);color:#26c6da">IADE</div>
+    <h1>Portail IADE</h1>
+    <p>Accès réservé à l'équipe IADE.<br>Connecte-toi avec ton compte Google.</p>
+    <div id="gbouton"></div>
+    <div id="msg-connexion"></div>
+  </div>
+</section>
+
+<!-- Application -->
+<section id="appli" class="cache">
+  <header class="barre">
+    <button class="rond cache" id="bt-retour" aria-label="Retour">←</button>
+    <div class="logo" id="logo">IADE</div>
+    <div class="titre"><b id="titre-barre">Portail IADE</b><small id="sous-barre"></small></div>
+    <button class="rond" id="bt-sortir" aria-label="Se déconnecter" title="Se déconnecter">⎋</button>
+  </header>
+  <main id="contenu"></main>
+</section>
+
+<script>
+// ====== À REMPLIR (voir GUIDE-INSTALLATION.md) ======
+const CLIENT_ID = 'A_REMPLIR.apps.googleusercontent.com';
+const API_URL = 'https://script.google.com/macros/s/A_REMPLIR/exec';
+// =====================================================
+
+let jeton = sessionStorage.getItem('jeton') || '';
+let moi = null;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ---------- Connexion Google ----------
+function jetonValide(j){
+  try{ const p = JSON.parse(atob(j.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))); return p.exp*1000 > Date.now()+60000; }catch(e){ return false; }
+}
+function initGoogle(){
+  if(!window.google || !google.accounts){ return setTimeout(initGoogle, 200); }
+  google.accounts.id.initialize({ client_id: CLIENT_ID, callback: r => { jeton = r.credential; sessionStorage.setItem('jeton', jeton); demarrer(); }, auto_select: true, cancel_on_tap_outside: false });
+  google.accounts.id.renderButton($('#gbouton'), { theme:'filled_black', size:'large', shape:'pill', text:'signin_with', locale:'fr' });
+  if(jeton && jetonValide(jeton)) demarrer(); else google.accounts.id.prompt();
+}
+function deconnecter(msg){
+  jeton=''; moi=null; sessionStorage.removeItem('jeton');
+  if(window.google) google.accounts.id.disableAutoSelect();
+  $('#appli').classList.add('cache'); $('#ecran-connexion').classList.remove('cache');
+  $('#msg-connexion').innerHTML = msg ? `<div class="msg">${msg}</div>` : '';
+}
+$('#bt-sortir').onclick = () => deconnecter();
+
+// ---------- Appels au serveur (Google Apps Script) ----------
+const cacheMem = {};
+async function api(action, id){
+  if(!jeton || !jetonValide(jeton)){ deconnecter('Ta session a expiré, reconnecte-toi.'); throw new Error('session'); }
+  const cle = action+'|'+(id||'');
+  if(cacheMem[cle] && Date.now()-cacheMem[cle].t < 300000) return cacheMem[cle].d;
+  const r = await fetch(API_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ jeton, action, id }) });
+  const d = await r.json();
+  if(d.erreur === 'refuse'){ deconnecter(`Le compte <b>${esc(d.email)}</b> n'est pas autorisé.<br>Demande l'accès à l'administrateur du portail.`); throw new Error('refuse'); }
+  if(d.erreur === 'connexion'){ deconnecter('Connexion refusée, réessaie.'); throw new Error('connexion'); }
+  if(d.erreur) throw new Error(d.detail || d.erreur);
+  cacheMem[cle] = { t: Date.now(), d };
+  return d;
+}
+
+// ---------- Navigation (#accueil, #annuaire, #page/xxx, #dossier/xxx…) ----------
+window.addEventListener('hashchange', afficher);
+window.addEventListener('message', e => { if(e.data && e.data.portail === 'retour') history.back(); });
+$('#bt-retour').onclick = () => history.back();
+
+async function demarrer(){
+  $('#ecran-connexion').classList.add('cache'); $('#appli').classList.remove('cache');
+  $('#contenu').innerHTML = '<div class="charge">Chargement…</div>';
+  try{
+    const d = await api('accueil'); moi = d.moi;
+    $('#logo').textContent = ((moi.prenom||'?')[0] + (moi.nom||'')[0]).toUpperCase();
+    afficher();
+  }catch(e){ if(e.message!=='refuse' && e.message!=='session' && e.message!=='connexion') $('#contenu').innerHTML = `<div class="msg">Erreur : ${esc(e.message)}</div>`; }
+}
+
+function barre(titre, sous, retour){
+  $('#titre-barre').textContent = titre; $('#sous-barre').textContent = sous||'';
+  $('#bt-retour').classList.toggle('cache', !retour); $('#logo').classList.toggle('cache', !!retour);
+  window.scrollTo(0,0);
+}
+
+async function afficher(){
+  if(!moi) return;
+  const [vue, id] = (location.hash.slice(1) || 'accueil').split('/');
+  const C = $('#contenu');
+  try{
+    if(vue === 'accueil') return vueAccueil(C);
+    if(vue === 'annuaire') return vueAnnuaire(C);
+    if(vue === 'page') return vuePage(C, id);
+    if(vue === 'dossier') return vueDossier(C, id);
+    if(vue === 'annonces') return vueAnnonces(C);
+    if(vue === 'liens') return vueLiens(C);
+    location.hash = 'accueil';
+  }catch(e){ C.innerHTML = `<div class="msg">Erreur : ${esc(e.message)}</div>`; }
+}
+
+const TUILES = {
+  urgence:   { ic:'❤', c:'--rouge',    t:'Arrêt cardiaque / ACAR', d:'Aides cognitives SFAR', lien:'https://sfar.org/espace-professionel-anesthesiste-reanimateur/outils-professionnels/boite-a-outils/aides-cognitives-en-anesthesie-reanimation/' },
+  annuaire:  { ic:'☎', c:'--sarcelle', t:'Annuaire', d:'Numéros du bloc et de l\'hôpital', h:'#annuaire' },
+  planning:  { ic:'▦', c:'--bleu',     t:'Planning', d:'Dernier planning IADE', h:'#dossier/planning' },
+  antibio:   { ic:'✚', c:'--vert',     t:'Antibioprophylaxie', d:'Par chirurgie', h:'#page/antibioprophylaxie' },
+  medic:     { ic:'⚕', c:'--rouge',    t:'Médicaments d\'urgence', d:'Guide pratique', h:'#page/medicaments' },
+  doses:     { ic:'⚖', c:'--ambre',    t:'Calcul des doses', d:'Selon le poids', h:'#page/doses' },
+  protocoles:{ ic:'☰', c:'--violet',   t:'Protocoles', d:'Procédures du service', h:'#dossier/protocoles' },
+  liens:     { ic:'↗', c:'--sarcelle', t:'Fiches pratiques', d:'Liens utiles, SFAR…', h:'#liens' },
+};
+function tuile(k, vertical, classe){
+  const x = TUILES[k];
+  const inner = `<div class="ic" style="--c:var(${x.c})">${x.ic}</div><div><div class="t">${esc(x.t)}</div><div class="d">${esc(x.d)}</div></div>`;
+  if(x.lien) return `<a class="carte lien-ext ${vertical?'vertical':''} ${classe||''}" href="${x.lien}" target="_blank" rel="noopener">${inner}</a>`;
+  return `<button class="carte ${vertical?'vertical':''} ${classe||''}" onclick="location.hash='${x.h}'">${inner}</button>`;
+}
+
+async function vueAccueil(C){
+  barre('Portail IADE', 'Anesthésie');
+  const d = await api('accueil');
+  const date = new Date().toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' });
+  const ann = d.annonces.length ? d.annonces.slice(0,3).map(a => `<div class="annonce"><b>${esc(a['Titre'])}</b><small>${esc(a['Date'])}${a['Auteur']?' · '+esc(a['Auteur']):''}</small>${a['Texte']?`<p>${esc(a['Texte'])}</p>`:''}</div>`).join('') + (d.annonces.length>3?`<button class="carte" onclick="location.hash='#annonces'"><div class="t">Toutes les annonces</div></button>`:'') : '';
+  C.innerHTML = `
+    <h1>Bonjour ${esc(moi.prenom)}</h1><div class="sous">${date.charAt(0).toUpperCase()+date.slice(1)}</div>
+    <div class="grille">${tuile('urgence',false,'alerte')}${tuile('annuaire')}</div>
+    ${ann ? '<h2>Annonces</h2>'+ann : ''}
+    <h2>Le service</h2>
+    <div class="pile">${tuile('planning')}</div>
+    <h2>Pharmacologie</h2>
+    <div class="grille">${tuile('antibio',true)}${tuile('medic',true)}${tuile('doses',true)}${tuile('protocoles',true)}</div>
+    <h2>Ressources</h2>
+    <div class="pile">${tuile('liens')}</div>`;
+}
+
+async function vueAnnuaire(C){
+  barre('Annuaire', 'Taper un nom, un service ou un numéro', true);
+  C.innerHTML = '<div class="charge">Chargement…</div>';
+  const d = await api('annuaire');
+  C.innerHTML = `<div class="recherche"><input id="q" type="search" placeholder="Nom, service ou numéro…" autocomplete="off"></div><div id="liste"></div>`;
+  const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+  const rendre = () => {
+    const q = norm($('#q').value.trim()); let html = '', rub = '';
+    const l = d.lignes.filter(x => !q || norm(x['Rubrique']+' '+x['Nom']+' '+x['Numéro']+' '+(x['Note']||'')).includes(q));
+    for(const x of l){
+      if(x['Rubrique'] !== rub){ rub = x['Rubrique']; html += `<div class="rub">${esc(rub)}</div>`; }
+      const nums = String(x['Numéro']).split('/').map(s=>s.trim()).filter(Boolean);
+      html += `<div class="num"><div class="n">${esc(x['Nom'])}${x['Note']?`<small>${esc(x['Note'])}</small>`:''}</div>${nums.map(n=>`<a href="tel:${esc(n.replace(/\s/g,''))}">${esc(n)}</a>`).join('')}</div>`;
+    }
+    $('#liste').innerHTML = html || '<div class="vide">Aucun résultat</div>';
+  };
+  $('#q').oninput = rendre; rendre();
+}
+
+async function vuePage(C, id){
+  const titres = { antibioprophylaxie:'Antibioprophylaxie', medicaments:'Médicaments d\'urgence', doses:'Calcul des doses' };
+  barre(titres[id] || 'Page', '', true);
+  C.innerHTML = '<div class="charge">Chargement…</div>';
+  const d = await api('page', id);
+  C.innerHTML = '';
+  const f = document.createElement('iframe');
+  f.className = 'page'; f.setAttribute('sandbox', 'allow-scripts allow-popups allow-popups-to-escape-sandbox');
+  f.srcdoc = d.html; C.appendChild(f);
+}
+
+async function vueDossier(C, id){
+  const titres = { planning:'Planning', protocoles:'Protocoles' };
+  barre(titres[id] || 'Documents', 'Touche un document pour l\'ouvrir', true);
+  C.innerHTML = '<div class="charge">Chargement…</div>';
+  const d = await api('dossier', id);
+  if(!d.fichiers.length){ C.innerHTML = '<div class="vide">Aucun document pour le moment.</div>'; return; }
+  C.innerHTML = d.fichiers.map(f => `<button class="fichier" data-id="${esc(f.id)}"><span style="font-size:24px">${f.type.includes('pdf')?'📄':f.type.includes('image')?'🖼':'📎'}</span><span><b>${esc(f.nom.replace(/\.[^.]+$/,''))}</b><small>Mis à jour le ${new Date(f.modifie).toLocaleDateString('fr-FR')}</small></span></button>`).join('');
+  C.querySelectorAll('.fichier').forEach(b => b.onclick = () => ouvrirFichier(b.dataset.id, b));
+}
+async function ouvrirFichier(id, bouton){
+  const fen = window.open('', '_blank');
+  bouton.style.opacity = .5;
+  try{
+    const d = await api('fichier', id);
+    const octets = Uint8Array.from(atob(d.base64), c => c.charCodeAt(0));
+    const url = URL.createObjectURL(new Blob([octets], { type: d.type }));
+    if(fen) fen.location = url; else location.href = url;
+  }catch(e){ if(fen) fen.close(); alert('Impossible d\'ouvrir : ' + e.message); }
+  bouton.style.opacity = 1;
+}
+
+async function vueAnnonces(C){
+  barre('Annonces', '', true);
+  const d = await api('annonces');
+  C.innerHTML = d.lignes.map(a => `<div class="annonce"><b>${esc(a['Titre'])}</b><small>${esc(a['Date'])}${a['Auteur']?' · '+esc(a['Auteur']):''}</small>${a['Texte']?`<p>${esc(a['Texte'])}</p>`:''}</div>`).join('') || '<div class="vide">Aucune annonce.</div>';
+}
+
+async function vueLiens(C){
+  barre('Fiches pratiques', 'Liens utiles', true);
+  const d = await api('liens');
+  let html = '', rub = '';
+  for(const x of d.lignes){
+    if(!/^https:\/\//.test(x['URL'])) continue;
+    if(x['Rubrique'] !== rub){ rub = x['Rubrique']; html += `<div class="rub">${esc(rub)}</div>`; }
+    html += `<a class="carte lien-ext" style="margin-bottom:8px" href="${esc(x['URL'])}" target="_blank" rel="noopener"><div class="ic" style="--c:var(--sarcelle)">↗</div><div><div class="t">${esc(x['Titre'])}</div>${x['Description']?`<div class="d">${esc(x['Description'])}</div>`:''}</div></a>`;
+  }
+  C.innerHTML = html || '<div class="vide">Aucun lien.</div>';
+}
+
+initGoogle();
+</script>
+</body>
+</html>
