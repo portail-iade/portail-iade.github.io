@@ -204,7 +204,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-17-12';
+const VERSION = '2026-12-17-13';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(v && v !== VERSION && sessionStorage.getItem('maj_essai') !== v){ sessionStorage.setItem('maj_essai', v); location.replace('./?v=' + encodeURIComponent(v) + location.hash); }
@@ -331,6 +331,7 @@ async function vueAccueil(C){
   barre('Portail IADE', 'Anesthésie');
   document.querySelector('header.barre').classList.add('cache');
   const d = await api('accueil');
+  d.annonces = d.annonces.filter(a => !/^Bienvenue sur le portail/i.test(a['Titre']||'')); // retirée à la demande de Laurent (17/12)
   const date = new Date().toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' });
   const ini2 = ((moi.prenom||'?')[0] + (moi.nom||'')[0]).toUpperCase();
   const outil = (c, i, t, s, h) => `<button onclick="location.hash='${h}'"><span class="pi" style="--c:var(${c})">${ico(i)}</span><span class="tt"><b>${t}</b><small>${s}</small></span><span class="chev">${ico('chevron')}</span></button>`;
@@ -487,6 +488,7 @@ async function ouvrirFichier(id, bouton){
 async function vueAnnonces(C){
   barre('Annonces', '', true);
   const d = await api('annonces');
+  d.lignes = d.lignes.filter(a => !/^Bienvenue sur le portail/i.test(a['Titre']||''));
   C.innerHTML = d.lignes.map(a => `<div class="annonce"><b>${esc(a['Titre'])}</b><small>${esc(a['Date'])}${a['Auteur']?' · '+esc(a['Auteur']):''}</small>${a['Texte']?`<p>${esc(a['Texte'])}</p>`:''}</div>`).join('') || '<div class="vide">Aucune annonce.</div>';
 }
 
