@@ -133,6 +133,12 @@ const CLIENT_ID = '1021796552839-0o9p9oom6nv861o68im2a5gddfi60rtc.apps.googleuse
 const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1BsEUzPZMRfdAfYpHdXL1utc4c1X5iSgYtTk5U4BmZxOdvMw/exec';
 // =====================================================
 
+// ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
+const VERSION = '2026-12-17-3';
+fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
+  v = (v || '').trim();
+  if(v && v !== VERSION && sessionStorage.getItem('maj_essai') !== v){ sessionStorage.setItem('maj_essai', v); location.replace('./?v=' + encodeURIComponent(v) + location.hash); }
+}).catch(() => {});
 let jeton = sessionStorage.getItem('jeton') || '';
 let moi = null;
 const $ = s => document.querySelector(s);
