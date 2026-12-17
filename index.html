@@ -8,6 +8,9 @@
 <title>Portail IADE</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icone-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="IADE">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
 :root{--bg:#0a0c0f;--carte:#181c22;--carte2:#20252d;--ligne:rgba(255,255,255,.08);--txt:#eef1f6;--doux:#9aa5b1;
@@ -204,7 +207,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-17-14';
+const VERSION = '2026-12-17-15';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -250,6 +253,7 @@ function initGoogle(){
 }
 function deconnecter(msg){
   jeton=''; moi=null; sessionStorage.removeItem('jeton');
+  Object.keys(localStorage).filter(k => k.startsWith('page_')).forEach(k => localStorage.removeItem(k));
   if(window.google) google.accounts.id.disableAutoSelect();
   $('#appli').classList.add('cache'); $('#ecran-connexion').classList.remove('cache');
   $('#msg-connexion').innerHTML = msg ? `<div class="msg">${msg}</div>` : '';
@@ -429,8 +433,12 @@ async function vueAnnuaire(C){
 async function vuePage(C, id){
   const titres = { antibioprophylaxie:'Antibioprophylaxie', medicaments:'Médicaments d\'urgence', doses:'Calcul des doses' };
   barre(titres[id] || 'Page', '', true);
-  C.innerHTML = '<div class="charge">Chargement…</div>';
-  const d = await api('page', id);
+  // page gardée sur le téléphone : ouverture instantanée, mise à jour discrète en arrière-plan
+  const cle = 'page_' + id; let d = null;
+  try{ d = JSON.parse(localStorage.getItem(cle) || 'null'); }catch(e){}
+  const frais = () => api('page', id).then(r => { try{ localStorage.setItem(cle, JSON.stringify({ t: Date.now(), html: r.html })); }catch(e){} return r; });
+  if(d && d.html){ if(Date.now() - d.t > 6*3600e3) frais().catch(()=>{}); }
+  else { C.innerHTML = '<div class="charge">Chargement…</div>'; d = await frais(); }
   C.innerHTML = '';
   const f = document.createElement('iframe');
   f.className = 'page'; f.setAttribute('sandbox', 'allow-scripts allow-popups allow-popups-to-escape-sandbox');

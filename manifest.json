@@ -1,1 +1,21 @@
-{"name":"Portail IADE","short_name":"IADE","start_url":"./","display":"standalone","background_color":"#0a0c0f","theme_color":"#0a0c0f","icons":[{"src":"icone.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
+{
+ "name": "Portail IADE",
+ "short_name": "IADE",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#0a0c0f",
+ "theme_color": "#0a0c0f",
+ "icons": [
+  {"src": "icone-192.png", "sizes": "192x192", "type": "image/png"},
+  {"src": "icone-512.png", "sizes": "512x512", "type": "image/png"},
+  {"src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+ ],
+ "shortcuts": [
+  {"name": "Antibioprophylaxie", "short_name": "Antibio", "url": "./#page/antibioprophylaxie", "icons": [{"src": "raccourci-antibio.png", "sizes": "96x96", "type": "image/png"}]},
+  {"name": "Mon planning", "short_name": "Planning", "url": "./#planning", "icons": [{"src": "raccourci-planning.png", "sizes": "96x96", "type": "image/png"}]},
+  {"name": "Annuaire", "short_name": "Annuaire", "url": "./#annuaire", "icons": [{"src": "raccourci-annuaire.png", "sizes": "96x96", "type": "image/png"}]},
+  {"name": "Calcul des doses", "short_name": "Doses", "url": "./#page/doses", "icons": [{"src": "raccourci-doses.png", "sizes": "96x96", "type": "image/png"}]}
+ ]
+}
