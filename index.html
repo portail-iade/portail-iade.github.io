@@ -105,6 +105,56 @@ iframe.page{width:100%;border:0;border-radius:16px;background:var(--bg);height:c
 .visio-zone{flex:1;overflow:auto;touch-action:pan-x pan-y pinch-zoom}
 .visio-zone img{width:100%;height:auto;display:block}
 @media (orientation:portrait){.visio-zone img{width:250%;max-width:none}}
+
+/* ---------- Design 2 : accueil + navigation ---------- */
+.ico{width:24px;height:24px;display:block}
+body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+.nav-bas{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(16,19,24,.96);backdrop-filter:blur(10px);border-top:1px solid var(--ligne);padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+.nav-bas a{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--doux);text-decoration:none;font-size:12px;font-weight:600;padding:6px 0;border-radius:14px}
+.nav-bas a .ico{width:25px;height:25px}
+.nav-bas a.on{color:#fff}
+.nav-bas a.on span{background:rgba(var(--sarcelle),.22);color:rgb(var(--sarcelle))}
+.nav-bas a span{display:grid;place-items:center;width:56px;height:32px;border-radius:16px}
+.entete{display:flex;align-items:center;gap:12px;padding:14px 0 6px}
+.entete .av{width:46px;height:46px;border-radius:16px;display:grid;place-items:center;font-weight:800;font-size:17px;color:#04262b;background:linear-gradient(135deg,#4dd0e1,#26a69a)}
+.entete .tx{flex:1;min-width:0}
+.entete .tx b{display:block;font-size:22px;line-height:1.15}
+.entete .tx small{color:var(--doux);font-size:14px}
+.cherche{display:flex;align-items:center;gap:10px;width:100%;margin:12px 0 16px;padding:14px 16px;border-radius:18px;border:1px solid var(--ligne);background:var(--carte);color:var(--doux);font-size:16px;text-align:left;cursor:text}
+.cherche .ico{width:21px;height:21px;color:rgb(var(--sarcelle))}
+.hero{position:relative;overflow:hidden;border-radius:24px;padding:18px 18px 14px;background:linear-gradient(145deg,rgba(var(--hc),.42),rgba(var(--hc),.10) 60%,rgba(24,28,34,1));border:1px solid rgba(var(--hc),.55);cursor:pointer}
+.hero .lb{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.75);font-weight:700}
+.hero .gros{font-size:30px;font-weight:800;line-height:1.1;margin:6px 0 2px}
+.hero .poste{font-size:18px;font-weight:700}
+.hero .hr{font-size:15px;color:rgba(255,255,255,.8);margin-top:2px}
+.hero .pastille{display:inline-block;margin-top:10px;padding:4px 10px;border-radius:10px;font-size:13px;font-weight:800;background:rgba(253,216,53,.18);color:#ffe066;border:1px solid rgba(253,216,53,.5)}
+.hero .pastille.court{background:rgba(255,255,255,.08);color:#dfe5ec;border-color:rgba(255,255,255,.2)}
+.semaine-mini{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:16px}
+.semaine-mini div{text-align:center;padding:7px 0 8px;border-radius:12px;background:rgba(0,0,0,.22)}
+.semaine-mini small{display:block;font-size:11px;color:rgba(255,255,255,.65);font-weight:700}
+.semaine-mini b{display:block;font-size:16px}
+.semaine-mini i{display:block;width:8px;height:8px;border-radius:4px;margin:4px auto 0;background:rgba(255,255,255,.15)}
+.semaine-mini div.auj{box-shadow:inset 0 0 0 2px rgba(255,255,255,.85)}
+.rapides{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 4px}
+.rapides button,.rapides a{display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;padding:0;cursor:pointer;text-decoration:none;color:var(--txt);font-size:12.5px;font-weight:600;text-align:center;line-height:1.2}
+.rapides .rd{width:62px;height:62px;border-radius:20px;display:grid;place-items:center;background:rgba(var(--c),.16);border:1px solid rgba(var(--c),.5);color:rgb(var(--c))}
+.rapides .rd .ico{width:27px;height:27px}
+.liste-outils{background:var(--carte);border:1px solid var(--ligne);border-radius:20px;overflow:hidden}
+.liste-outils button,.liste-outils a{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;background:none;border:0;border-bottom:1px solid var(--ligne);text-align:left;cursor:pointer;color:var(--txt);text-decoration:none}
+.liste-outils>*:last-child{border-bottom:0}
+.liste-outils .pi{flex:none;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:rgba(var(--c),.16);color:rgb(var(--c))}
+.liste-outils .pi .ico{width:22px;height:22px}
+.liste-outils .tt{flex:1;min-width:0}
+.liste-outils .tt b{display:block;font-size:16px}
+.liste-outils .tt small{color:var(--doux);font-size:13px}
+.liste-outils .chev{color:var(--doux)}
+.liste-outils .chev .ico{width:18px;height:18px}
+.annonce-mini{display:flex;gap:12px;align-items:flex-start;background:var(--carte);border:1px solid var(--ligne);border-radius:18px;padding:13px 14px;margin-bottom:8px}
+.annonce-mini .pi{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:rgba(var(--ambre),.16);color:rgb(var(--ambre))}
+.annonce-mini .pi .ico{width:20px;height:20px}
+.annonce-mini b{display:block;font-size:15.5px}
+.annonce-mini small{color:var(--doux);font-size:12.5px}
+.annonce-mini p{margin:5px 0 0;font-size:14px;color:#c9d1db;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 </style>
 </head>
 <body>
@@ -123,12 +173,18 @@ iframe.page{width:100%;border:0;border-radius:16px;background:var(--bg);height:c
 <!-- Application -->
 <section id="appli" class="cache">
   <header class="barre">
-    <button class="rond cache" id="bt-retour" aria-label="Retour">←</button>
+    <button class="rond cache" id="bt-retour" aria-label="Retour"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18.5L8.5 12 15 5.5"/></svg></button>
     <div class="logo" id="logo">IADE</div>
     <div class="titre"><b id="titre-barre">Portail IADE</b><small id="sous-barre"></small></div>
-    <button class="rond" id="bt-sortir" aria-label="Se déconnecter" title="Se déconnecter">⎋</button>
+    <button class="rond" id="bt-sortir" aria-label="Se déconnecter" title="Se déconnecter"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3.5h3a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-3M10 16.5l4.5-4.5L10 7.5M14.5 12H3.5"/></svg></button>
   </header>
   <main id="contenu"></main>
+  <nav class="nav-bas" id="nav-bas">
+    <a href="#accueil" data-v="accueil"><span data-i="maison"></span>Accueil</a>
+    <a href="#planning" data-v="moi" onclick="PL.mode='moi';localStorage.setItem('pl_mode','moi');if(location.hash==='#planning')setTimeout(afficher,0)"><span data-i="cal"></span>Mon planning</a>
+    <a href="#planning" data-v="jour" onclick="PL.mode='jour';localStorage.setItem('pl_mode','jour');if(location.hash==='#planning')setTimeout(afficher,0)"><span data-i="equipe"></span>Équipe</a>
+    <a href="#annuaire" data-v="annuaire"><span data-i="tel"></span>Annuaire</a>
+  </nav>
 </section>
 
 <script>
@@ -138,11 +194,30 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-17-8';
+const VERSION = '2026-12-17-9';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(v && v !== VERSION && sessionStorage.getItem('maj_essai') !== v){ sessionStorage.setItem('maj_essai', v); location.replace('./?v=' + encodeURIComponent(v) + location.hash); }
 }).catch(() => {});
+
+const IC = {
+  cal:'<rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
+  tel:'<path d="M5 3.5h3.5l2 5-2.5 1.6a11.5 11.5 0 0 0 5.4 5.4l1.6-2.5 5 2v3.5a2 2 0 0 1-2 2A17 17 0 0 1 3 5.5a2 2 0 0 1 2-2z"/>',
+  equipe:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20.5a6.5 6.5 0 0 1 13 0"/><path d="M15.5 4.6a3.5 3.5 0 0 1 0 6.8M17.5 14a6.2 6.2 0 0 1 4 6.5"/>',
+  coeur:'<path d="M20.4 5.6a5 5 0 0 0-7.1 0L12 6.9l-1.3-1.3a5 5 0 1 0-7.1 7.1L12 21.1l8.4-8.4a5 5 0 0 0 0-7.1z"/><path d="M3.5 12.5h4l1.6-2.5 2.6 5 1.8-3h7"/>',
+  bouclier:'<path d="M12 2.8l8 3.2v6c0 5-3.4 8.2-8 9.4-4.6-1.2-8-4.4-8-9.4V6z"/><path d="M12 8.5v7M8.5 12h7"/>',
+  seringue:'<path d="M18 2.5l3.5 3.5M16.5 4l3.5 3.5M19 5.5l-9.5 9.5-3-3L16 2.5M11 8.5l1.5 1.5M8.5 11l1.5 1.5M6.5 15l-4 4.5"/>',
+  calc:'<rect x="5" y="2.5" width="14" height="19" rx="3"/><path d="M8.5 6.5h7M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01M8.5 18h7"/>',
+  doc:'<path d="M14 2.5H6.5a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8z"/><path d="M14 2.5V8h5.5M8.5 13h7M8.5 17h5"/>',
+  lien:'<path d="M10 14a5 5 0 0 0 7.1 0l3-3A5 5 0 0 0 13 3.9l-1 1"/><path d="M14 10a5 5 0 0 0-7.1 0l-3 3a5 5 0 0 0 7.1 7.1l1-1"/>',
+  maison:'<path d="M3 10.5L12 3l9 7.5"/><path d="M5.5 9v11.5h13V9"/><path d="M10 20.5v-6h4v6"/>',
+  loupe:'<circle cx="11" cy="11" r="7"/><path d="M20.5 20.5L16 16"/>',
+  sortir:'<path d="M15 3.5h3a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-3M10 16.5l4.5-4.5L10 7.5M14.5 12H3.5"/>',
+  retour:'<path d="M15 18.5L8.5 12 15 5.5"/>',
+  chevron:'<path d="M9 5.5l6.5 6.5L9 18.5"/>',
+  annonce:'<path d="M4 10v4a1 1 0 0 0 1 1h2l6 4.5v-15L7 9H5a1 1 0 0 0-1 1zM17 9a3.5 3.5 0 0 1 0 6M19.5 6.5a7 7 0 0 1 0 11"/>',
+};
+const ico = (n, cls) => `<svg class="ico ${cls||''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
 let jeton = sessionStorage.getItem('jeton') || '';
 let moi = null;
 const $ = s => document.querySelector(s);
@@ -197,6 +272,7 @@ async function demarrer(){
 }
 
 function barre(titre, sous, retour){
+  document.querySelector('header.barre').classList.remove('cache');
   $('#titre-barre').textContent = titre; $('#sous-barre').textContent = sous||'';
   $('#bt-retour').classList.toggle('cache', !retour); $('#logo').classList.toggle('cache', !!retour);
   window.scrollTo(0,0);
@@ -204,6 +280,9 @@ function barre(titre, sous, retour){
 
 async function afficher(){
   if(!moi) return;
+  { const v0 = (location.hash.slice(1) || 'accueil').split('/')[0];
+    const cle = v0 === 'planning' ? (PL.mode === 'jour' ? 'jour' : 'moi') : v0;
+    document.querySelectorAll('#nav-bas a').forEach(a => a.classList.toggle('on', a.dataset.v === cle)); }
   const [vue, id] = (location.hash.slice(1) || 'accueil').split('/');
   const C = $('#contenu');
   try{
@@ -237,20 +316,77 @@ function tuile(k, vertical, classe){
 
 async function vueAccueil(C){
   barre('Portail IADE', 'Anesthésie');
+  document.querySelector('header.barre').classList.add('cache');
   const d = await api('accueil');
   const date = new Date().toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' });
-  const ann = d.annonces.length ? d.annonces.slice(0,3).map(a => `<div class="annonce"><b>${esc(a['Titre'])}</b><small>${esc(a['Date'])}${a['Auteur']?' · '+esc(a['Auteur']):''}</small>${a['Texte']?`<p>${esc(a['Texte'])}</p>`:''}</div>`).join('') + (d.annonces.length>3?`<button class="carte" onclick="location.hash='#annonces'"><div class="t">Toutes les annonces</div></button>`:'') : '';
+  const ini2 = ((moi.prenom||'?')[0] + (moi.nom||'')[0]).toUpperCase();
+  const outil = (c, i, t, s, h) => `<button onclick="location.hash='${h}'"><span class="pi" style="--c:var(${c})">${ico(i)}</span><span class="tt"><b>${t}</b><small>${s}</small></span><span class="chev">${ico('chevron')}</span></button>`;
+  const ann = d.annonces.slice(0,2).map(a => `<div class="annonce-mini"><span class="pi">${ico('annonce')}</span><div><b>${esc(a['Titre'])}</b><small>${esc(a['Date'])}${a['Auteur']?' · '+esc(a['Auteur']):''}</small>${a['Texte']?`<p>${esc(a['Texte'])}</p>`:''}</div></div>`).join('');
   C.innerHTML = `
-    <h1>Bonjour ${esc(moi.prenom)}</h1><div class="sous">${date.charAt(0).toUpperCase()+date.slice(1)}</div>
-    <div class="grille"><button class="carte vertical" style="min-height:0" onclick="PL.mode='moi';localStorage.setItem('pl_mode','moi');location.hash='#planning'"><div class="ic" style="--c:var(--bleu)">▦</div><div><div class="t">Mon planning</div><div class="d" id="resume-pl">…</div></div></button>${tuile('annuaire',true)}</div>
-    ${ann ? '<h2>Annonces</h2>'+ann : ''}
-    <h2>Le service</h2>
-    <div class="pile"><button class="carte" onclick="PL.mode='jour';localStorage.setItem('pl_mode','jour');location.hash='#planning'"><div class="ic" style="--c:var(--bleu)">▦</div><div><div class="t">Planning de l'équipe</div><div class="d">Qui est où, jour par jour</div></div></button></div>
-    <h2>Pharmacologie</h2>
-    <div class="grille">${tuile('antibio',true)}${tuile('medic',true)}${tuile('doses',true)}${tuile('protocoles',true)}</div>
-    <h2>Ressources</h2>
-    <div class="pile">${tuile('urgence')}${tuile('liens')}</div>`;
-  resumePlanning();
+    <div class="entete"><div class="av">${esc(ini2)}</div><div class="tx"><b>Bonjour ${esc(moi.prenom)}</b><small>${date.charAt(0).toUpperCase()+date.slice(1)}</small></div><button class="rond" onclick="deconnecter()" aria-label="Se déconnecter">${ico('sortir')}</button></div>
+    <button class="cherche" onclick="window.__focusQ=true;location.hash='#annuaire'">${ico('loupe')}Chercher un numéro, un service…</button>
+    <div id="hero" class="hero" style="--hc:66,165,245" onclick="PL.mode='moi';localStorage.setItem('pl_mode','moi');location.hash='#planning'"><div class="lb">Mon planning</div><div class="gros">…</div></div>
+    <div class="rapides">
+      <button onclick="PL.mode='jour';localStorage.setItem('pl_mode','jour');location.hash='#planning'"><span class="rd" style="--c:var(--bleu)">${ico('equipe')}</span>Équipe du jour</button>
+      <a href="${TUILES.urgence.lien}" target="_blank" rel="noopener"><span class="rd" style="--c:var(--rouge)">${ico('coeur')}</span>Arrêt cardiaque</a>
+      <button onclick="location.hash='#page/antibioprophylaxie'"><span class="rd" style="--c:var(--vert)">${ico('bouclier')}</span>Antibio&shy;prophylaxie</button>
+      <button onclick="location.hash='#page/doses'"><span class="rd" style="--c:var(--ambre)">${ico('calc')}</span>Calcul des doses</button>
+    </div>
+    ${ann ? '<h2>Annonces</h2>' + ann + (d.annonces.length>2?`<button class="bouton-plein" onclick="location.hash='#annonces'">Toutes les annonces</button>`:'') : ''}
+    <h2>Outils</h2>
+    <div class="liste-outils">
+      ${outil('--rouge','seringue','Médicaments d\'urgence','Guide pratique','#page/medicaments')}
+      ${outil('--violet','doc','Protocoles','Procédures du service','#dossier/protocoles')}
+      ${outil('--bleu','cal','Feuilles de planning','Photos semaine, mois, année','#dossier/planning')}
+      ${outil('--sarcelle','lien','Fiches pratiques','SFAR, Vidal…','#liens')}
+    </div>`;
+  remplirHero();
+}
+
+function horairesTexte(x){
+  if(!x) return '';
+  if(x.decale){ const m = x.sect.match(/(\d{1,2}h\d*)\s*\/\s*(\d{1,2}h\d*)/i); return m ? `${m[1].toLowerCase()} → ${m[2].toLowerCase()}` : ''; }
+  if(x.horaire) return x.horaire.replace(/\s*\/\s*/,' → ');
+  if(/sspi/i.test(x.sect)) return 'Journée de 9h22';
+  return estLong(x) ? '7h30 → 16h42 ou 8h → 17h12' : '7h30 → 14h52 ou 8h → 15h22';
+}
+
+async function remplirHero(){
+  const H = document.getElementById('hero'); if(!H) return;
+  try{
+    await initListe();
+    const ini = localStorage.getItem('pl_ini');
+    if(!PL.liste.length){ H.innerHTML = '<div class="lb">Mon planning</div><div class="gros" style="font-size:22px">Pas encore de planning</div><div class="hr">Il apparaîtra dès le prochain planning publié.</div>'; return; }
+    if(!ini){ H.innerHTML = '<div class="lb">Mon planning</div><div class="gros" style="font-size:22px">Touche ici</div><div class="hr">pour choisir tes initiales</div>'; return; }
+    const auj = iso(new Date());
+    const ordre = PL.liste.map((f,i)=>i).sort((a,b)=>PL.liste[a].nom.localeCompare(PL.liste[b].nom));
+    let prochain = null, semaineAff = null;
+    for(const i of ordre){
+      const p = await chargerSemaine(i);
+      for(const j of semaineJours(p)){
+        if(j < auj) continue;
+        const mes = postesDuJour(p,j).filter(x=>x.initiales===ini);
+        if(mes.length){ prochain = { j, x: mes[0], tous: mes, p }; break; }
+      }
+      if(prochain) break;
+    }
+    // mini-semaine : celle du prochain poste (sinon la plus récente)
+    const ps = prochain ? prochain.p : await chargerSemaine(ordre[ordre.length-1]);
+    const mini = semaineJours(ps).map(j => { const d = dloc(j), m = postesDuJour(ps,j).filter(x=>x.initiales===ini), r = enRepos(ps,j,ini);
+      const c = m.length ? coul(m[0].sect) : null;
+      return `<div class="${j===auj?'auj':''}"><small>${JS[d.getDay()]}</small><b>${d.getDate()}</b><i style="${c?`background:rgb(${c})`:r?'background:rgba(102,187,106,.6)':''}"></i></div>`; }).join('');
+    if(!prochain){ H.style.setProperty('--hc','102,187,106'); H.innerHTML = `<div class="lb">Mon planning</div><div class="gros" style="font-size:24px">Rien de prévu</div><div class="hr">sur les plannings publiés</div><div class="semaine-mini">${mini}</div>`; return; }
+    const d = dloc(prochain.j), x = prochain.x;
+    const quand = prochain.j === auj ? "Aujourd'hui" : (iso(new Date(Date.now()+864e5)) === prochain.j ? 'Demain' : d.toLocaleDateString('fr-FR',{weekday:'long'}).replace(/^./,c=>c.toUpperCase()) + ' ' + d.getDate());
+    const long = estLong(x);
+    H.style.setProperty('--hc', coul(x.sect));
+    H.innerHTML = `<div class="lb">${prochain.j===auj?'Mon poste aujourd\'hui':'Mon prochain poste'}</div>
+      <div class="gros">${esc(quand)}</div>
+      <div class="poste">${esc(prochain.tous.map(m=>m.decale?m.sect.replace(/\s*\/\s*/,' – '):m.sect).join(' + '))}</div>
+      <div class="hr">${esc(horairesTexte(x))}</div>
+      ${x.decale && !long ? '' : `<span class="pastille ${long?'':'court'}">${long?'9h22':'7h22'}</span>`}
+      <div class="semaine-mini">${mini}</div>`;
+  }catch(e){ H.innerHTML = '<div class="lb">Mon planning</div><div class="gros" style="font-size:22px">Ouvrir</div>'; }
 }
 
 async function vueAnnuaire(C){
@@ -270,6 +406,7 @@ async function vueAnnuaire(C){
     $('#liste').innerHTML = html || '<div class="vide">Aucun résultat</div>';
   };
   $('#q').oninput = rendre; rendre();
+  if(window.__focusQ){ window.__focusQ = false; setTimeout(() => $('#q').focus(), 50); }
 }
 
 async function vuePage(C, id){
@@ -487,6 +624,7 @@ function choisirInitiales(C, p){
   C.innerHTML = `<h1 style="font-size:22px">Qui es-tu ?</h1><div class="sous">Touche tes initiales telles qu'elles apparaissent sur le planning. Tu pourras les changer plus tard.</div><div class="puces">${l.map(i=>`<span class="pu" style="--sc:38,198,218;min-width:64px;padding:10px" onclick="localStorage.setItem('pl_ini','${esc(i)}');afficher()">${esc(i)}</span>`).join('')}</div>`;
 }
 
+document.querySelectorAll('#nav-bas [data-i]').forEach(s => s.innerHTML = ico(s.dataset.i));
 initGoogle();
 </script>
 </body>
