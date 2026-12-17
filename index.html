@@ -211,7 +211,7 @@ async function afficher(){
 const TUILES = {
   urgence:   { ic:'❤', c:'--rouge',    t:'Arrêt cardiaque / ACAR', d:'Aides cognitives SFAR', lien:'https://sfar.org/espace-professionel-anesthesiste-reanimateur/outils-professionnels/boite-a-outils/aides-cognitives-en-anesthesie-reanimation/' },
   annuaire:  { ic:'☎', c:'--sarcelle', t:'Annuaire', d:'Numéros du bloc et de l\'hôpital', h:'#annuaire' },
-  planning:  { ic:'▦', c:'--bleu',     t:'Planning', d:'Ma semaine et toute l\'équipe', h:'#planning' },
+  planning:  { ic:'▦', c:'--bleu',     t:'Planning de l\'équipe', d:'Qui est où, jour par jour', h:'#planning' },
   antibio:   { ic:'✚', c:'--vert',     t:'Antibioprophylaxie', d:'Par chirurgie', h:'#page/antibioprophylaxie' },
   medic:     { ic:'⚕', c:'--rouge',    t:'Médicaments d\'urgence', d:'Guide pratique', h:'#page/medicaments' },
   doses:     { ic:'⚖', c:'--ambre',    t:'Calcul des doses', d:'Selon le poids', h:'#page/doses' },
@@ -232,14 +232,15 @@ async function vueAccueil(C){
   const ann = d.annonces.length ? d.annonces.slice(0,3).map(a => `<div class="annonce"><b>${esc(a['Titre'])}</b><small>${esc(a['Date'])}${a['Auteur']?' · '+esc(a['Auteur']):''}</small>${a['Texte']?`<p>${esc(a['Texte'])}</p>`:''}</div>`).join('') + (d.annonces.length>3?`<button class="carte" onclick="location.hash='#annonces'"><div class="t">Toutes les annonces</div></button>`:'') : '';
   C.innerHTML = `
     <h1>Bonjour ${esc(moi.prenom)}</h1><div class="sous">${date.charAt(0).toUpperCase()+date.slice(1)}</div>
-    <div class="grille">${tuile('urgence',false,'alerte')}${tuile('annuaire')}</div>
+    <div class="grille"><button class="carte vertical" style="min-height:0" onclick="PL.mode='moi';localStorage.setItem('pl_mode','moi');location.hash='#planning'"><div class="ic" style="--c:var(--bleu)">▦</div><div><div class="t">Mon planning</div><div class="d" id="resume-pl">…</div></div></button>${tuile('annuaire',true)}</div>
     ${ann ? '<h2>Annonces</h2>'+ann : ''}
     <h2>Le service</h2>
-    <div class="pile">${tuile('planning')}</div>
+    <div class="pile"><button class="carte" onclick="PL.mode='jour';localStorage.setItem('pl_mode','jour');location.hash='#planning'"><div class="ic" style="--c:var(--bleu)">▦</div><div><div class="t">Planning de l'équipe</div><div class="d">Qui est où, jour par jour</div></div></button></div>
     <h2>Pharmacologie</h2>
     <div class="grille">${tuile('antibio',true)}${tuile('medic',true)}${tuile('doses',true)}${tuile('protocoles',true)}</div>
     <h2>Ressources</h2>
-    <div class="pile">${tuile('liens')}</div>`;
+    <div class="pile">${tuile('urgence')}${tuile('liens')}</div>`;
+  resumePlanning();
 }
 
 async function vueAnnuaire(C){
@@ -370,7 +371,8 @@ async function chargerSemaine(i){
 async function vuePlanning(C){
   barre('Planning', 'Lu automatiquement sur la feuille du planning', true);
   C.innerHTML = '<div class="charge">Chargement…</div>';
-  if(!PL.liste){
+  await initListe();
+  if(false){
     const d = await api('dossier', 'planning');
     PL.liste = d.fichiers.filter(f => /\.json$/i.test(f.nom)).sort((a,b) => b.nom.localeCompare(a.nom)); // nom = … du AAAA-MM-JJ
     PL.images = d.fichiers.filter(f => !/\.json$/i.test(f.nom));
@@ -424,6 +426,46 @@ async function vuePlanning(C){
   }
   const orig = PL.images.length ? `<button class="bouton-plein" onclick="location.hash='#dossier/planning'">Voir la feuille d'origine (photo)</button>` : '';
   C.innerHTML = nav + seg + corps + orig;
+}
+
+async function initListe(){
+  if(PL.liste) return;
+  const d = await api('dossier', 'planning');
+  PL.liste = d.fichiers.filter(f => /\.json$/i.test(f.nom)).sort((a,b) => b.nom.localeCompare(a.nom));
+  PL.images = d.fichiers.filter(f => !/\.json$/i.test(f.nom));
+  const auj = iso(new Date()); PL.idx = 0;
+  for(let i=0;i<PL.liste.length;i++){ const m = PL.liste[i].nom.match(/(\d{4}-\d\d-\d\d)_(\d{4}-\d\d-\d\d)/); if(m && m[1]<=auj && auj<=m[2]){ PL.idx=i; break; } }
+}
+function libelleJour(p, j, ini){
+  const mes = postesDuJour(p,j).filter(x=>x.initiales===ini);
+  if(mes.length) return mes.map(m => m.sect + (m.horaire ? ' ' + m.horaire : '')).join(' + ');
+  if(enRepos(p,j,ini)) return 'Repos';
+  const mj = (p.mention_jour||[]).find(x=>x.date===j); return mj ? mj.texte : null;
+}
+async function resumePlanning(){
+  const el = () => document.getElementById('resume-pl');
+  try{
+    await initListe();
+    const ini = localStorage.getItem('pl_ini');
+    if(!PL.liste.length){ el() && (el().textContent = 'Pas encore de planning'); return; }
+    if(!ini){ el() && (el().textContent = 'Touche pour choisir tes initiales'); return; }
+    const auj = iso(new Date()); let lignes = [];
+    // semaine en cours puis suivante(s)
+    const ordre = PL.liste.map((f,i)=>i).sort((a,b)=>PL.liste[a].nom.localeCompare(PL.liste[b].nom));
+    for(const i of ordre){
+      const p = await chargerSemaine(i);
+      for(const j of semaineJours(p)){
+        if(j < auj) continue;
+        const l = libelleJour(p, j, ini);
+        if(j === auj) lignes.push('Auj. : ' + (l || '—'));
+        else if(l && l !== 'Repos' && lignes.length < 2){ const d = dloc(j); lignes.push(JS[d.getDay()] + ' ' + d.getDate() + ' : ' + l); }
+        if(lignes.length >= 2) break;
+      }
+      if(lignes.length >= 2) break;
+    }
+    if(!lignes.length) lignes = ['Rien de prévu'];
+    el() && (el().innerHTML = lignes.map(esc).join('<br>'));
+  }catch(e){ el() && (el().textContent = 'Ouvrir'); }
 }
 
 function choisirInitiales(C, p){
