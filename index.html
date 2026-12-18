@@ -42,6 +42,10 @@ h2{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--do
 .annonce small{color:var(--doux)}
 .annonce p{margin:6px 0 0;white-space:pre-wrap;font-size:15px}
 .recherche{position:sticky;top:66px;z-index:4;background:var(--bg);padding:4px 0 10px}
+.recherche{position:sticky}.recherche .micro{position:absolute;right:8px;top:10px;width:44px;height:44px;border-radius:12px;border:none;background:rgba(var(--sarcelle),.18);color:var(--txt);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.recherche .micro.ecoute{background:rgb(229,57,53);animation:ecoute 1s ease-in-out infinite}
+@keyframes ecoute{50%{opacity:.6}}
+.recherche input.avec-micro{padding-right:60px}
 .recherche input{width:100%;padding:14px 16px;border-radius:16px;border:1.5px solid rgba(var(--sarcelle),.5);background:var(--carte);color:var(--txt);font:inherit}
 .rub{font-size:12px;letter-spacing:.08em;color:rgb(var(--sarcelle));margin:16px 4px 6px;font-weight:700}
 .num{display:flex;align-items:center;gap:10px;background:var(--carte);border:1px solid var(--ligne);border-radius:14px;padding:11px 14px;margin-bottom:6px}
@@ -231,7 +235,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-18-3';
+const VERSION = '2026-12-18-4';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -499,11 +503,14 @@ async function vueAnnuaire(C){
   barre('Annuaire', 'Taper un nom, un service ou un numéro', true);
   C.innerHTML = '<div class="charge">Chargement…</div>';
   const d = await api('annuaire');
-  C.innerHTML = `<div class="recherche"><input id="q" type="search" placeholder="Nom, service ou numéro…" autocomplete="off"></div><div id="liste"></div>`;
+  const Reco = window.SpeechRecognition || window.webkitSpeechRecognition;
+  C.innerHTML = `<div class="recherche"><input id="q" type="search" placeholder="Nom, service ou numéro…" autocomplete="off"${Reco?' class="avec-micro"':''}>${Reco?'<button class="micro" id="micro" aria-label="Recherche vocale"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z"/></svg></button>':''}</div><div id="liste"></div>`;
   const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
   const rendre = () => {
     const q = norm($('#q').value.trim()); let html = '', rub = '';
-    const l = d.lignes.filter(x => !q || norm(x['Rubrique']+' '+x['Nom']+' '+x['Numéro']+' '+(x['Note']||'')).includes(q));
+    // chaque mot doit être présent (dans n'importe quel ordre) ; « docteur » et les espaces entre chiffres dictés sont ignorés
+    const mots = q.replace(/(\d)\s+(?=\d)/g,'$1').split(/\s+/).filter(m => m && !/^(docteur|dr|le|la|les|de|du|des|madame|monsieur)$/.test(m));
+    const l = d.lignes.filter(x => { const t = norm(x['Rubrique']+' '+x['Nom']+' '+x['Numéro']+' '+(x['Note']||'')); return mots.every(m => t.includes(m)); });
     for(const x of l){
       if(x['Rubrique'] !== rub){ rub = x['Rubrique']; html += `<div class="rub">${esc(rub)}</div>`; }
       const nums = String(x['Numéro']).split('/').map(s=>s.trim()).filter(Boolean);
@@ -512,6 +519,18 @@ async function vueAnnuaire(C){
     $('#liste').innerHTML = html || '<div class="vide">Aucun résultat</div>';
   };
   $('#q').oninput = rendre; rendre();
+  if(Reco){
+    const b = $('#micro'); let r = null;
+    b.onclick = () => {
+      if(r){ r.stop(); return; }
+      r = new Reco(); r.lang = 'fr-FR'; r.interimResults = true; r.maxAlternatives = 1;
+      b.classList.add('ecoute'); $('#q').value = ''; $('#q').placeholder = 'Je vous écoute…'; rendre();
+      r.onresult = e => { $('#q').value = Array.from(e.results).map(x => x[0].transcript).join(' ').replace(/[.?!]$/,''); rendre(); };
+      r.onerror = e => { if(e.error === 'not-allowed') alert('Autorise le micro pour ce site dans Chrome (cadenas à gauche de l\'adresse).'); };
+      r.onend = () => { b.classList.remove('ecoute'); $('#q').placeholder = 'Nom, service ou numéro…'; r = null; };
+      r.start();
+    };
+  }
   if(window.__focusQ){ window.__focusQ = false; setTimeout(() => $('#q').focus(), 50); }
 }
 
