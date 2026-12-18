@@ -58,6 +58,26 @@ iframe.page{width:100%;border:0;border-radius:16px;background:var(--bg);height:c
 #gbouton{display:flex;justify-content:center;margin:22px 0}
 .msg{background:rgba(var(--rouge),.14);border:1px solid rgba(var(--rouge),.5);border-radius:14px;padding:12px;margin-top:14px;font-size:15px}
 .charge{color:var(--doux);text-align:center;padding:40px 0}
+.biblio{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.livre{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;min-height:150px;padding:16px 14px 14px 22px;border-radius:20px;cursor:pointer;
+  background:linear-gradient(160deg,rgba(var(--c),.22),rgba(var(--c),.05) 70%),var(--carte);border:1px solid rgba(var(--c),.45)}
+.livre .dos{position:absolute;left:0;top:0;bottom:0;width:7px;background:rgb(var(--c));opacity:.85}
+.livre .pi{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:rgba(var(--c),.2);color:rgb(var(--c));margin-bottom:8px}
+.livre .pi .ico{width:23px;height:23px}
+.livre b{font-size:16px;line-height:1.2}
+.livre small{color:var(--doux);font-size:12.5px;line-height:1.3}
+.puces{display:flex;gap:8px;overflow-x:auto;padding:0 0 8px;scrollbar-width:none}
+.puces button{flex:none;border:1px solid var(--ligne);background:var(--carte);border-radius:999px;padding:7px 13px;font-size:14px;cursor:pointer}
+.chap{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--carte);border:1px solid var(--ligne);border-left:4px solid rgb(var(--c));border-radius:14px;padding:11px 14px;margin-bottom:6px;cursor:pointer}
+.chap .tt{flex:1;min-width:0}.chap .tt b{display:block;font-size:16px}.chap .tt small{color:var(--doux);font-size:13px}
+.chap .pg{flex:none;color:rgb(var(--c));font-weight:700;font-size:14px}
+.lecteur{margin:0 -14px;overflow-x:auto;padding-bottom:90px}
+.feuilles{margin:0 auto;padding:0 6px}
+.feuille{position:relative;background:#fff;border-radius:6px;margin:0 0 10px;overflow:hidden;width:100%}
+.feuille span{position:absolute;inset:0;display:grid;place-items:center;color:#9aa5b1;font-size:14px}
+.feuille canvas{position:absolute;inset:0;width:100%;height:100%}
+.zoom{position:fixed;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:15;display:flex;gap:8px}
+.zoom button{width:48px;height:48px;border-radius:16px;border:1px solid var(--ligne);background:rgba(24,28,34,.94);font-size:24px;cursor:pointer}
 .lien-ext{display:block;text-decoration:none;color:inherit}
 
 /* ---------- Planning ---------- */
@@ -207,7 +227,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-17-15';
+const VERSION = '2026-12-18-1';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -233,6 +253,8 @@ const IC = {
   sortir:'<path d="M15 3.5h3a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-3M10 16.5l4.5-4.5L10 7.5M14.5 12H3.5"/>',
   retour:'<path d="M15 18.5L8.5 12 15 5.5"/>',
   chevron:'<path d="M9 5.5l6.5 6.5L9 18.5"/>',
+  livre:'<path d="M4 4.5A2 2 0 0 1 6 2.5h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 20.5a2 2 0 0 0 2 2h13v-4M8.5 7h7M8.5 10.5h5"/>',
+  pilule:'<rect x="2.6" y="8" width="18.8" height="8" rx="4" transform="rotate(-45 12 12)"/><path d="M8.7 8.7l6.6 6.6"/>',
   annonce:'<path d="M4 10v4a1 1 0 0 0 1 1h2l6 4.5v-15L7 9H5a1 1 0 0 0-1 1zM17 9a3.5 3.5 0 0 1 0 6M19.5 6.5a7 7 0 0 1 0 11"/>',
 };
 const ico = (n, cls) => `<svg class="ico ${cls||''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
@@ -254,6 +276,7 @@ function initGoogle(){
 function deconnecter(msg){
   jeton=''; moi=null; sessionStorage.removeItem('jeton');
   Object.keys(localStorage).filter(k => k.startsWith('page_')).forEach(k => localStorage.removeItem(k));
+  try{ indexedDB.deleteDatabase('portail-livres'); }catch(e){}
   if(window.google) google.accounts.id.disableAutoSelect();
   $('#appli').classList.add('cache'); $('#ecran-connexion').classList.remove('cache');
   $('#msg-connexion').innerHTML = msg ? `<div class="msg">${msg}</div>` : '';
@@ -302,13 +325,14 @@ async function afficher(){
   { const v0 = (location.hash.slice(1) || 'accueil').split('/')[0];
     const cle = v0 === 'planning' ? (PL.mode === 'jour' ? 'jour' : 'moi') : v0;
     document.querySelectorAll('#nav-bas a').forEach(a => a.classList.toggle('on', a.dataset.v === cle)); }
-  const [vue, id] = (location.hash.slice(1) || 'accueil').split('/');
+  const [vue, id, p3] = (location.hash.slice(1) || 'accueil').split('/');
   const C = $('#contenu');
   try{
     if(vue === 'accueil') return vueAccueil(C);
     if(vue === 'annuaire') return vueAnnuaire(C);
     if(vue === 'page') return vuePage(C, id);
     if(vue === 'dossier') return vueDossier(C, id);
+    if(vue === 'livre') return vueLivre(C, id, p3);
     if(vue === 'planning') return vuePlanning(C, id);
     if(vue === 'annonces') return vueAnnonces(C);
     if(vue === 'liens') return vueLiens(C);
@@ -353,6 +377,8 @@ async function vueAccueil(C){
       <button onclick="location.hash='#page/doses'"><span class="rd" style="--c:var(--ambre)">${ico('calc')}</span>Calcul des doses</button>
     </div>
     <h2>Annonces</h2><div id="annonces-dyn"></div>${ann}${d.annonces.length>2?`<button class="bouton-plein" onclick="location.hash='#annonces'">Toutes les annonces</button>`:''}
+    <h2>Bibliothèque</h2>
+    <div class="biblio">${carteLivre('livret')}${carteLivre('carnet')}</div>
     <h2>Outils</h2>
     <div class="liste-outils">
       ${outil('--rouge','seringue','Médicaments d\'urgence','Guide pratique','#page/medicaments')}
@@ -450,7 +476,7 @@ async function vueDossier(C, id){
   barre(titres[id] || 'Documents', 'Touche un document pour l\'ouvrir', true);
   C.innerHTML = '<div class="charge">Chargement…</div>';
   const d = await api('dossier', id);
-  d.fichiers = d.fichiers.filter(f => !/\.json$/i.test(f.nom));
+  d.fichiers = d.fichiers.filter(f => !/\.json$/i.test(f.nom) && !(id === 'protocoles' && Object.values(LIVRES).some(L => L.re.test(f.nom))));
   if(!d.fichiers.length){ C.innerHTML = '<div class="vide">Aucun document pour le moment.</div>'; return; }
   const ligneF = f => `<button class="fichier" data-id="${esc(f.id)}" data-type="${esc(f.type)}"><span style="font-size:24px">${f.type.includes('pdf')?'📄':f.type.includes('image')?'🖼':'📎'}</span><span><b>${esc(f.nom.replace(/\.[^.]+$/,''))}</b><small>Reçu le ${new Date(f.modifie).toLocaleDateString('fr-FR')}</small></span></button>`;
   if(id === 'planning'){
@@ -468,7 +494,7 @@ async function vueDossier(C, id){
     C.querySelectorAll('.fichier').forEach(b => b.onclick = () => ouvrirFichier(b.dataset.id, b));
     return;
   }
-  C.innerHTML = d.fichiers.map(f => `<button class="fichier" data-id="${esc(f.id)}"><span style="font-size:24px">${f.type.includes('pdf')?'📄':f.type.includes('image')?'🖼':'📎'}</span><span><b>${esc(f.nom.replace(/\.[^.]+$/,''))}</b><small>Mis à jour le ${new Date(f.modifie).toLocaleDateString('fr-FR')}</small></span></button>`).join('');
+  C.innerHTML = d.fichiers.map(f => `<button class="fichier" data-id="${esc(f.id)}" data-type="${esc(f.type)}"><span style="font-size:24px">${f.type.includes('pdf')?'📄':f.type.includes('image')?'🖼':'📎'}</span><span><b>${esc(f.nom.replace(/\.[^.]+$/,''))}</b><small>Mis à jour le ${new Date(f.modifie).toLocaleDateString('fr-FR')}</small></span></button>`).join('');
   C.querySelectorAll('.fichier').forEach(b => b.onclick = () => ouvrirFichier(b.dataset.id, b));
 }
 async function ouvrirFichier(id, bouton){
@@ -493,6 +519,152 @@ async function ouvrirFichier(id, bouton){
     if(fen) fen.location = url; else location.href = url;
   }catch(e){ if(fen) fen.close(); alert('Impossible d\'ouvrir : ' + e.message); }
   bouton.style.opacity = 1;
+}
+
+// ---------- Bibliothèque : livrets PDF lus dans l'appli (pdf.js), sommaire cliquable ----------
+const LIVRET_IDX = [["Acupan", "Néfopam", 4], ["Adrénaline", "", 6], ["Anexate", "Flumazénil", 8], ["Atropine", "", 11], ["Baritekal", "Prilocaïne", 13], ["Bridion", "Sugammadex", 16], ["Carbocaïne", "Mépivacaïne", 18], ["Catapressan", "Clonidine", 21], ["Celocurine", "Suxaméthonium", 24], ["Chirocaïne", "Lévobupivacaïne", 26], ["Clorotekal", "Chloroprocaïne", 28], ["Contramal / Topalgic", "Tramadol", 30], ["Dexdor", "Dexmédétomidine", 32], ["Diprivan", "Propofol", 35], ["Droleptan", "Dropéridol", 38], ["Éphédrine", "Éphédrine", 40], ["Esmeron", "Rocuronium", 42], ["Eupressyl", "Urapidil", 44], ["Gamma-OH", "Gamma-hydroxybutyrate de sodium", 49], ["Hypnomidate", "Étomidate", 51], ["Hypnovel", "Midazolam", 53], ["Isuprel", "Isoprénaline", 55], ["Ketalar", "Kétamine", 57], ["Levophed", "Noradrénaline", 59], ["Loxen", "Nicardipine", 61], ["Marcaïne", "Bupivacaïne hyperbare", 63], ["Mivacron", "Mivacurium", 66], ["Morphine", "", 68], ["Nalador", "Sulprostone", 71], ["Narcan", "Naloxone", 73], ["Naropéine", "Ropivacaïne", 75], ["Nimbex", "Cisatracurium", 78], ["Nubain", "Nalbuphine", 80], ["Pabal", "Carbétocine", 82], ["Pentothal / Nesdonal", "Thiopental sodique", 84], ["Perfalgan", "Paracétamol", 87], ["Phényléphrine", "", 89], ["Prostigmine", "Néostigmine", 91], ["Protoxyde d'azote", "N2O", 93], ["Rapifen", "Alfentanil", 95], ["Sevorane", "Sévoflurane", 98], ["Soludecadron", "Dexaméthasone", 100], ["Sufenta", "Sufentanil", 102], ["Sulfate de magnésium 10 %", "", 105], ["Suprane", "Desflurane", 108], ["Syntocinon", "Oxytocine", 110], ["Tracrium", "Atracurium", 112], ["Ultiva", "Rémifentanil", 114], ["Xylocaïne", "Lidocaïne", 117], ["Zophren", "Ondansétron", 120]];
+const CARNET_IDX = [["Alcoolique", "Terrain patient", 5], ["Allergie", "Terrain patient", 7], ["Anxiété", "Terrain patient", 9], ["Asthmatique", "Terrain patient", 10], ["BPCO, insuffisance respiratoire", "Terrain patient", 11], ["Cirrhotique", "Terrain patient", 12], ["Coronaropathie", "Terrain patient", 14], ["Dénutrition", "Terrain patient", 16], ["Diabétique", "Terrain patient", 17], ["Douleur", "Terrain patient", 20], ["Épilepsie", "Terrain patient", 21], ["Estomac plein (ISR)", "Terrain patient", 22], ["Femme enceinte", "Terrain patient", 23], ["Fumeur", "Terrain patient", 25], ["HTA", "Terrain patient", 26], ["Hyperthermie maligne", "Terrain patient", 27], ["Intubation difficile", "Terrain patient", 28], ["Immunodéprimé", "Terrain patient", 30], ["Insuffisance cardiaque, PM, DAI", "Terrain patient", 33], ["Insuffisance hépatique", "Terrain patient", 35], ["Insuffisance rénale", "Terrain patient", 36], ["Obèse", "Terrain patient", 38], ["Pathologies neuromusculaires", "Terrain patient", 40], ["Pédiatrie", "Terrain patient", 41], ["Personne âgée", "Terrain patient", 47], ["Porphyrie", "Terrain patient", 49], ["SAS", "Terrain patient", 50], ["Toxicomanie", "Terrain patient", 51], ["Transplanté", "Terrain patient", 53], ["Cardiaque", "Chirurgie", 56], ["Céphalique", "Chirurgie", 57], ["Chirurgie maxillo-faciale", "Chirurgie", 58], ["Digestif, laparotomie", "Chirurgie", 61], ["Digestif, cœlioscopie", "Chirurgie", 62], ["Gynécologie", "Chirurgie", 64], ["Hémorragie du post-partum", "Chirurgie", 67], ["Infectieux", "Chirurgie", 69], ["Neurochirurgie, rachis", "Chirurgie", 70], ["Obstétrique", "Chirurgie", 80], ["Ophtalmo", "Chirurgie", 83], ["ORL", "Chirurgie", 88], ["Orthopédie", "Chirurgie", 92], ["Thoracique", "Chirurgie", 96], ["Thyroïde", "Chirurgie", 98], ["Urologie", "Chirurgie", 99], ["Vasculaire", "Chirurgie", 109], ["Carotide", "Chirurgie", 111], ["Décubitus ventral, génupectoral", "Positions", 114], ["Décubitus latéral", "Positions", 115], ["Demi-assis", "Positions", 116], ["Position gynécologique", "Positions", 117], ["Drogues d’urgence", "Pharmacologie", 119], ["Morphiniques", "Pharmacologie", 121], ["AIVOC", "Pharmacologie", 123], ["Hypnotiques", "Pharmacologie", 124], ["Curares", "Pharmacologie", 127], ["Antagonistes", "Pharmacologie", 130], ["Halogénés", "Pharmacologie", 131], ["Solutés de remplissage", "Pharmacologie", 134], ["Antibiotiques", "Pharmacologie", 135], ["Anti-acide", "Pharmacologie", 137], ["Anti-HTA", "Pharmacologie", 138], ["Anticoagulants", "Pharmacologie", 141], ["Anesthésiques locaux", "Pharmacologie", 142], ["Rachianesthésie", "ALR, transfusion, biologie", 144], ["Blocs plexiques", "ALR, transfusion, biologie", 146], ["Transfusion", "ALR, transfusion, biologie", 147], ["ECG", "ALR, transfusion, biologie", 150], ["Bilan biologique", "ALR, transfusion, biologie", 152], ["Troubles hydro-électrolytiques", "ALR, transfusion, biologie", 153], ["Traitement de l’hyperkaliémie", "ALR, transfusion, biologie", 156], ["Quelques définitions", "ALR, transfusion, biologie", 158], ["Thermorégulation", "ALR, transfusion, biologie", 159]];
+const LIVRES = {
+  livret: { re:/^Livret de pharmacologie/i, t:'Livret de pharmacologie', court:'Pharmacologie', d:'50 médicaments de l\'anesthésie', c:'--vert', i:'pilule',
+            cherche:'Médicament ou molécule…', idx: () => LIVRET_IDX.map(([m, dci, p]) => ({ t:m, s:dci, p, g:m[0].toUpperCase().replace('É','E') })) },
+  carnet: { re:/^Carnet magique/i, t:'Carnet magique d\'anesthésie', court:'Carnet magique', d:'Terrains, chirurgies, pharmaco, ALR', c:'--violet', i:'livre',
+            cherche:'Terrain, chirurgie, produit…', idx: () => CARNET_IDX.map(([t, g, p]) => ({ t, s:'', p, g })) },
+};
+const sansAccent = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+function carteLivre(k){
+  const L = LIVRES[k];
+  return `<button class="livre" style="--c:var(${L.c})" onclick="location.hash='#livre/${k}'"><span class="dos"></span><span class="pi">${ico(L.i)}</span><b>${esc(L.court)}</b><small>${esc(L.d)}</small></button>`;
+}
+
+// Fichiers mis en cache sur le téléphone (IndexedDB), effacés à la déconnexion
+const BASE_LIVRES = 'portail-livres';
+function idb(){ return new Promise((ok, ko) => { const r = indexedDB.open(BASE_LIVRES, 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); }); }
+async function idbLire(cle){ try{ const b = await idb(); return await new Promise(ok => { const q = b.transaction('f').objectStore('f').get(cle); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null); }); }catch(e){ return null; } }
+async function idbEcrire(cle, v){ try{ const b = await idb(); const st = b.transaction('f','readwrite').objectStore('f'); const pre = cle.split('|')[0] + '|';
+  const q = st.getAllKeys(); q.onsuccess = () => { q.result.filter(x => String(x).startsWith(pre)).forEach(x => st.delete(x)); st.put(v, cle); }; }catch(e){} }
+const pdfCharges = {};
+async function chargerLivre(k, info){
+  if(pdfCharges[k]) return pdfCharges[k];
+  const L = LIVRES[k];
+  const liste = await api('dossier', 'protocoles');
+  const f = liste.fichiers.find(x => L.re.test(x.nom));
+  if(!f) throw new Error('document absent du Drive');
+  const cle = k + '|' + f.id + '|' + f.modifie;
+  let octets = null;
+  const garde = await idbLire(cle);
+  if(garde) octets = garde.octets;
+  else{
+    info(`Premier téléchargement (${(f.taille/1048576).toFixed(1).replace('.',',')} Mo)… ensuite il s'ouvrira instantanément.`);
+    const d = await api('fichier', f.id);
+    octets = Uint8Array.from(atob(d.base64), c => c.charCodeAt(0));
+    idbEcrire(cle, { octets });
+  }
+  info('Ouverture…');
+  const pdfjs = await import('./pdfjs/pdf.min.mjs');
+  pdfjs.GlobalWorkerOptions.workerSrc = new URL('./pdfjs/pdf.worker.min.mjs', location.href).href;
+  pdfCharges[k] = await pdfjs.getDocument({ data: octets.slice(), isEvalSupported:false }).promise;
+  return pdfCharges[k];
+}
+const textesLivres = {};
+async function texteLivre(k, doc){
+  if(textesLivres[k]) return textesLivres[k];
+  const t = [];
+  for(let i = 1; i <= doc.numPages; i++){ const p = await doc.getPage(i); const c = await p.getTextContent(); t.push(sansAccent(c.items.map(x => x.str).join(' '))); }
+  return textesLivres[k] = t;
+}
+
+// #livre/<k> = sommaire ; #livre/<k>/<page> = lecture
+async function vueLivre(C, k, page){
+  const L = LIVRES[k]; if(!L){ location.hash = 'accueil'; return; }
+  if(page) return lecteurLivre(C, k, +page);
+  barre(L.t, 'Touche un chapitre pour l\'ouvrir', true);
+  const idx = L.idx();
+  const groupes = [...new Set(idx.map(x => x.g))];
+  C.innerHTML = `<div class="recherche"><input id="q-livre" type="search" placeholder="${esc(L.cherche)}" autocomplete="off"></div>
+    ${k==='carnet' ? `<div class="puces">${groupes.map(g => `<button data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div>` : ''}
+    <div id="res-livre"></div><div id="res-texte"></div>
+    <button class="bouton-plein" onclick="location.hash='#livre/${k}/1'">Lire depuis le début</button>`;
+  const ligne = x => `<button class="chap" style="--c:var(${L.c})" onclick="location.hash='#livre/${k}/${x.p}'"><span class="tt"><b>${esc(x.t)}</b>${x.s?`<small>${esc(x.s)}</small>`:''}</span><span class="pg">p.&nbsp;${x.p}</span></button>`;
+  const rendre = q => {
+    const s = sansAccent(q.trim());
+    const l = s ? idx.filter(x => sansAccent(x.t + ' ' + x.s + ' ' + x.g).includes(s)) : idx;
+    let h = '', g0 = null;
+    l.forEach(x => { if(x.g !== g0){ g0 = x.g; h += `<div class="rub" id="g-${esc(sansAccent(g0).replace(/\W+/g,'-'))}">${esc(g0)}</div>`; } h += ligne(x); });
+    $('#res-livre').innerHTML = h || (s ? '' : '<div class="vide">Sommaire vide.</div>');
+  };
+  rendre('');
+  C.querySelectorAll('.puces button').forEach(b => b.onclick = () => { const e = document.getElementById('g-' + sansAccent(b.dataset.g).replace(/\W+/g,'-')); if(e) window.scrollTo({ top: e.getBoundingClientRect().top + scrollY - 130, behavior:'smooth' }); });
+  // recherche dans tout le texte du livret (3 lettres mini)
+  let minu = null;
+  $('#q-livre').oninput = e => {
+    const q = e.target.value; rendre(q); clearTimeout(minu);
+    const zone = $('#res-texte'); zone.innerHTML = '';
+    if(q.trim().length < 3) return;
+    minu = setTimeout(async () => {
+      zone.innerHTML = '<div class="charge">Recherche dans le texte…</div>';
+      try{
+        const doc = await chargerLivre(k, m => zone.innerHTML = `<div class="charge">${esc(m)}</div>`);
+        const t = await texteLivre(k, doc); const s = sansAccent(q.trim());
+        if($('#q-livre').value !== q) return;
+        const pages = t.map((x, i) => x.includes(s) ? i + 1 : 0).filter(Boolean);
+        const chap = p => { let c = null; idx.forEach(x => { if(x.p <= p && (!c || x.p >= c.p)) c = x; }); return c; };
+        zone.innerHTML = pages.length ? `<div class="rub">Dans le texte · ${pages.length} page${pages.length>1?'s':''}</div>` + pages.slice(0, 40).map(p => { const c = chap(p); return `<button class="chap" style="--c:var(${L.c})" onclick="location.hash='#livre/${k}/${p}'"><span class="tt"><b>${c ? esc(c.t) : 'Début du livret'}</b><small>« ${esc(q.trim())} »</small></span><span class="pg">p.&nbsp;${p}</span></button>`; }).join('')
+          : `<div class="vide">« ${esc(q.trim())} » n'apparaît pas dans ce livret.</div>`;
+      }catch(err){ zone.innerHTML = `<div class="msg">Erreur : ${esc(err.message)}</div>`; }
+    }, 450);
+  };
+}
+
+async function lecteurLivre(C, k, depart){
+  const L = LIVRES[k];
+  barre(L.court, 'Chargement…', true);
+  C.innerHTML = '<div class="charge" id="info-livre">Chargement…</div>';
+  let doc;
+  try{ doc = await chargerLivre(k, m => { const e = $('#info-livre'); if(e) e.textContent = m; }); }
+  catch(e){ C.innerHTML = `<div class="msg">Impossible d'ouvrir : ${esc(e.message)}</div>`; return; }
+  if(location.hash !== `#livre/${k}/${depart}`) return;
+  const N = doc.numPages; depart = Math.min(Math.max(1, depart), N);
+  const p1 = await doc.getPage(1); const v1 = p1.getViewport({ scale:1 });
+  let zoom = +(localStorage.getItem('livre_zoom') || 1);
+  C.innerHTML = `<div class="lecteur" id="lecteur"><div class="feuilles" id="feuilles">${Array.from({length:N}, (_, i) => `<div class="feuille" data-p="${i+1}" style="aspect-ratio:${v1.width}/${v1.height}"><span>${i+1}</span></div>`).join('')}</div></div>
+    <div class="zoom"><button data-z="-1" aria-label="Réduire">−</button><button data-z="1" aria-label="Agrandir">+</button></div>`;
+  const F = $('#feuilles');
+  const largeur = () => F.clientWidth;
+  const appliquerZoom = () => { F.style.width = (zoom * 100) + '%'; };
+  appliquerZoom();
+  const rendues = new Map();
+  async function dessiner(div){
+    const n = +div.dataset.p; if(rendues.has(n)) return;
+    rendues.set(n, true);
+    try{
+      const pg = await doc.getPage(n);
+      const vb = pg.getViewport({ scale:1 });
+      const echelle = Math.min((div.clientWidth || largeur()) * Math.min(devicePixelRatio || 1, 2.5), 2000) / vb.width;
+      const vp = pg.getViewport({ scale: echelle });
+      const cv = document.createElement('canvas'); cv.width = vp.width; cv.height = vp.height;
+      div.style.aspectRatio = `${vb.width}/${vb.height}`;
+      await pg.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+      if(!rendues.has(n)) return;
+      div.querySelector('canvas')?.remove(); div.appendChild(cv);
+    }catch(e){ rendues.delete(n); }
+  }
+  const effacer = div => { const n = +div.dataset.p; rendues.delete(n); div.querySelector('canvas')?.remove(); };
+  const obsRendu = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? dessiner(e.target) : effacer(e.target)), { rootMargin:'1200px 0px' });
+  let courante = depart;
+  const obsPage = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ courante = +e.target.dataset.p; $('#sous-barre').textContent = `Page ${courante} / ${N}`; } }), { rootMargin:'-45% 0px -45% 0px' });
+  F.querySelectorAll('.feuille').forEach(d => { obsRendu.observe(d); obsPage.observe(d); });
+  const aller = n => { const d = F.querySelector(`.feuille[data-p="${n}"]`); if(d) window.scrollTo(0, d.getBoundingClientRect().top + scrollY - 70); };
+  requestAnimationFrame(() => aller(depart));
+  $('#sous-barre').textContent = `Page ${depart} / ${N}`;
+  C.querySelectorAll('.zoom button').forEach(b => b.onclick = () => {
+    const z = Math.min(3, Math.max(1, zoom + (+b.dataset.z) * 0.5)); if(z === zoom) return;
+    const garde = courante; zoom = z; localStorage.setItem('livre_zoom', zoom); appliquerZoom();
+    [...rendues.keys()].forEach(n => effacer(F.querySelector(`.feuille[data-p="${n}"]`)));
+    F.querySelectorAll('.feuille').forEach(d => { obsRendu.unobserve(d); obsRendu.observe(d); });
+    requestAnimationFrame(() => aller(garde));
+  });
+  const quitter = () => { obsRendu.disconnect(); obsPage.disconnect(); window.removeEventListener('hashchange', quitter); };
+  window.addEventListener('hashchange', quitter);
 }
 
 async function vueAnnonces(C){
