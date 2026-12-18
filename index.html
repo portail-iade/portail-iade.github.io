@@ -58,6 +58,8 @@ iframe.page{width:100%;border:0;border-radius:16px;background:var(--bg);height:c
 #gbouton{display:flex;justify-content:center;margin:22px 0}
 .msg{background:rgba(var(--rouge),.14);border:1px solid rgba(var(--rouge),.5);border-radius:14px;padding:12px;margin-top:14px;font-size:15px}
 .charge{color:var(--doux);text-align:center;padding:40px 0}
+.bandeau-hl{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:8px 12px;border-radius:12px;background:rgba(var(--ambre),.12);border:1px solid rgba(var(--ambre),.45);color:rgb(var(--ambre));font-size:13.5px}
+.bandeau-hl .ico{width:17px;height:17px;flex:none}
 .biblio{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .livre{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;min-height:150px;padding:16px 14px 14px 22px;border-radius:20px;cursor:pointer;
   background:linear-gradient(160deg,rgba(var(--c),.22),rgba(var(--c),.05) 70%),var(--carte);border:1px solid rgba(var(--c),.45)}
@@ -211,6 +213,7 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
     <div class="titre"><b id="titre-barre">Portail IADE</b><small id="sous-barre"></small></div>
     <button class="rond" id="bt-sortir" aria-label="Se déconnecter" title="Se déconnecter"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3.5h3a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-3M10 16.5l4.5-4.5L10 7.5M14.5 12H3.5"/></svg></button>
   </header>
+  <div id="bandeau-hl" class="bandeau-hl cache"></div>
   <main id="contenu"></main>
   <nav class="nav-bas" id="nav-bas">
     <a href="#accueil" data-v="accueil"><span data-i="maison"></span>Accueil</a>
@@ -227,7 +230,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-18-1';
+const VERSION = '2026-12-18-2';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -271,12 +274,14 @@ function initGoogle(){
   if(!window.google || !google.accounts){ return setTimeout(initGoogle, 200); }
   google.accounts.id.initialize({ client_id: CLIENT_ID, callback: r => { jeton = r.credential; sessionStorage.setItem('jeton', jeton); demarrer(); }, auto_select: true, cancel_on_tap_outside: false });
   google.accounts.id.renderButton($('#gbouton'), { theme:'filled_black', size:'large', shape:'pill', text:'signin_with', locale:'fr' });
-  if(jeton && jetonValide(jeton)) demarrer(); else google.accounts.id.prompt();
+  if(!(jeton && jetonValide(jeton))) google.accounts.id.prompt();
 }
-function deconnecter(msg){
+function deconnecter(msg, garderDonnees){
   jeton=''; moi=null; sessionStorage.removeItem('jeton');
-  Object.keys(localStorage).filter(k => k.startsWith('page_')).forEach(k => localStorage.removeItem(k));
-  try{ indexedDB.deleteDatabase('portail-livres'); }catch(e){}
+  if(!garderDonnees){
+    Object.keys(localStorage).filter(k => k.startsWith('page_') || k.startsWith('api_')).forEach(k => localStorage.removeItem(k));
+    try{ indexedDB.deleteDatabase('portail-livres'); }catch(e){}
+  }
   if(window.google) google.accounts.id.disableAutoSelect();
   $('#appli').classList.add('cache'); $('#ecran-connexion').classList.remove('cache');
   $('#msg-connexion').innerHTML = msg ? `<div class="msg">${msg}</div>` : '';
@@ -285,17 +290,68 @@ $('#bt-sortir').onclick = () => deconnecter();
 
 // ---------- Appels au serveur (Google Apps Script) ----------
 const cacheMem = {};
+// ---------- Hors connexion : chaque réponse est gardée sur le téléphone et resservie sans réseau ----------
+const GARDES = { accueil:1, annuaire:1, annonces:1, liens:1, dossier:1, fichier:1 };   // les pages ont leur propre cache (page_…)
+function lireGarde(cle){ try{ return JSON.parse(localStorage.getItem('api_' + cle) || 'null'); }catch(e){ return null; } }
+function garder(action, cle, d){
+  if(!GARDES[action]) return;
+  if(action === 'fichier' && (d.base64 || '').length > 400000) return;   // pas les grosses photos / PDF (les livrets ont leur cache)
+  try{ localStorage.setItem('api_' + cle, JSON.stringify({ t: Date.now(), d })); }catch(e){}
+  if(action === 'fichier'){   // ne garder que les 15 fichiers les plus récents
+    Object.keys(localStorage).filter(k => k.startsWith('api_fichier|')).map(k => [k, (lireGarde(k.slice(4)) || {}).t || 0])
+      .sort((x, y) => y[1] - x[1]).slice(15).forEach(([k]) => localStorage.removeItem(k));
+  }
+}
+let horsLigneDepuis = 0;
+function signalerHorsLigne(t){
+  horsLigneDepuis = horsLigneDepuis ? Math.min(horsLigneDepuis, t) : t;
+  const b = $('#bandeau-hl'), d = new Date(horsLigneDepuis);
+  const quand = d.toDateString() === new Date().toDateString() ? `d'aujourd'hui ${d.getHours()}h${String(d.getMinutes()).padStart(2,'0')}` : `du ${d.toLocaleDateString('fr-FR', { day:'numeric', month:'long' })}`;
+  b.innerHTML = `${ico('info')}<span>${navigator.onLine ? 'Reconnexion en cours' : 'Hors connexion'} · données ${quand}</span>`;
+  b.classList.remove('cache');
+}
+let derniereDemande = 0;
+function demanderJeton(){
+  if(!navigator.onLine || !window.google || !google.accounts || Date.now() - derniereDemande < 120000) return;
+  derniereDemande = Date.now(); try{ google.accounts.id.prompt(); }catch(e){}
+}
 async function api(action, id){
-  if(!jeton || !jetonValide(jeton)){ deconnecter('Ta session a expiré, reconnecte-toi.'); throw new Error('session'); }
   const cle = action+'|'+(id||'');
   if(cacheMem[cle] && Date.now()-cacheMem[cle].t < 300000) return cacheMem[cle].d;
-  const r = await fetch(API_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ jeton, action, id }) });
-  const d = await r.json();
+  const g = lireGarde(cle);
+  const sansReseau = () => new Error(navigator.onLine ? 'le serveur ne répond pas, réessaie dans un instant' : 'pas de réseau, et ce contenu n\'a pas encore été ouvert sur ce téléphone');
+  if(!jeton || !jetonValide(jeton)){
+    if(g){ signalerHorsLigne(g.t); demanderJeton(); return g.d; }
+    if(lireGarde('accueil|')){ demanderJeton(); throw sansReseau(); }
+    deconnecter('Ta session a expiré, reconnecte-toi.', true); throw new Error('session');
+  }
+  let d;
+  try{
+    const ctl = new AbortController(), minu = setTimeout(() => ctl.abort(), g ? 10000 : 90000);
+    const r = await fetch(API_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ jeton, action, id }), signal: ctl.signal });
+    d = await r.json(); clearTimeout(minu);
+  }catch(e){ if(g){ signalerHorsLigne(g.t); return g.d; } throw sansReseau(); }
   if(d.erreur === 'refuse'){ deconnecter(`Le compte <b>${esc(d.email)}</b> n'est pas autorisé.<br>Demande l'accès à l'administrateur du portail.`); throw new Error('refuse'); }
-  if(d.erreur === 'connexion'){ deconnecter('Connexion refusée, réessaie.'); throw new Error('connexion'); }
+  if(d.erreur === 'connexion'){
+    if(g){ signalerHorsLigne(g.t); demanderJeton(); return g.d; }
+    deconnecter('Connexion refusée, réessaie.', true); throw new Error('connexion');
+  }
   if(d.erreur) throw new Error(d.detail || d.erreur);
   cacheMem[cle] = { t: Date.now(), d };
+  garder(action, cle, d);
   return d;
+}
+
+// Après une connexion réussie, on enregistre en douce l'essentiel pour le bloc sans réseau
+async function prechauffer(){
+  if(!jeton || !jetonValide(jeton) || sessionStorage.getItem('prechauffe')) return;
+  sessionStorage.setItem('prechauffe', '1');
+  try{ await api('annuaire'); }catch(e){}
+  for(const id of ['antibioprophylaxie', 'medicaments', 'doses']){
+    if(localStorage.getItem('page_' + id)) continue;
+    try{ const r = await api('page', id); localStorage.setItem('page_' + id, JSON.stringify({ t: Date.now(), html: r.html })); }catch(e){}
+  }
+  try{ await initListe(); for(let i = 0; i < PL.liste.length; i++) await chargerSemaine(i); }catch(e){}
 }
 
 // ---------- Navigation (#accueil, #annuaire, #page/xxx, #dossier/xxx…) ----------
@@ -310,6 +366,7 @@ async function demarrer(){
     const d = await api('accueil'); moi = d.moi;
     $('#logo').textContent = ((moi.prenom||'?')[0] + (moi.nom||'')[0]).toUpperCase();
     afficher();
+    setTimeout(prechauffer, 4000);
   }catch(e){ if(e.message!=='refuse' && e.message!=='session' && e.message!=='connexion') $('#contenu').innerHTML = `<div class="msg">Erreur : ${esc(e.message)}</div>`; }
 }
 
@@ -322,6 +379,7 @@ function barre(titre, sous, retour){
 
 async function afficher(){
   if(!moi) return;
+  horsLigneDepuis = 0; $('#bandeau-hl').classList.add('cache');
   { const v0 = (location.hash.slice(1) || 'accueil').split('/')[0];
     const cle = v0 === 'planning' ? (PL.mode === 'jour' ? 'jour' : 'moi') : v0;
     document.querySelectorAll('#nav-bas a').forEach(a => a.classList.toggle('on', a.dataset.v === cle)); }
@@ -866,7 +924,9 @@ function choisirInitiales(C, p){
 }
 
 document.querySelectorAll('#nav-bas [data-i]').forEach(s => s.innerHTML = ico(s.dataset.i));
+if((jeton && jetonValide(jeton)) || lireGarde('accueil|')) demarrer();
 initGoogle();
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
 </html>
