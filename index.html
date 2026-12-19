@@ -307,6 +307,9 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .ph-src{color:var(--doux);font-size:12.5px;text-align:center;margin:12px 0 4px}
 .ph-avert{text-align:justify;border-top:1px solid var(--ligne);padding-top:10px;line-height:1.45}
 mark.ph{background:rgba(255,213,79,.35);color:inherit;border-radius:3px}
+/* Mode d'emploi (19/12/2026) */
+.gd-table td{text-align:left!important;background:none!important;font-weight:400!important;vertical-align:top}
+.gd-table td:first-child{font-weight:700!important;white-space:nowrap;color:#ffd54f}
 /* Recommandations SFAR (19/12/2026) */
 .rc-carte{display:block;text-align:left;background:var(--carte);border:1px solid var(--ligne);border-left:4px solid rgb(var(--bleu));border-radius:14px;padding:12px 14px;color:var(--txt);cursor:pointer;font:inherit;width:100%;margin-bottom:8px}
 .rc-carte b{display:block;font-size:15.5px;line-height:1.3}
@@ -539,7 +542,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-78';
+const VERSION = '2026-12-19-79';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -755,6 +758,7 @@ async function afficher(){
     if(vue === 'carnet') return await vueCarnet(C, id);
     if(vue === 'sfar') return await vueSfar(C, id);
     if(vue === 'recos') return await vueRecos(C, id);
+    if(vue === 'guide') return vueGuide(C);
     location.hash = 'accueil';
   }catch(e){ if(['refuse','session','connexion'].includes(e.message)) return; C.innerHTML = `<div class="msg">Erreur : ${esc(e.message)}</div>` + (navigator.onLine && !(jeton && jetonValide(jeton)) ? BT_RECO : ''); }
 }
@@ -830,7 +834,8 @@ async function accueilRendu(C, garde){
       ${outil('--sarcelle','lien','Fiches pratiques','SFAR, Vidal…','#liens')}
       ${outil('--bleu','cal','Feuilles de planning','Photos semaine, mois, année','#dossier/planning')}
       ${outil('--sarcelle','calc','Autonomie bouteille O2','Pour un transfert','#o2')}
-    </div>`;
+    </div>
+    <button class="carte" style="width:100%;margin-top:10px;text-align:left;font:inherit;color:inherit;cursor:pointer" onclick="location.hash='#guide'"><div class="ic" style="--c:var(--ambre)">${ico('info')}</div><div><div class="t">Mode d'emploi du portail</div><div class="d">Connexion, Vidal, d'où viennent les fiches, mises à jour…</div></div></button>`;
   majHorloge();
   const pH = remplirHero(), pA = remplirAnnonces();
   if(garde) await Promise.all([pH, pA]); else pA.then(annonceEchanges);
@@ -1433,6 +1438,65 @@ function ouvrirVidal(){
   if(!/Android/i.test(navigator.userAgent)) return true;
   location.href = 'intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.mobicrea.vidal;S.browser_fallback_url=' + encodeURIComponent('https://www.vidal.fr/') + ';end';
   return false;
+}
+
+// ---------- Mode d'emploi du portail (19/12/2026) : comment ça marche, d'où viennent les données, quand c'est mis à jour ----------
+const GUIDE = [
+ ['--sarcelle', 'equipe', 'Se connecter et installer le portail', `
+  <p>Le portail est réservé à l'équipe : seuls les comptes Google <b>ajoutés à la liste</b> peuvent entrer. Pour ajouter un collègue, demander à Laurent.</p>
+  <ul><li><b>Android</b> : ouvrir <b>portail-iade.github.io</b> dans Chrome → « Se connecter avec Google » → menu ⋮ → <b>Ajouter à l'écran d'accueil</b> → Installer.</li>
+  <li><b>iPhone</b> : ouvrir le lien dans <b>Safari</b> → se connecter → bouton Partager → <b>Sur l'écran d'accueil</b>.</li>
+  <li>La première fois : dans <b>Planning</b>, choisir ses <b>initiales</b> telles qu'écrites sur la feuille.</li></ul>
+  <p>On reste connecté <b>30 jours</b>, prolongés à chaque ouverture. Sans réseau, le portail affiche la dernière version gardée sur le téléphone (bandeau jaune avec l'heure des données).</p>
+  <p>En cas de souci (écran bloqué, vieille version) : fermer et rouvrir l'appli. Pour repartir de zéro : Chrome → ⋮ → Paramètres → Paramètres des sites → portail-iade.github.io → Effacer les données.</p>`],
+ ['--bleu', 'cal', 'Mon planning et le planning de l\'équipe', `
+  <p>La feuille de planning de la semaine (photo ou PDF) est <b>lue automatiquement</b> et transformée en planning : postes, salles, horaires, gardes, astreintes, repos, remarques du bas de la feuille.</p>
+  <ul><li>L'accueil montre <b>ton prochain poste</b> ; « Planning » montre ta semaine ou toute l'équipe jour par jour.</li>
+  <li>Horaires affichés : fin de journée <b>− 10 min</b> pour l'habillage (9h22 / 7h22), horaires décalés tels que sur la feuille (14h = 14h10).</li>
+  <li>Les photos d'origine restent consultables dans <b>Outils → Feuilles de planning</b>. <b>En cas de doute, la feuille affichée au bloc fait foi.</b></li></ul>`],
+ ['--ambre', 'equipe', 'Bourse aux échanges', `
+  <p>Pour <b>céder ou reprendre un poste</b> : Accueil → Bourse aux échanges. Un collègue répond, l'auteur <b>accepte</b>, et le planning des deux est mis à jour (repos / poste).</p>
+  <p>Un bandeau clignote sur l'accueil quand un collègue propose un échange. La validation par le cadre reste nécessaire <b>pour les gardes et les astreintes</b>.</p>`],
+ ['--rouge', 'coeur', 'Urgence et arrêt cardiaque', `
+  <p>Le bouton rouge du bas ouvre la page <b>Urgence</b> : arrêt cardiaque (chrono, chocs, adrénaline, dictée au micro), aides cognitives SFAR, médicaments d'urgence, calcul des doses, numéros utiles.</p>
+  <p>La page Arrêt cardiaque suit les recommandations ERC 2021 et les aides cognitives SFAR ; elle reste un <b>outil d'aide</b> et doit être validée par un médecin anesthésiste.</p>`],
+ ['--violet', 'livre', 'Aides cognitives SFAR (ACAR)', `
+  <p><b>D'où ça vient :</b> les 52 fiches « gestion de crise » publiées par la <b>SFAR</b> sur sfar.org (bloc adulte et enfant, salle de naissance, réanimation, SSPI, trauma), recopiées telles quelles.</p>
+  <ul><li><b>Recherche</b> par mot ou au <b>micro</b>, dans les titres et dans le texte des fiches.</li>
+  <li><b>Mise à jour :</b> chaque matin (5h20) le site de la SFAR est vérifié ; une nouvelle fiche est ajoutée toute seule avec l'étiquette « Nouveau ». Le 1er du mois, toutes les fiches sont recomparées pour repérer celles qui ont changé.</li>
+  <li><b>Sans réseau :</b> une fiche ouverte une fois reste lisible ; en Wi-Fi, toutes les fiches sont gardées sur le téléphone.</li></ul>`],
+ ['--bleu', 'doc', 'Recommandations SFAR (RFE, RPP)', `
+  <p><b>D'où ça vient :</b> la liste des recommandations de <b>sfar.org</b> (≈ 155, de 2000 à aujourd'hui), classées par thème.</p>
+  <ul><li>Le portail ne garde qu'un <b>index</b> (titre, dates, thèmes, début du texte pour la recherche) : les documents s'ouvrent <b>sur le site de la SFAR</b>, toujours dans leur dernière version (réseau nécessaire).</li>
+  <li><b>Mise à jour :</b> chaque matin (5h35), les nouvelles recommandations sont ajoutées automatiquement.</li></ul>`],
+ ['--vert', 'bouclier', 'Antibioprophylaxie', `
+  <p><b>D'où ça vient :</b> la RFE <b>SFAR-SPILF « Antibioprophylaxie en chirurgie et médecine interventionnelle »</b>, version 3.0 du 04/05/2026 ; les consignes d'administration de chaque molécule (dilution, durée, incompatibilités) viennent du <b>RCP</b> cité sous chaque carte.</p>
+  <ul><li><b>Veille :</b> chaque jour (9h) on vérifie si la RFE a changé (PDF de la SPILF et page de la SFAR).</li>
+  <li><b>Mise à jour :</b> jamais automatique — des doses d'antibiotiques sont <b>relues</b> avant d'être changées, puis la page est publiée dans le portail le lendemain matin.</li></ul>`],
+ ['--ambre', 'calc', 'Calcul des doses et médicaments d\'urgence', `
+  <p>Calculs à partir du poids saisi, d'après les RCP et les recommandations en vigueur. Ce sont des <b>aides au calcul</b> : la prescription médicale et le protocole du service priment toujours.</p>`],
+ ['--vert', 'pilule', 'Pharmacologie et Carnet magique', `
+  <ul><li><b>Pharmacologie :</b> 50 fiches tirées du <b>livret de pharmacologie</b> élaboré et enrichi par les promotions successives d'étudiants IADE, avec le code couleur des étiquettes de seringue.</li>
+  <li><b>Carnet magique :</b> 73 fiches (terrains, chirurgies, positions, pharmaco, ALR, transfusion, biologie) tirées du <b>Carnet magique d'anesthésie</b> de Camille Foulon et Jennifer Sariak.</li></ul>
+  <p>Texte repris mot pour mot ; chaque fiche a un bouton vers la <b>page d'origine</b> du PDF. Ce sont des aide-mémoire, qui ne remplacent ni le RCP ni les protocoles du service.</p>`],
+ ['--sarcelle', 'pilule', 'Vidal', `
+  <ul><li>Le raccourci <b>Vidal</b> de l'accueil ouvre l'appli <b>VIDAL Mobile</b> si elle est installée (Android), sinon le site <b>vidal.fr</b>.</li>
+  <li><b>Chacun utilise son propre compte</b> : le portail ne contient aucun identifiant, seulement le lien. Si tu es déjà connecté à Vidal sur ton téléphone, tu arrives sur ton compte.</li>
+  <li><b>Pas de compte ?</b> Sur vidal.fr → « Se connecter » → « Créer un compte » en indiquant ta profession de santé (le numéro RPPS peut être demandé). Le site est gratuit pour les professionnels de santé ; dans l'appli VIDAL Mobile, certaines fonctions sont payantes (abonnement).</li></ul>`],
+ ['--violet', 'doc', 'Protocoles, feuilles de planning, bouteille d\'O2', `
+  <ul><li><b>Protocoles :</b> documents du service déposés dans le portail (dont le dossier « En cours » : protocole Midline).</li>
+  <li><b>Feuilles de planning :</b> les photos de la semaine, du mois et de l'année.</li>
+  <li><b>Autonomie bouteille O2 :</b> durée restante selon le volume, la pression et le débit, pour un transfert.</li></ul>`],
+ ['--rouge', 'info', 'Confidentialité et sécurité', `
+  <p>Le site lui-même ne contient <b>aucune donnée</b> : tout est stocké dans un Google Drive dédié au portail et n'est envoyé qu'aux comptes autorisés. Aucune donnée patient, aucun nom d'établissement. Ce qui est gardé sur le téléphone (pour le mode hors réseau) reste sur le téléphone.</p>
+  <p>Une erreur, une idée ? Le dire à <b>Laurent</b>, <b>Mathieu</b> ou <b>Olivier</b>.</p>`],
+];
+function vueGuide(C){
+  barre('Mode d\'emploi', 'Comment fonctionne le portail', true);
+  C.innerHTML = `<div class="ph-nav">${GUIDE.map((g, k) => `<button onclick="const e=document.getElementById('gd${k}');e.open=true;e.scrollIntoView({behavior:'smooth'})">${esc(g[2].split(' (')[0])}</button>`).join('')}</div>`
+    + GUIDE.map(([c, i, t, h], k) => `<details class="ph-sec" id="gd${k}" style="--sc:var(${c})"${k ? '' : ' open'}><summary><span class="ic">${ico(i)}</span>${esc(t)}</summary><div class="ph-corps">${h}</div></details>`).join('')
+    + `<div class="rub" style="margin-top:14px">Mises à jour automatiques</div>
+    <div class="ph-table gd-table"><table><tr><td>Chaque matin 5h</td><td>Pages antibio / doses / médicaments si elles ont changé</td></tr><tr><td>Chaque matin 5h20</td><td>Nouvelles fiches ACAR de la SFAR</td></tr><tr><td>Chaque matin 5h35</td><td>Nouvelles recommandations SFAR</td></tr><tr><td>Chaque jour 9h</td><td>Veille de la RFE antibioprophylaxie</td></tr><tr><td>Le 1er du mois</td><td>Contrôle complet des fiches ACAR et des recommandations</td></tr><tr><td>À chaque nouvelle feuille</td><td>Lecture du planning de la semaine</td></tr></table></div>`;
 }
 
 // ---------- Recommandations de la SFAR : seul l'INDEX est dans le portail, les PDF s'ouvrent sur sfar.org (19/12/2026) ----------
