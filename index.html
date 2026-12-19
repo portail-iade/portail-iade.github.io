@@ -272,7 +272,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-19';
+const VERSION = '2026-12-19-21';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -518,20 +518,24 @@ async function vueAccueil(C){
 function horairesTexte(x){
   if(!x) return '';
   if(x.decale) return '';   // horaire décalé : seul le début est affiché (dans le titre du poste)
-  if(x.horaire){ const h = x.horaire.replace(/\s*\/\s*/,' → '); return estLong(x) ? h.replace(/(\d{1,2})h(\d{2})?\s*$/i, (m,a,b) => { const t = +a*60 + (+b||0) - 10; return Math.floor(t/60) + 'h' + String(t%60).padStart(2,'0'); }) : h; }
-  if(/sspi/i.test(x.sect)) return 'Journée de 9h22';
+  if(x.horaire){   // « 8H/17H22 9H/16H30 » → « 8h → 17h12 ou 9h → 16h20 » (journée de 9h22 : fin − 10 min d'habillage)
+    const long = estLong(x), paires = [...String(x.horaire).toLowerCase().matchAll(/(\d{1,2}h\d{0,2})\s*[\/-]\s*(\d{1,2})h(\d{0,2})/g)];
+    if(!paires.length) return x.horaire;
+    return paires.map(m => { const [dh,dm] = m[1].split('h').map(Number), d = dh*60 + (dm||0), f = +m[2]*60 + (+m[3]||0), t = f - (f - d >= 560 ? 10 : 0); return `${m[1]} → ${Math.floor(t/60)}h${t%60 ? String(t%60).padStart(2,'0') : ''}`; }).join(' ou ');
+  }
+  if(/sspi/i.test(x.sect)) return '';
   if(x.debut){ const [h,m] = x.debut.split('h').map(Number), t = h*60 + (m||0) + (estLong(x) ? 552 : 442); return `${x.debut} → ${Math.floor(t/60)}h${String(t%60).padStart(2,'0')}`; }
   return estLong(x) ? '7h30 → 16h42 ou 8h → 17h12' : '7h30 → 14h52 ou 8h → 15h22';
 }
 
 // ---- Seringue électrique : avancement du poste du jour (18/12/2026)
 function bornesPoste(x){
-  const src = x.decale ? x.sect.replace(/^\s*14h(?!\d)/i, '14h10') : horairesTexte(x);
+  const src = x.decale ? x.sect.replace(/^\s*14h(?!\d)/i, '14h10') : (x.horaire || horairesTexte(x));
   const t = [...src.matchAll(/(\d{1,2})h(\d{2})?/gi)].map(m => +m[1]*60 + (+m[2]||0));
   if(t.length < 2 || (!x.decale && /journée de/i.test(horairesTexte(x)))) return null;
   // 10 min gagnées pour s'habiller : 11h30 → 20h42, 12h → 21h12 (fin de la feuille − 10) ; 14h → 14h10 (début + 10, fin 21h30)
   if(x.decale && !/^\s*14h(?!\d)/i.test(x.sect)) t[1] -= 10;
-  if(!x.decale && x.horaire && estLong(x)) t[1] -= 10;   // SSPI / journée 9h22 avec horaire : 9h → 18h12
+  if(!x.decale && x.horaire && (estLong(x) || t[1] - t[0] >= 560)) t[1] -= 10;   // journée de 9h22 avec horaire : 9h → 18h12, 8h → 17h12
   return { deb: t[0], fin: t[1] > t[0] ? t[1] : t[1] + 1440 };
 }
 function dureeTxt(m){ m = Math.max(0, Math.round(m)); const h = Math.floor(m/60), r = m%60; return h ? `${h} h ${String(r).padStart(2,'0')}` : `${r} min`; }
@@ -977,7 +981,7 @@ async function vuePlanning(C){
         const x = mes[0]; sc = coul(x.sect);
         titre = mes.map(m=>m.decale?libDecale(m.sect):m.sect).join(' puis ');
         const coll = postesDuJour(p,j).filter(y=>y.sect===x.sect && y.initiales!==ini).map(y=>y.initiales);
-        detail = [x.horaire ? horairesTexte(x) : '', duree(x) ? (/sspi/i.test(x.sect) ? 'journée de 9h22' : x.debut ? duree(x) + ' : ' + horairesTexte(x) : duree(x)==='9h22' ? '9h22 : 7h30→16h42 ou 8h→17h12' : '7h22 : 7h30→14h52 ou 8h→15h22') : '', x.surlignage==='bleu' ? 'pédiatrie' : '', x.note, coll.length?'avec '+coll.join(', '):''].filter(Boolean).join(' · ');
+        detail = [horairesTexte(x), x.surlignage==='bleu' ? 'pédiatrie' : '', x.note, coll.length?'avec '+coll.join(', '):''].filter(Boolean).join(' · ');
       } else if(enRepos(p,j,ini)){ titre='Repos'; detail=''; sc='102,187,106'; }
       else if(mj){ titre=mj.texte; detail=''; sc='255,179,0'; }
       else { titre='Repos'; detail=''; sc='102,187,106'; }   // rien sur sa ligne = repos (19/12/2026)
