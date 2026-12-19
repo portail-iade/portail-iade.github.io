@@ -307,6 +307,16 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .ph-src{color:var(--doux);font-size:12.5px;text-align:center;margin:12px 0 4px}
 .ph-avert{text-align:justify;border-top:1px solid var(--ligne);padding-top:10px;line-height:1.45}
 mark.ph{background:rgba(255,213,79,.35);color:inherit;border-radius:3px}
+/* Aides cognitives SFAR (19/12/2026) */
+.ac-liste{display:flex;flex-direction:column;gap:8px}
+.ac-carte{display:flex;align-items:center;gap:12px;text-align:left;background:var(--carte);border:1px solid var(--ligne);border-left:4px solid rgb(var(--fc));border-radius:14px;padding:12px 14px;color:var(--txt);cursor:pointer;font:inherit;width:100%}
+.ac-carte .tt{flex:1;min-width:0}
+.ac-carte b{display:block;font-size:16px;line-height:1.25}
+.ac-carte small{display:block;color:var(--doux);font-size:12.5px;margin-top:3px}
+.ac-carte .extrait{color:#cfd8dc;font-size:13px;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ac-carte .extrait mark{background:rgba(255,213,79,.35);color:inherit;border-radius:3px}
+.ac-neuf{flex:none;font:800 11px system-ui;letter-spacing:.05em;text-transform:uppercase;background:#ffd54f;color:#1a1300;border-radius:8px;padding:3px 7px}
+.ac-hl{flex:none;width:9px;height:9px;border-radius:50%;background:#66bb6a;box-shadow:0 0 0 3px rgba(102,187,106,.2)}
 /* Carnet magique en fiches (19/12/2026) */
 .cm-liste{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .cm-carte{position:relative;text-align:left;background:linear-gradient(150deg,rgba(var(--fc),.22),var(--carte) 70%);border:1px solid rgba(var(--fc),.45);border-radius:18px;padding:12px;color:var(--txt);cursor:pointer;min-height:70px}
@@ -516,7 +526,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-73';
+const VERSION = '2026-12-19-74';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -584,7 +594,7 @@ function initGoogle(){
 function deconnecter(msg, garderDonnees){
   jeton=''; moi=null; sessionStorage.removeItem('jeton'); localStorage.removeItem('session');
   if(!garderDonnees){
-    Object.keys(localStorage).filter(k => k.startsWith('page_') || k.startsWith('api_') || k.startsWith('ph_') || k.startsWith('cm_')).forEach(k => localStorage.removeItem(k));
+    Object.keys(localStorage).filter(k => k.startsWith('page_') || k.startsWith('api_') || k.startsWith('ph_') || k.startsWith('cm_') || k.startsWith('ac_')).forEach(k => localStorage.removeItem(k));
     try{ indexedDB.deleteDatabase('portail-livres'); }catch(e){}
   }
   if(window.google) google.accounts.id.disableAutoSelect();
@@ -599,7 +609,7 @@ const GARDES = { accueil:1, annuaire:1, annonces:1, liens:1, dossier:1, fichier:
 function lireGarde(cle){ try{ return JSON.parse(localStorage.getItem('api_' + cle) || 'null'); }catch(e){ return null; } }
 function garder(action, cle, d){
   if(!GARDES[action]) return;
-  if(action === 'fichier' && (d.base64 || '').length > 400000) return;   // pas les grosses photos / PDF (les livrets ont leur cache)
+  if(action === 'fichier' && (d.base64 || '').length > 150000) return;   // seulement les petits fichiers (semaines de planning…) : les PDF et photos ont leur propre cache
   try{ localStorage.setItem('api_' + cle, JSON.stringify({ t: Date.now(), d })); }catch(e){}
   if(action === 'fichier'){   // ne garder que les 15 fichiers les plus récents
     Object.keys(localStorage).filter(k => k.startsWith('api_fichier|')).map(k => [k, (lireGarde(k.slice(4)) || {}).t || 0])
@@ -673,6 +683,7 @@ async function prechauffer(){
   }
   try{ await initListe(); for(let i = 0; i < PL.liste.length; i++) await chargerSemaine(i); }catch(e){}
   try{ await phCharger(); }catch(e){}
+  acPrecharger();
 }
 
 // ---------- Navigation (#accueil, #annuaire, #page/xxx, #dossier/xxx…) ----------
@@ -729,6 +740,7 @@ async function afficher(){
     if(vue === 'echange-nouveau') return await vueEchangeNouveau(C);
     if(vue === 'pharmaco') return await vuePharmaco(C, id);
     if(vue === 'carnet') return await vueCarnet(C, id);
+    if(vue === 'sfar') return await vueSfar(C, id);
     location.hash = 'accueil';
   }catch(e){ if(['refuse','session','connexion'].includes(e.message)) return; C.innerHTML = `<div class="msg">Erreur : ${esc(e.message)}</div>` + (navigator.onLine && !(jeton && jetonValide(jeton)) ? BT_RECO : ''); }
 }
@@ -791,7 +803,7 @@ async function accueilRendu(C, garde){
     <div class="rapides">
       <button onclick="location.hash='#page/antibioprophylaxie'"><span class="rd" style="--c:var(--vert)">${ico('bouclier')}</span>Antibio&shy;prophylaxie</button>
       <a href="#acar"><span class="rd" style="--c:var(--rouge)">${ico('coeur')}</span>Arrêt cardiaque</a>
-      <a href="https://sfar.org/espace-professionel-anesthesiste-reanimateur/outils-professionnels/boite-a-outils/aides-cognitives-en-anesthesie-reanimation/" target="_blank" rel="noopener"><span class="rd" style="--c:var(--violet)">${ico('livre')}</span>ACAR SFAR</a>
+      <a href="#sfar"><span class="rd" style="--c:var(--violet)">${ico('livre')}</span>ACAR SFAR</a>
       <button onclick="location.hash='#page/doses'"><span class="rd" style="--c:var(--ambre)">${ico('calc')}</span>Calcul des doses</button>
     </div>
     <h2>Annonces</h2><div id="annonces-dyn"></div><div id="ann-stat">${annStatHTML(d)}</div>
@@ -1075,7 +1087,7 @@ const pdfCharges = {};
 async function chargerLivre(k, info){
   if(pdfCharges[k]) return pdfCharges[k];
   const L = LIVRES[k];
-  const liste = await api('dossier', 'protocoles');
+  const liste = await api('dossier', L.dossier || 'protocoles');
   const f = liste.fichiers.find(x => L.re.test(x.nom));
   if(!f) throw new Error('document absent du Drive');
   const cle = k + '|' + f.id + '|' + f.modifie;
@@ -1144,14 +1156,14 @@ async function vueLivre(C, k, page){
   };
 }
 
-async function lecteurLivre(C, k, depart){
+async function lecteurLivre(C, k, depart, hashAttendu){
   const L = LIVRES[k];
   barre(L.court, 'Chargement…', true);
   C.innerHTML = '<div class="charge" id="info-livre">Chargement…</div>';
   let doc;
   try{ doc = await chargerLivre(k, m => { const e = $('#info-livre'); if(e) e.textContent = m; }); }
   catch(e){ C.innerHTML = `<div class="msg">Impossible d'ouvrir : ${esc(e.message)}</div>`; return; }
-  if(location.hash !== `#livre/${k}/${depart}`) return;
+  if(location.hash !== (hashAttendu || `#livre/${k}/${depart}`)) return;
   const N = doc.numPages; depart = Math.min(Math.max(1, depart), N);
   const p1 = await doc.getPage(1); const v1 = p1.getViewport({ scale:1 });
   let zoom = +(localStorage.getItem('livre_zoom') || 1);
@@ -1400,6 +1412,85 @@ function phFiche(C, d, id){
     <div class="ph-src ph-avert">Cette fiche est un aide-mémoire établi à partir du livret de pharmacologie élaboré et enrichi par les promotions successives d'étudiants IADE. Elle rappelle des connaissances que tout IADE se doit de maîtriser et ne se substitue ni au RCP, ni aux protocoles du service, ni au jugement clinique. Son auteur ne saurait être tenu responsable d'éventuelles erreurs ou omissions.</div>`;
 }
 
+// ---------- Aides cognitives (ACAR) de la SFAR : fiches PDF déposées chaque jour par la maison (19/12/2026) ----------
+const AC = { data:null, r:null, q:'' };
+const AC_RUB = { 'Bloc adulte':'239,83,80', 'Bloc enfant':'255,167,38', 'Salle de naissance':'244,143,177', 'Réanimation':'66,165,245', 'SSPI':'38,198,218', 'Trauma':'171,71,188' };
+const acCoul = f => AC_RUB[f.rubriques[0]] || '144,164,174';
+async function acCharger(){
+  if(AC.data) return AC.data;
+  const g = localStorage.getItem('ac_fiches');
+  const liste = await api('dossier', 'acar').catch(() => null);
+  if(liste) AC.fichiers = liste.fichiers;
+  const f = liste && liste.fichiers.find(x => x.nom === 'index-acar.json');
+  if(g){ try{ const o = JSON.parse(g); if(!f || o.cle === f.id + '|' + f.modifie) return (AC.data = o.d); }catch(e){} }
+  if(!f) throw new Error('les fiches SFAR ne sont pas encore dans le portail');
+  const r = await api('fichier', f.id);
+  const d = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(r.base64), c => c.charCodeAt(0))));
+  try{ localStorage.setItem('ac_fiches', JSON.stringify({ cle: f.id + '|' + f.modifie, d })); }catch(e){}
+  return (AC.data = d);
+}
+function acLivre(f){   // chaque fiche se lit dans le lecteur des livrets (gardée sur le téléphone après la 1re ouverture)
+  const k = 'sfar-' + f.id;
+  if(!LIVRES[k]) LIVRES[k] = { re: new RegExp('^' + f.fichier.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$'), t: f.titre, court: f.titre, d: '', c: '--rouge', i: 'doc', dossier: 'acar', cherche: '', idx: () => [] };
+  return k;
+}
+async function vueSfar(C, id){
+  C.innerHTML = CHARGE;
+  const d = await acCharger();
+  if(id){ const f = d.fiches.find(x => x.id === id); if(!f){ location.hash = '#sfar'; return; } return lecteurLivre(C, acLivre(f), 1, '#sfar/' + id); }
+  barre('Aides cognitives SFAR', d.fiches.length + ' fiches ACAR', true);
+  const Reco = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const rubs = Object.keys(AC_RUB).filter(r => d.fiches.some(f => f.rubriques.includes(r)));
+  const datesAjout = d.fiches.map(f => f.ajout).sort(), premier = datesAjout[0];
+  const neuf = f => f.ajout > premier && (Date.now() - new Date(f.ajout)) < 45 * 864e5;
+  C.innerHTML = `<div class="recherche"><input id="q-ac" type="search" placeholder="Anaphylaxie, désaturation, adrénaline…" autocomplete="off"${Reco ? ' class="avec-micro"' : ''}>${Reco ? '<button class="micro" id="micro-ac" aria-label="Recherche vocale"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z"/></svg></button>' : ''}</div>
+    <div class="ph-chips"><button data-r="" class="${AC.r ? '' : 'on'}" style="--fc:154,165,177">Toutes</button>${rubs.map(r => `<button data-r="${esc(r)}" class="${AC.r === r ? 'on' : ''}" style="--fc:${AC_RUB[r]}">${esc(r)}</button>`).join('')}</div>
+    <div id="ac-res"></div>
+    <a class="bouton-plein" style="display:block;text-align:center;text-decoration:none" href="https://sfar.org/espace-professionel-anesthesiste-reanimateur/outils-professionnels/boite-a-outils/aides-cognitives-en-anesthesie-reanimation/" target="_blank" rel="noopener">Ouvrir la page de la SFAR</a>
+    <div class="ph-src">${esc(d.source)} · liste vérifiée chaque jour, nouvelles fiches ajoutées automatiquement (dernière vérification : ${esc(String(d.verifie || '').split(' ')[0].split('-').reverse().join('/'))}).</div>`;
+  const garde = new Set();
+  const cartes = (l, q) => `<div class="ac-liste">${l.map(f => {
+    let ex = '';
+    if(q && !sansAccent(f.titre).includes(q[0])){ const t = f.texte || '', i = sansAccent(t).indexOf(q[0]); if(i >= 0){ const a = Math.max(0, i - 50); ex = esc((a ? '…' : '') + t.slice(a, i)) + '<mark>' + esc(t.slice(i, i + q[0].length)) + '</mark>' + esc(t.slice(i + q[0].length, i + 110)) + '…'; } }
+    return `<button class="ac-carte" style="--fc:${acCoul(f)}" onclick="location.hash='#sfar/${f.id}'"><span class="tt"><b>${esc(f.titre)}</b><small>${esc(f.rubriques.join(' · '))}${f.retiree ? ' · retirée du site SFAR' : ''}</small>${ex ? `<span class="extrait">${ex}</span>` : ''}</span>${neuf(f) ? '<span class="ac-neuf">Nouveau</span>' : ''}</button>`; }).join('')}</div>`;
+  const rendre = () => {
+    const brut = sansAccent($('#q-ac').value.trim()).replace(/[.?!]$/, '');
+    const q = brut.split(/\s+/).filter(m => m.length > 1 && !/^(la|le|les|de|du|des|en|au|aux|et|un|une|fiche|acar)$/.test(m));
+    let l = d.fiches.filter(f => !AC.r || f.rubriques.includes(AC.r));
+    if(!q.length){ $('#ac-res').innerHTML = l.length ? cartes(l, null) : '<div class="vide">Aucune fiche.</div>'; return; }
+    const parTitre = l.filter(f => q.every(m => sansAccent(f.titre + ' ' + f.rubriques.join(' ')).includes(m)));
+    const parTexte = l.filter(f => !parTitre.includes(f) && q.every(m => sansAccent(f.titre + ' ' + f.texte).includes(m)));
+    $('#ac-res').innerHTML = (parTitre.length ? cartes(parTitre, null) : '') + (parTexte.length ? `<div class="rub" style="margin-top:12px">Cité dans le texte</div>${cartes(parTexte, q)}` : '') + (!parTitre.length && !parTexte.length ? '<div class="vide">Aucune fiche ne contient ces mots.</div>' : '');
+  };
+  C.querySelectorAll('.ph-chips button').forEach(b => b.onclick = () => { AC.r = b.dataset.r || null; C.querySelectorAll('.ph-chips button').forEach(x => x.classList.toggle('on', x === b)); rendre(); });
+  $('#q-ac').oninput = rendre; rendre();
+  if(Reco){
+    const b = $('#micro-ac'); let r = null;
+    b.onclick = () => {
+      if(r){ r.stop(); return; }
+      r = new Reco(); r.lang = 'fr-FR'; r.interimResults = true; r.maxAlternatives = 1;
+      b.classList.add('ecoute'); $('#q-ac').value = ''; $('#q-ac').placeholder = 'Je vous écoute…'; rendre();
+      r.onresult = e => { $('#q-ac').value = Array.from(e.results).map(x => x[0].transcript).join(' ').replace(/[.?!]$/, ''); rendre(); };
+      r.onerror = e => { if(e.error === 'not-allowed') alert('Autorise le micro pour ce site dans Chrome (cadenas à gauche de l\'adresse).'); };
+      r.onend = () => { b.classList.remove('ecoute'); $('#q-ac').placeholder = 'Anaphylaxie, désaturation, adrénaline…'; r = null; };
+      r.start();
+    };
+  }
+}
+// En Wi-Fi, toutes les fiches sont gardées sur le téléphone en arrière-plan (lisibles ensuite sans réseau au bloc)
+async function acPrecharger(){
+  const c = navigator.connection; if(!c || c.type !== 'wifi') return;
+  try{
+    const d = await acCharger();
+    for(const f of d.fiches){
+      const k = acLivre(f), L = LIVRES[k], fi = (AC.fichiers || []).find(x => L.re.test(x.nom)); if(!fi) continue;
+      const cle = k + '|' + fi.id + '|' + fi.modifie; if(await idbLire(cle)) continue;
+      const r = await api('fichier', fi.id); await idbEcrire(cle, { octets: Uint8Array.from(atob(r.base64), ch => ch.charCodeAt(0)) });
+      delete cacheMem['fichier|' + fi.id];
+    }
+  }catch(e){}
+}
+
 // ---------- Carnet magique en fiches : chaque chapitre du carnet, texte et tableaux repris mot pour mot (19/12/2026) ----------
 const CM = { data:null, g:null };
 const CM_FICHIER = /^Fiches carnet magique/i;
@@ -1500,7 +1591,7 @@ async function vueUrgence(C){
   const SFAR = 'https://sfar.org/espace-professionel-anesthesiste-reanimateur/outils-professionnels/boite-a-outils/aides-cognitives-en-anesthesie-reanimation/';
   C.innerHTML = `
     <a class="urg-gros" style="--c:255,107,107" href="#acar">${ico('coeur')}<span><b>Arrêt cardiaque</b><small>Chronos, chocs, adrénaline, journal</small></span></a>
-    <a class="urg-gros" style="--c:125,249,255" href="${SFAR}" target="_blank" rel="noopener">${ico('livre')}<span><b>Aides cognitives SFAR</b><small>Anaphylaxie, hyperthermie maligne, toxicité des AL, intubation difficile… (réseau)</small></span></a>
+    <a class="urg-gros" style="--c:125,249,255" href="#sfar">${ico('livre')}<span><b>Aides cognitives SFAR</b><small>Toutes les fiches ACAR, recherche par mot ou au micro</small></span></a>
     <a class="urg-gros" style="--c:255,213,79" href="#page/medicaments">${ico('seringue')}<span><b>Médicaments d'urgence</b><small>Guide pratique</small></span></a>
     <a class="urg-gros" style="--c:105,240,174" href="#page/doses">${ico('calc')}<span><b>Calcul des doses</b><small>Au poids</small></span></a>
     <h2>Numéros d'urgence</h2><div id="urg-nums">${CHARGE}</div>`;
