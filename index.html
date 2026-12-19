@@ -63,7 +63,7 @@ iframe.page{width:100%;border:0;border-radius:16px;background:var(--bg);height:c
 .secours-cx{display:block;margin:0 auto 18px;background:none;border:none;color:rgb(38,198,218);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer}
 .msg{background:rgba(var(--rouge),.14);border:1px solid rgba(var(--rouge),.5);border-radius:14px;padding:12px;margin-top:14px;font-size:15px}
 .charge{color:var(--doux);text-align:center;padding:40px 0}
-.hero-capno{margin:12px 0 6px!important;width:190px!important}
+.hero-capno{margin:14px 0 6px!important;width:100%!important;max-width:none!important}
 .charge-capno{display:block;width:200px;max-width:70%;height:auto;margin:30px auto 0;overflow:visible}
 .charge-capno .fond{fill:none;stroke:rgba(255,213,79,.16);stroke-width:2;stroke-linejoin:round}
 .charge-capno .balaye{fill:none;stroke:#ffd54f;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:70 330;animation:balaye 3.2s linear infinite;filter:drop-shadow(0 0 3px rgba(255,213,79,.8))}
@@ -515,7 +515,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-67';
+const VERSION = '2026-12-19-68';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -549,7 +549,7 @@ const IC = {
   boite:'<path d="M3.5 7.5L12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5L12 12l8.5-4.5M12 12v9"/>',
 };
 const ico = (n, cls) => `<svg class="ico ${cls||''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
-const CAPNO_ATTENTE = '<svg class="charge-capno hero-capno" viewBox="0 0 192 44" role="status" aria-label="Chargement"><path class="fond" d="M0 40 H20 L24 12 Q26 8.5 29 8 L52 5 L56 40 H84 L88 12 Q90 8.5 93 8 L116 5 L120 40 H148 L152 12 Q154 8.5 157 8 L180 5 L184 40 H192"/><path class="balaye" pathLength="400" d="M0 40 H20 L24 12 Q26 8.5 29 8 L52 5 L56 40 H84 L88 12 Q90 8.5 93 8 L116 5 L120 40 H148 L152 12 Q154 8.5 157 8 L180 5 L184 40 H192"/></svg>';
+const CAPNO_ATTENTE = '<svg class="charge-capno hero-capno" viewBox="0 0 320 44" role="status" aria-label="Chargement"><path class="fond" d="M0 40 H20 L24 12 Q26 8.5 29 8 L52 5 L56 40 H84 L88 12 Q90 8.5 93 8 L116 5 L120 40 H148 L152 12 Q154 8.5 157 8 L180 5 L184 40 H212 L216 12 Q218 8.5 221 8 L244 5 L248 40 H276 L280 12 Q282 8.5 285 8 L308 5 L312 40 H320"/><path class="balaye" pathLength="400" d="M0 40 H20 L24 12 Q26 8.5 29 8 L52 5 L56 40 H84 L88 12 Q90 8.5 93 8 L116 5 L120 40 H148 L152 12 Q154 8.5 157 8 L180 5 L184 40 H212 L216 12 Q218 8.5 221 8 L244 5 L248 40 H276 L280 12 Q282 8.5 285 8 L308 5 L312 40 H320"/></svg>';
 const CHARGE = '<div class="charge" role="status" aria-label="Chargement"><svg class="charge-capno" viewBox="0 0 192 44" aria-hidden="true"><path class="fond" d="M0 40 H20 L24 12 Q26 8.5 29 8 L52 5 L56 40 H84 L88 12 Q90 8.5 93 8 L116 5 L120 40 H148 L152 12 Q154 8.5 157 8 L180 5 L184 40 H192"/><path class="balaye" pathLength="400" d="M0 40 H20 L24 12 Q26 8.5 29 8 L52 5 L56 40 H84 L88 12 Q90 8.5 93 8 L116 5 L120 40 H148 L152 12 Q154 8.5 157 8 L180 5 L184 40 H192"/></svg></div>';
 let jeton = localStorage.getItem('session') || sessionStorage.getItem('jeton') || '';   // session longue (30 j) si le serveur l'a donnée
 // connexion « pleine page » (secours iPhone/Safari quand la fenêtre Google reste blanche) : retour avec #id_token=…
