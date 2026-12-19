@@ -336,6 +336,52 @@ mark.ph{background:rgba(255,213,79,.35);color:inherit;border-radius:3px}
 .ph-tete h1 .etq.antibzd,.ph-tete h1 .etq.anticur,.ph-tete h1 .etq.antiopi,.ph-tete h1 .etq.antihta{padding:0 10px}
 .acar-btns .etq{font-size:17px}
 .ph-code{margin:0 0 10px;font-size:12.5px;color:var(--doux)}
+/* ===== Refonte « poste d'anesthésie » (19/12/2026) ===== */
+/* 1. bandeau scope */
+.scope{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;margin:10px 0 12px;padding:14px 14px 12px;border-radius:22px;background:radial-gradient(120% 140% at 0% 0%,#0f2a2e 0%,#06090c 60%);border:1px solid rgba(38,198,218,.35);box-shadow:inset 0 0 0 1px rgba(255,255,255,.03),0 6px 24px rgba(0,0,0,.35)}
+.scope::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(38,198,218,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(38,198,218,.07) 1px,transparent 1px);background-size:18px 18px;pointer-events:none}
+.scope-capno{position:absolute;left:0;right:0;bottom:6px;width:100%;height:34px;opacity:.55;pointer-events:none}
+.scope-capno path{fill:none;stroke:#ffd54f;stroke-width:1.6;stroke-dasharray:60 340;animation:balaye 5s linear infinite;filter:drop-shadow(0 0 3px rgba(255,213,79,.8))}
+.scope-l{position:relative;flex:none}
+.scope-l b{display:block;font:700 40px/1 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:-1px;color:#7df9ff;text-shadow:0 0 12px rgba(125,249,255,.45)}
+.scope-l small{display:block;color:#9fb8bd;font-size:12.5px;margin-top:4px;text-transform:capitalize}
+.scope-r{position:relative;flex:1;min-width:0}
+.scope-r small{display:block;color:#9fb8bd;font-size:12.5px}
+.scope-st{display:inline-flex;align-items:center;gap:7px;font-weight:800;font-size:15px;color:#fff;background:rgba(var(--st,38,198,218),.18);border:1px solid rgba(var(--st,38,198,218),.6);padding:5px 10px;border-radius:999px;margin-top:2px;max-width:100%}
+.scope-st::before{content:'';flex:none;width:8px;height:8px;border-radius:50%;background:rgb(var(--st,38,198,218));box-shadow:0 0 8px rgb(var(--st,38,198,218));animation:ecoute 1.6s ease-in-out infinite}
+.scope-st span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scope-btns{position:relative;display:flex;flex-direction:column;gap:6px}
+.scope-btns button{width:38px;height:38px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#cfe9ec;display:grid;place-items:center;cursor:pointer}
+.scope-btns .ico{width:19px;height:19px}
+/* carte du poste en écran de monitorage */
+.hero.moniteur{background:linear-gradient(180deg,#05080a,#0a1014);border:1px solid rgba(var(--hc),.6);box-shadow:inset 0 0 30px rgba(var(--hc),.08)}
+.hero.moniteur::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);pointer-events:none}
+.hero.moniteur .lb{color:rgb(var(--hc));text-shadow:0 0 8px rgba(var(--hc),.5)}
+.hero.moniteur .gros2{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:-.5px;text-shadow:0 0 10px rgba(255,255,255,.15)}
+.hero.moniteur .gros2 span{color:rgb(var(--hc));text-shadow:0 0 12px rgba(var(--hc),.55)}
+/* 3. tiroirs du chariot d'urgence */
+.tiroirs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 4px;padding:8px;border-radius:20px;background:linear-gradient(180deg,#2a3038,#1b1f25);border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 2px 0 rgba(255,255,255,.06)}
+.tiroir{position:relative;display:flex;align-items:center;gap:10px;min-height:70px;padding:12px 12px 16px;border-radius:12px;text-decoration:none;color:#111;cursor:pointer;border:0;text-align:left;font:inherit;
+  background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 40%),rgb(var(--c));box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),0 2px 6px rgba(0,0,0,.35)}
+.tiroir::after{content:'';position:absolute;left:30%;right:30%;bottom:7px;height:5px;border-radius:3px;background:rgba(0,0,0,.35);box-shadow:0 1px 0 rgba(255,255,255,.35)}
+.tiroir .ti{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.55)}
+.tiroir .ti .ico{width:21px;height:21px}
+.tiroir b{font-size:14.5px;line-height:1.15;font-weight:800}
+/* 2. bouton Urgence au centre de la barre du bas */
+.nav-bas{grid-template-columns:repeat(5,1fr)}
+.nav-bas a.urg{position:relative;color:#ffb4b0}
+.nav-bas a.urg span{width:58px;height:58px;margin-top:-26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff6b6b,#c62828);color:#fff;border:4px solid #10131a;box-shadow:0 4px 16px rgba(229,57,53,.55)}
+.nav-bas a.urg span .ico{width:27px;height:27px}
+.nav-bas a.urg.on span{background:radial-gradient(circle at 35% 30%,#ff8a80,#e53935);color:#fff}
+.urg-gros{display:flex;align-items:center;gap:14px;width:100%;padding:18px;border-radius:20px;border:0;margin-bottom:10px;cursor:pointer;text-decoration:none;color:#fff;text-align:left;font:inherit;background:linear-gradient(135deg,rgba(var(--c),.95),rgba(var(--c),.55));box-shadow:0 4px 18px rgba(var(--c),.3)}
+.urg-gros .ico{width:30px;height:30px;flex:none}
+.urg-gros b{display:block;font-size:19px}
+.urg-gros small{display:block;opacity:.9;font-size:13.5px}
+.urg-num{display:flex;align-items:center;gap:10px;background:var(--carte);border:1px solid var(--ligne);border-left:4px solid rgb(var(--rouge));border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.urg-num .n{flex:1;min-width:0;font-weight:700;font-size:15px}
+.urg-num a{flex:none;font:800 18px ui-monospace,Menlo,monospace;color:#ff8a80;text-decoration:none;padding:6px 10px;border-radius:10px;background:rgba(var(--rouge),.14)}
+/* 4. mode nuit rouge */
+html.nuit{filter:grayscale(1) sepia(1) saturate(6) hue-rotate(-50deg) brightness(.72)}
 </style>
 </head>
 <body>
@@ -365,6 +411,7 @@ mark.ph{background:rgba(255,213,79,.35);color:inherit;border-radius:3px}
   <nav class="nav-bas" id="nav-bas">
     <a href="#accueil" data-v="accueil"><span data-i="maison"></span>Accueil</a>
     <a href="#planning" data-v="moi" onclick="PL.mode='moi';localStorage.setItem('pl_mode','moi');if(location.hash==='#planning')setTimeout(afficher,0)"><span data-i="cal"></span>Mon planning</a>
+    <a href="#urgence" data-v="urgence" class="urg"><span data-i="coeur"></span>Urgence</a>
     <a href="#planning" data-v="jour" onclick="PL.mode='jour';localStorage.setItem('pl_mode','jour');if(location.hash==='#planning')setTimeout(afficher,0)"><span data-i="equipe"></span>Équipe</a>
     <a href="#annuaire" data-v="annuaire"><span data-i="tel"></span>Annuaire</a>
   </nav>
@@ -377,7 +424,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-48';
+const VERSION = '2026-12-19-49';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -571,6 +618,7 @@ async function afficher(){
     if(vue === 'annonces') return await vueAnnonces(C);
     if(vue === 'liens') return await vueLiens(C);
     if(vue === 'acar') return vueAcar(C);
+    if(vue === 'urgence') return await vueUrgence(C);
     if(vue === 'pharmaco') return await vuePharmaco(C, id);
     location.hash = 'accueil';
   }catch(e){ if(['refuse','session','connexion'].includes(e.message)) return; C.innerHTML = `<div class="msg">Erreur : ${esc(e.message)}</div>` + (navigator.onLine && !(jeton && jetonValide(jeton)) ? BT_RECO : ''); }
@@ -603,13 +651,16 @@ async function vueAccueil(C){
   const outil = (c, i, t, s, h) => `<button onclick="location.hash='${h}'"><span class="pi" style="--c:var(${c})">${ico(i)}</span><span class="tt"><b>${t}</b><small>${s}</small></span><span class="chev">${ico('chevron')}</span></button>`;
   const ann = d.annonces.slice(0,2).map(a => `<div class="annonce-mini"><span class="pi">${ico('annonce')}</span><div><b>${esc(a['Titre'])}</b><small>${esc(a['Date'])}${a['Auteur']?' · '+esc(a['Auteur']):''}</small>${a['Texte']?`<p>${esc(a['Texte'])}</p>`:''}</div></div>`).join('');
   C.innerHTML = `
-    <div class="entete"><div class="av">${esc(ini2)}</div><div class="tx"><b>Bonjour ${esc(moi.prenom)}</b><small>${date.charAt(0).toUpperCase()+date.slice(1)}</small></div><button class="rond" onclick="deconnecter()" aria-label="Se déconnecter">${ico('sortir')}</button></div>
-    <div id="hero" class="hero" style="--hc:66,165,245" onclick="PL.mode='moi';localStorage.setItem('pl_mode','moi');location.hash='#planning'"><div class="lb">Mon planning</div><div class="gros">…</div></div>
-    <div class="rapides">
-      <button onclick="location.hash='#page/antibioprophylaxie'"><span class="rd" style="--c:var(--vert)">${ico('bouclier')}</span>Antibio&shy;prophylaxie</button>
-      <a href="#acar"><span class="rd" style="--c:var(--rouge)">${ico('coeur')}</span>Arrêt cardiaque</a>
-      <a href="https://sfar.org/espace-professionel-anesthesiste-reanimateur/outils-professionnels/boite-a-outils/aides-cognitives-en-anesthesie-reanimation/" target="_blank" rel="noopener"><span class="rd" style="--c:var(--violet)">${ico('livre')}</span>ACAR SFAR</a>
-      <button onclick="location.hash='#page/doses'"><span class="rd" style="--c:var(--ambre)">${ico('calc')}</span>Calcul des doses</button>
+    <div class="scope"><svg class="scope-capno" viewBox="0 0 320 34" preserveAspectRatio="none" aria-hidden="true"><path pathLength="400" d="${CAPNO_D}"/></svg>
+      <div class="scope-l"><b id="scope-h"></b><small>${esc(date)}</small></div>
+      <div class="scope-r"><small>Bonjour ${esc(moi.prenom)}</small><div class="scope-st" id="scope-st"><span>…</span></div></div>
+      <div class="scope-btns"><button onclick="basculerNuit()" aria-label="Mode nuit rouge" title="Mode nuit rouge"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button><button onclick="deconnecter()" aria-label="Se déconnecter" title="Se déconnecter">${ico('sortir')}</button></div></div>
+    <div id="hero" class="hero moniteur" style="--hc:66,165,245" onclick="PL.mode='moi';localStorage.setItem('pl_mode','moi');location.hash='#planning'"><div class="lb">Mon planning</div><div class="gros">…</div></div>
+    <div class="tiroirs">
+      <a class="tiroir" style="--c:0,166,81" href="#page/antibioprophylaxie"><span class="ti">${ico('bouclier')}</span><b>Antibio&shy;prophylaxie</b></a>
+      <a class="tiroir" style="--c:237,28,36" href="#acar"><span class="ti">${ico('coeur')}</span><b>Arrêt cardiaque</b></a>
+      <a class="tiroir" style="--c:195,155,242" href="https://sfar.org/espace-professionel-anesthesiste-reanimateur/outils-professionnels/boite-a-outils/aides-cognitives-en-anesthesie-reanimation/" target="_blank" rel="noopener"><span class="ti">${ico('livre')}</span><b>ACAR SFAR</b></a>
+      <a class="tiroir" style="--c:255,179,0" href="#page/doses"><span class="ti">${ico('calc')}</span><b>Calcul des doses</b></a>
     </div>
     <h2>Annonces</h2><div id="annonces-dyn"></div>${ann}${d.annonces.length>2?`<button class="bouton-plein" onclick="location.hash='#annonces'">Toutes les annonces</button>`:''}
     <h2>Bibliothèque</h2>
@@ -621,6 +672,7 @@ async function vueAccueil(C){
       ${outil('--bleu','cal','Feuilles de planning','Photos semaine, mois, année','#dossier/planning')}
       ${outil('--sarcelle','lien','Fiches pratiques','SFAR, Vidal…','#liens')}
     </div>`;
+  majHorloge();
   remplirHero();
   remplirAnnonces();
 }
@@ -691,8 +743,8 @@ async function remplirHero(){
   try{
     await initListe();
     const ini = localStorage.getItem('pl_ini');
-    if(!PL.liste.length){ H.innerHTML = '<div class="lb">Mon planning</div><div class="gros" style="font-size:22px">Pas encore de planning</div><div class="hr">Il apparaîtra dès le prochain planning publié.</div>'; return; }
-    if(!ini){ H.innerHTML = '<div class="lb">Mon planning</div><div class="gros" style="font-size:22px">Touche ici</div><div class="hr">pour choisir tes initiales</div>'; return; }
+    if(!PL.liste.length){ statutJour('Planning pas encore publié', '154,165,177'); H.innerHTML = '<div class="lb">Mon planning</div><div class="gros" style="font-size:22px">Pas encore de planning</div><div class="hr">Il apparaîtra dès le prochain planning publié.</div>'; return; }
+    if(!ini){ statutJour('Choisis tes initiales', '255,179,0'); H.innerHTML = '<div class="lb">Mon planning</div><div class="gros" style="font-size:22px">Touche ici</div><div class="hr">pour choisir tes initiales</div>'; return; }
     const auj = iso(new Date());
     const ordre = PL.liste.map((f,i)=>i).sort((a,b)=>PL.liste[a].nom.localeCompare(PL.liste[b].nom));
     let prochain = null, semaineAff = null;
@@ -712,12 +764,15 @@ async function remplirHero(){
     const mini = semaineJours(ps).map(j => { const d = dloc(j), m = postesDuJour(ps,j).filter(x=>x.initiales===ini), r = enRepos(ps,j,ini);
       const c = m.length ? coul(m[0].sect) : null;
       return `<div class="${j===auj?'auj':''}"><small>${JS[d.getDay()]}</small><b>${d.getDate()}</b><i style="${c?`background:rgb(${c})`:r?'background:rgba(102,187,106,.6)':''}"></i></div>`; }).join('');
-    if(!prochain){ H.style.setProperty('--hc','102,187,106'); H.innerHTML = (reposAuj ? reposAujHTML() : '') + `<div class="lb">Mon planning</div><div class="gros" style="font-size:24px">Rien de prévu</div><div class="hr">sur les plannings publiés</div>`; return; }
+    if(!prochain){ statutJour(reposAuj ? 'Repos aujourd\'hui' : 'Rien de prévu', '102,187,106'); H.style.setProperty('--hc','102,187,106'); H.innerHTML = (reposAuj ? reposAujHTML() : '') + `<div class="lb">Mon planning</div><div class="gros" style="font-size:24px">Rien de prévu</div><div class="hr">sur les plannings publiés</div>`; return; }
     const d = dloc(prochain.j), x = prochain.x;
     const quand = prochain.j === auj ? "Aujourd'hui" : (iso(new Date(Date.now()+864e5)) === prochain.j ? 'Demain' : d.toLocaleDateString('fr-FR',{weekday:'long'}).replace(/^./,c=>c.toUpperCase()) + ' ' + d.getDate());
     const long = estLong(x);
     H.style.setProperty('--hc', coul(x.sect));
     const bornes = prochain.j === auj ? bornesPoste(x) : null;
+    const libJ = prochain.tous.map(m=>m.decale?libDecale(m.sect):m.sect).join(' puis ');
+    if(prochain.j === auj) statutJour('En poste · ' + libJ, coul(x.sect));
+    else statutJour(reposAuj ? 'Repos aujourd\'hui' : 'Pas de poste aujourd\'hui', reposAuj ? '102,187,106' : '154,165,177');
     H.innerHTML = (reposAuj ? reposAujHTML() : '') + `<div class="lb">${prochain.j===auj?'Mon poste aujourd\'hui':'Mon prochain poste'}</div>
       <div class="hero-l">
         ${bornes ? seringueHTML(bornes) : ''}
@@ -1202,6 +1257,30 @@ function phFiche(C, d, id){
     </div>
     <button class="bouton-plein" onclick="location.hash='#livre/livret/${f.page}'">Voir la page d'origine du livret (p. ${f.page - 3})</button>
     <div class="ph-src ph-avert">Cette fiche est un aide-mémoire établi à partir du livret de pharmacologie élaboré et enrichi par les promotions successives d'étudiants IADE. Elle rappelle des connaissances que tout IADE se doit de maîtriser et ne se substitue ni au RCP, ni aux protocoles du service, ni au jugement clinique. Son auteur ne saurait être tenu responsable d'éventuelles erreurs ou omissions.</div>`;
+}
+
+// ===== Refonte « poste d'anesthésie » (19/12/2026) : horloge du bandeau, statut du jour, mode nuit, page Urgence =====
+if(localStorage.getItem('nuit') === '1') document.documentElement.classList.add('nuit');
+function basculerNuit(){ const on = document.documentElement.classList.toggle('nuit'); localStorage.setItem('nuit', on ? '1' : '0'); }
+function majHorloge(){ const e = document.getElementById('scope-h'); if(e){ const n = new Date(); e.textContent = String(n.getHours()).padStart(2,'0') + ':' + String(n.getMinutes()).padStart(2,'0'); } }
+setInterval(majHorloge, 10000);
+function statutJour(txt, rgb){ const e = document.getElementById('scope-st'); if(e){ e.style.setProperty('--st', rgb); e.innerHTML = `<span>${esc(txt)}</span>`; } }
+const CAPNO_D = 'M0 30 H18 L22 9 Q24 6 27 6 L48 4 L52 30 H78 L82 9 Q84 6 87 6 L108 4 L112 30 H138 L142 9 Q144 6 147 6 L168 4 L172 30 H198 L202 9 Q204 6 207 6 L228 4 L232 30 H258 L262 9 Q264 6 267 6 L288 4 L292 30 H320';
+async function vueUrgence(C){
+  barre('Urgence', 'Accès en un geste', true);
+  const SFAR = 'https://sfar.org/espace-professionel-anesthesiste-reanimateur/outils-professionnels/boite-a-outils/aides-cognitives-en-anesthesie-reanimation/';
+  C.innerHTML = `
+    <a class="urg-gros" style="--c:var(--rouge)" href="#acar">${ico('coeur')}<span><b>Arrêt cardiaque</b><small>Chronos, chocs, adrénaline, journal</small></span></a>
+    <a class="urg-gros" style="--c:var(--violet)" href="${SFAR}" target="_blank" rel="noopener">${ico('livre')}<span><b>Aides cognitives SFAR</b><small>Anaphylaxie, hyperthermie maligne, toxicité des AL, intubation difficile… (réseau)</small></span></a>
+    <a class="urg-gros" style="--c:var(--ambre)" href="#page/medicaments">${ico('seringue')}<span><b>Médicaments d'urgence</b><small>Guide pratique</small></span></a>
+    <a class="urg-gros" style="--c:var(--sarcelle)" href="#page/doses">${ico('calc')}<span><b>Calcul des doses</b><small>Au poids</small></span></a>
+    <h2>Numéros d'urgence</h2><div id="urg-nums">${CHARGE}</div>`;
+  try{
+    const d = await api('annuaire');
+    const l = d.lignes.filter(x => /urgences? vitales?/i.test(x['Rubrique']||'') || /^(Réanimation|Urgences|Labo|Pharmacie distribution|Chambre de garde IADE|MAR SDN.*)$/i.test(x['Nom']||''));
+    const z = document.getElementById('urg-nums'); if(!z) return;
+    z.innerHTML = l.map(x => `<div class="urg-num"><div class="n">${esc(x['Nom'])}</div>${String(x['Numéro']||'').split('/').map(n => n.trim()).filter(Boolean).map(n => `<a href="tel:${esc(n.replace(/\s/g,''))}">${esc(n)}</a>`).join('')}</div>`).join('') || '<div class="vide">Aucun numéro trouvé dans l\'annuaire.</div>';
+  }catch(e){ const z = document.getElementById('urg-nums'); if(z) z.innerHTML = `<div class="msg">${esc(e.message)}</div>`; }
 }
 
 async function vueLiens(C){
