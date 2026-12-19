@@ -50,6 +50,8 @@ h2{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--do
 .rub{font-size:12px;letter-spacing:.08em;color:rgb(var(--sarcelle));margin:16px 4px 6px;font-weight:700}
 .num{display:flex;align-items:center;gap:10px;background:var(--carte);border:1px solid var(--ligne);border-radius:14px;padding:11px 14px;margin-bottom:6px}
 .num .n{flex:1;min-width:0}
+.num.multi{flex-wrap:wrap}
+.num.multi .n{flex:1 0 100%}
 .num .n small{display:block;color:var(--doux);font-size:12.5px}
 .num a{flex:none;text-decoration:none;color:#06222a;background:rgb(var(--sarcelle));font-weight:800;border-radius:12px;padding:8px 12px;font-size:16px}
 .vide{color:var(--doux);text-align:center;padding:30px 10px}
@@ -514,7 +516,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-70';
+const VERSION = '2026-12-19-71';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -949,7 +951,7 @@ async function vueAnnuaire(C){
     for(const x of l){
       if(x['Rubrique'] !== rub){ rub = x['Rubrique']; html += `<div class="rub">${esc(rub)}</div>`; }
       const nums = String(x['Numéro']).split('/').map(s=>s.trim()).filter(Boolean);
-      html += `<div class="num"><div class="n">${esc(x['Nom'])}${x['Note']?`<small>${esc(x['Note'])}</small>`:''}</div>${nums.map(n=>`<a href="tel:${esc(n.replace(/\s/g,''))}">${esc(n)}</a>`).join('')}</div>`;
+      html += `<div class="num${nums.length > 2 ? ' multi' : ''}"><div class="n">${esc(x['Nom'])}${x['Note']?`<small>${esc(x['Note'])}</small>`:''}</div>${nums.map(n=>`<a href="tel:${esc(n.replace(/\s/g,''))}">${esc(n)}</a>`).join('')}</div>`;
     }
     $('#liste').innerHTML = html || '<div class="vide">Aucun résultat</div>';
   };
