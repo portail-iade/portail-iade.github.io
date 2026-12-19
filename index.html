@@ -214,16 +214,15 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 @keyframes goutte{0%{transform:translate(0,0);opacity:0}15%{opacity:1}70%{transform:translate(0,0);opacity:1}100%{transform:translate(0,14px);opacity:0}}
 .seringue .txt{display:flex;justify-content:space-between;font-size:13px;color:rgba(255,255,255,.75);margin-top:2px}
 .seringue .txt b{color:#fff;font-size:14px}
-.repos-auj{display:flex;align-items:center;gap:10px;margin:2px 0 12px;padding:8px 12px;border-radius:14px;background:rgba(102,187,106,.14);border:1px solid rgba(102,187,106,.4);font-weight:700}
-.repos-auj svg{width:34px;height:34px;flex:none;overflow:visible}
-.repos-auj .lune{animation:lune 6s ease-in-out infinite;transform-origin:16px 16px}
-@keyframes lune{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
-.repos-auj .z{font:800 9px system-ui;fill:#c8e6c9;opacity:0;animation:zz 3s ease-out infinite}
-.repos-auj .z2{animation-delay:1s}.repos-auj .z3{animation-delay:2s}
-@keyframes zz{0%{opacity:0;transform:translate(0,0)}25%{opacity:1}100%{opacity:0;transform:translate(8px,-14px)}}
-.repos-auj small{display:block;font-weight:500;color:rgba(255,255,255,.7);font-size:13px}
-.mj .lune-mini{width:15px;height:15px;vertical-align:-2px;margin-right:5px}
-@media (prefers-reduced-motion: reduce){.capno-trace{animation:none;stroke-dashoffset:0}.capno-cx .logo{animation:none;opacity:1;transform:none}.seringue .goutte,.repos-auj .lune,.repos-auj .z{animation:none}.repos-auj .z{opacity:.8}}
+.repos-auj{display:flex;align-items:center;gap:12px;margin:2px 0 12px;padding:9px 12px;border-radius:14px;background:linear-gradient(120deg,rgba(255,193,7,.22),rgba(255,138,101,.12));border:1px solid rgba(255,193,7,.5);font-weight:800;color:#fff3c4}
+.repos-auj svg{width:42px;height:42px;flex:none;overflow:visible}
+.repos-auj .rayons{animation:rayons 12s linear infinite;transform-origin:21px 21px}
+@keyframes rayons{to{transform:rotate(360deg)}}
+.repos-auj .visage{animation:soleil 3s ease-in-out infinite;transform-origin:21px 21px}
+@keyframes soleil{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.repos-auj small{display:block;font-weight:500;color:rgba(255,255,255,.8);font-size:13px}
+.mj .soleil-mini{width:15px;height:15px;vertical-align:-2px;margin-right:5px}
+@media (prefers-reduced-motion: reduce){.capno-trace{animation:none;stroke-dashoffset:0}.capno-cx .logo{animation:none;opacity:1;transform:none}.seringue .goutte,.repos-auj .rayons,.repos-auj .visage{animation:none}}
 </style>
 </head>
 <body>
@@ -265,7 +264,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-18-7';
+const VERSION = '2026-12-19-1';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -536,9 +535,16 @@ function majSeringue(){
 }
 setInterval(majSeringue, 60000);
 document.addEventListener('visibilitychange', () => { if(!document.hidden) majSeringue(); });
-const LUNE = `<svg class="lune-mini" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="#a5d6a7"/></svg>`;
-function reposAujHTML(suite){
-  return `<div class="repos-auj"><svg viewBox="0 0 34 34" aria-hidden="true"><g class="lune"><path d="M27 20A11 11 0 0 1 13 6a11 11 0 1 0 14 14z" fill="#c8e6c9"/></g><text class="z" x="22" y="10">z</text><text class="z z2" x="25" y="8">z</text><text class="z z3" x="28" y="6">Z</text></svg><div>Repos aujourd'hui<small>${suite}</small></div></div>`;
+const SOLEIL_MINI = `<svg class="soleil-mini" viewBox="0 0 24 24"><g stroke="#ffca28" stroke-width="2" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a=>`<line x1="12" y1="1.5" x2="12" y2="4" transform="rotate(${a} 12 12)"/>`).join('')}</g><circle cx="12" cy="12" r="5.5" fill="#ffca28"/></svg>`;
+const PHRASES_REPOS = ["Profite bien, tu l'as mérité !", "Zéro bip, zéro garde : profite !", "Aucune seringue à pousser aujourd'hui", "Pas de bloc : soleil et café !", "Le monitorage, c'est pour demain", "Repos du guerrier : savoure !"];
+function reposAujHTML(){
+  const phrase = PHRASES_REPOS[new Date().getDate() % PHRASES_REPOS.length];
+  return `<div class="repos-auj"><svg viewBox="0 0 42 42" aria-hidden="true">
+    <g class="rayons" stroke="#ffca28" stroke-width="3" stroke-linecap="round">${[0,30,60,90,120,150,180,210,240,270,300,330].map((a,i)=>`<line x1="21" y1="${i%2?3:1}" x2="21" y2="7" transform="rotate(${a} 21 21)"/>`).join('')}</g>
+    <g class="visage"><circle cx="21" cy="21" r="11" fill="#ffca28"/>
+      <path d="M13 18.5h6.5v2.2a2.6 2.6 0 0 1-5.2 0zM22.5 18.5H29v2.2a2.6 2.6 0 0 1-5.2 0z" fill="#263238"/><path d="M19.5 19h3" stroke="#263238" stroke-width="1.4"/>
+      <path d="M16.5 25.5q4.5 4 9 0" fill="none" stroke="#8d4a00" stroke-width="1.8" stroke-linecap="round"/></g></svg>
+    <div>Repos aujourd'hui<small>${phrase}</small></div></div>`;
 }
 
 async function remplirHero(){
@@ -567,13 +573,13 @@ async function remplirHero(){
     const mini = semaineJours(ps).map(j => { const d = dloc(j), m = postesDuJour(ps,j).filter(x=>x.initiales===ini), r = enRepos(ps,j,ini);
       const c = m.length ? coul(m[0].sect) : null;
       return `<div class="${j===auj?'auj':''}"><small>${JS[d.getDay()]}</small><b>${d.getDate()}</b><i style="${c?`background:rgb(${c})`:r?'background:rgba(102,187,106,.6)':''}"></i></div>`; }).join('');
-    if(!prochain){ H.style.setProperty('--hc','102,187,106'); H.innerHTML = (reposAuj ? reposAujHTML('Profites-en bien') : '') + `<div class="lb">Mon planning</div><div class="gros" style="font-size:24px">Rien de prévu</div><div class="hr">sur les plannings publiés</div><div class="semaine-mini">${mini}</div>`; return; }
+    if(!prochain){ H.style.setProperty('--hc','102,187,106'); H.innerHTML = (reposAuj ? reposAujHTML() : '') + `<div class="lb">Mon planning</div><div class="gros" style="font-size:24px">Rien de prévu</div><div class="hr">sur les plannings publiés</div><div class="semaine-mini">${mini}</div>`; return; }
     const d = dloc(prochain.j), x = prochain.x;
     const quand = prochain.j === auj ? "Aujourd'hui" : (iso(new Date(Date.now()+864e5)) === prochain.j ? 'Demain' : d.toLocaleDateString('fr-FR',{weekday:'long'}).replace(/^./,c=>c.toUpperCase()) + ' ' + d.getDate());
     const long = estLong(x);
     H.style.setProperty('--hc', coul(x.sect));
     const bornes = prochain.j === auj ? bornesPoste(x) : null;
-    H.innerHTML = (reposAuj ? reposAujHTML('Bonne journée, à bientôt au bloc') : '') + `<div class="lb">${prochain.j===auj?'Mon poste aujourd\'hui':'Mon prochain poste'}</div>
+    H.innerHTML = (reposAuj ? reposAujHTML() : '') + `<div class="lb">${prochain.j===auj?'Mon poste aujourd\'hui':'Mon prochain poste'}</div>
       <div class="gros">${esc(quand)}</div>
       <div class="poste">${esc(prochain.tous.map(m=>m.decale?m.sect.replace(/\s*\/\s*/,' – '):m.sect).join(' + '))}</div>
       <div class="hr">${esc(horairesTexte(x))}</div>
@@ -927,7 +933,7 @@ async function vuePlanning(C){
       } else if(enRepos(p,j,ini)){ titre='Repos'; detail=''; sc='102,187,106'; }
       else if(mj){ titre=mj.texte; detail=''; sc='255,179,0'; }
       else { titre='—'; detail='Rien sur ta ligne ce jour-là'; sc='60,66,76'; }
-      return `<div class="mj ${j===auj?'auj':''}" style="--sc:${sc}" onclick="PL.mode='jour';PL.jour='${j}';afficher()"><div class="tag"></div><div class="d"><small>${JS[d.getDay()]}</small><b>${d.getDate()}</b></div><div class="p"><b>${titre==='Repos'&&!mes.length?LUNE:''}${esc(titre)}</b><span>${esc(detail)}</span></div></div>`;
+      return `<div class="mj ${j===auj?'auj':''}" style="--sc:${sc}" onclick="PL.mode='jour';PL.jour='${j}';afficher()"><div class="tag"></div><div class="d"><small>${JS[d.getDay()]}</small><b>${d.getDate()}</b></div><div class="p"><b>${titre==='Repos'&&!mes.length?SOLEIL_MINI:''}${esc(titre)}</b><span>${esc(detail)}</span></div></div>`;
     }).join('') + `<button class="bouton-plein" onclick="localStorage.removeItem('pl_ini');afficher()">Initiales : ${esc(ini)} · changer</button>`;
   } else {
     const barreJ = `<div class="jours">${jours.map(j=>{ const d=dloc(j); const moi=postesDuJour(p,j).some(x=>x.initiales===ini); return `<button class="${j===PL.jour?'on':''} ${j===auj?'auj':''} ${moi?'moi':''}" onclick="PL.jour='${j}';afficher()"><small>${JS[d.getDay()]}</small><b>${d.getDate()}</b></button>`; }).join('')}</div>`;
