@@ -407,6 +407,15 @@ mark.ph{background:rgba(255,213,79,.35);color:inherit;border-radius:3px}
 .ech-seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .ech-seg button{padding:12px;border-radius:12px;border:1px solid var(--ligne);background:var(--carte2);color:var(--txt);font:700 15px system-ui;cursor:pointer}
 .ech-seg button.on{background:rgba(var(--sarcelle),.25);border-color:rgb(var(--sarcelle))}
+.ech-alerte{display:flex;align-items:center;gap:12px;margin:4px 0 12px;padding:12px 14px;border-radius:18px;text-decoration:none;color:#fff;background:linear-gradient(135deg,rgba(255,179,0,.30),rgba(255,179,0,.10));border:1px solid rgba(255,179,0,.75);animation:ech-clign 1.6s ease-in-out infinite}
+.ech-alerte.cache{display:none}
+.ech-alerte .pt{flex:none;width:12px;height:12px;border-radius:50%;background:rgb(255,179,0);box-shadow:0 0 10px rgb(255,179,0)}
+.ech-alerte .tx{flex:1;min-width:0}
+.ech-alerte b{display:block;font-size:16px}
+.ech-alerte small{display:block;color:#ffe9b0;font-size:13.5px}
+.ech-alerte .ico{width:20px;height:20px;flex:none}
+@keyframes ech-clign{0%,100%{box-shadow:0 0 0 0 rgba(255,179,0,.0);border-color:rgba(255,179,0,.75)}50%{box-shadow:0 0 16px 2px rgba(255,179,0,.45);border-color:rgba(255,213,79,1)}}
+@media (prefers-reduced-motion: reduce){.ech-alerte{animation:none}}
 </style>
 </head>
 <body>
@@ -449,7 +458,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-55';
+const VERSION = '2026-12-19-56';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -682,6 +691,7 @@ async function vueAccueil(C){
   const ann = d.annonces.slice(0,2).map(a => `<div class="annonce-mini"><span class="pi">${ico('annonce')}</span><div><b>${esc(a['Titre'])}</b><small>${esc(a['Date'])}${a['Auteur']?' · '+esc(a['Auteur']):''}</small>${a['Texte']?`<p>${esc(a['Texte'])}</p>`:''}</div></div>`).join('');
   C.innerHTML = `
     <div class="entete"><div class="av">${esc(ini2)}</div><div class="tx"><b>Bonjour ${esc(moi.prenom)}</b><small>${date.charAt(0).toUpperCase()+date.slice(1)}</small></div><button class="rond" onclick="deconnecter()" aria-label="Se déconnecter">${ico('sortir')}</button></div>
+    <a id="ech-alerte" class="ech-alerte cache" href="#echanges"></a>
     <div id="hero" class="hero" style="--hc:66,165,245" onclick="PL.mode='moi';localStorage.setItem('pl_mode','moi');location.hash='#planning'"><div class="lb">Mon planning</div><div class="gros">…</div></div>
     <div class="rapides">
       <button onclick="location.hash='#page/antibioprophylaxie'"><span class="rd" style="--c:var(--vert)">${ico('bouclier')}</span>Antibio&shy;prophylaxie</button>
@@ -1403,11 +1413,16 @@ async function vueEchangeNouveau(C){
     catch(e){ alert(e.message); b.disabled = false; b.textContent = 'Publier'; }
   };
 }
-async function annonceEchanges(){
-  try{ const l = (await api('echanges')).lignes.filter(e => e.statut !== 'repris'); const z = document.getElementById('annonces-dyn'); if(!z || !l.length) return;
-    const d = document.createElement('div'); d.className = 'annonce-mini'; d.style.cursor = 'pointer'; d.onclick = () => location.hash = '#echanges';
-    d.innerHTML = `<span class="pi">${ico('equipe')}</span><div><b>Bourse aux échanges</b><small>${l.length} poste${l.length > 1 ? 's' : ''} proposé${l.length > 1 ? 's' : ''} ou recherché${l.length > 1 ? 's' : ''}</small></div>`;
-    z.prepend(d); }catch(e){}
+async function annonceEchanges(){   // bandeau clignotant en haut de l'accueil s'il y a un échange ouvert d'un collègue (19/12/2026)
+  try{
+    oublierEchanges();
+    const l = (await api('echanges')).lignes.filter(e => e.statut !== 'repris' && String(e.email).toLowerCase() !== String(moi.email).toLowerCase());
+    const z = document.getElementById('ech-alerte'); if(!z || !l.length) return;
+    const c = l.filter(e => e.type !== 'cherche').length, r = l.length - c;
+    const txt = [c ? `${c} poste${c > 1 ? 's' : ''} à reprendre` : '', r ? `${r} collègue${r > 1 ? 's' : ''} cherche${r > 1 ? 'nt' : ''} un poste` : ''].filter(Boolean).join(' · ');
+    z.innerHTML = `<span class="pt"></span><span class="tx"><b>Bourse aux échanges</b><small>${esc(txt)}</small></span>${ico('chevron')}`;
+    z.classList.remove('cache');
+  }catch(e){}
 }
 
 async function vueLiens(C){
