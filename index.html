@@ -272,7 +272,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-21';
+const VERSION = '2026-12-19-22';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -912,7 +912,7 @@ let PL = { liste:null, idx:0, data:{}, jour:null, mode: localStorage.getItem('pl
 function semaineJours(p){ const r=[]; for(let d=dloc(p.du); d<=dloc(p.au); d.setDate(d.getDate()+1)) r.push(iso(d)); return r; }
 function postesDuJour(p, j){
   const r = [];
-  for(const s of p.secteurs||[]) for(const l of s.lignes||[]) if(l.date===j) for(const x of l.postes||[]) r.push({sect:s.nom, ...x, note:l.note, salles:l.salles});
+  for(const s of p.secteurs||[]) for(const l of s.lignes||[]) if(l.date===j) for(const x of l.postes||[]) r.push({sect:s.nom, ...x, note:(x.note || l.note || null), notePerso:!!x.note, salles:l.salles});
   // colonne « Astreinte » des horaires décalés : en semaine c'est l'astreinte de NUIT (21h30 → 7h30) (19/12/2026)
   const sem = dloc(j).getDay() >= 1 && dloc(j).getDay() <= 5;
   for(const h of p.horaires||[]) for(const l of h.lignes||[]) if(l.date===j && l.initiales) r.push({sect:(/^\s*astreinte\s*$/i.test(h.nom) && sem ? 'Astreinte nuit' : h.nom), initiales:l.initiales, role:'IADE', horaire:null, decale:true});
@@ -981,7 +981,9 @@ async function vuePlanning(C){
         const x = mes[0]; sc = coul(x.sect);
         titre = mes.map(m=>m.decale?libDecale(m.sect):m.sect).join(' puis ');
         const coll = postesDuJour(p,j).filter(y=>y.sect===x.sect && y.initiales!==ini).map(y=>y.initiales);
-        detail = [horairesTexte(x), x.surlignage==='bleu' ? 'pédiatrie' : '', x.note, coll.length?'avec '+coll.join(', '):''].filter(Boolean).join(' · ');
+        const autrePerso = postesDuJour(p,j).some(y => y.sect===x.sect && y.notePerso && y.initiales!==ini);
+        const voitNote = x.notePerso || (!autrePerso && !(/ortho/i.test(x.sect) && x.horaire));   // DVI : seulement la personne en salle, pas la SSPI ortho (19/12/2026)
+        detail = [horairesTexte(x), x.surlignage==='bleu' ? 'pédiatrie' : '', voitNote ? x.note : '', coll.length?'avec '+coll.join(', '):''].filter(Boolean).join(' · ');
       } else if(enRepos(p,j,ini)){ titre='Repos'; detail=''; sc='102,187,106'; }
       else if(mj){ titre=mj.texte; detail=''; sc='255,179,0'; }
       else { titre='Repos'; detail=''; sc='102,187,106'; }   // rien sur sa ligne = repos (19/12/2026)
@@ -990,7 +992,7 @@ async function vuePlanning(C){
   } else {
     const barreJ = `<div class="jours">${jours.map(j=>{ const d=dloc(j); const moi=postesDuJour(p,j).some(x=>x.initiales===ini); return `<button class="${j===PL.jour?'on':''} ${j===auj?'auj':''} ${moi?'moi':''}" onclick="PL.jour='${j}';afficher()"><small>${JS[d.getDay()]}</small><b>${d.getDate()}</b></button>`; }).join('')}</div>`;
     const j = PL.jour, tous = postesDuJour(p,j);
-    const puce = x => { const s=[x.role==='AS' && x.horaire ? String(x.horaire).split(/[-\/–]/)[0].trim() : x.horaire, x.debut].filter(Boolean).join(' · '); return `<span class="pu ${x.role==='AS'?'as':''} ${estLong(x)?'jaune':''} ${x.surlignage==='bleu'?'pedia':''} ${x.initiales===ini?'moi':''} ${x.initiales===PL.vu?'vu':''}" onclick="PL.vu=PL.vu==='${esc(x.initiales)}'?null:'${esc(x.initiales)}';afficher()">${esc(x.initiales)}${s?`<small>${esc(s)}</small>`:''}</span>`; };
+    const puce = x => { const s=[x.role==='AS' && x.horaire ? String(x.horaire).split(/[-\/–]/)[0].trim() : x.horaire, x.debut, x.notePerso ? x.note : ''].filter(Boolean).join(' · '); return `<span class="pu ${x.role==='AS'?'as':''} ${estLong(x)?'jaune':''} ${x.surlignage==='bleu'?'pedia':''} ${x.initiales===ini?'moi':''} ${x.initiales===PL.vu?'vu':''}" onclick="PL.vu=PL.vu==='${esc(x.initiales)}'?null:'${esc(x.initiales)}';afficher()">${esc(x.initiales)}${s?`<small>${esc(s)}</small>`:''}</span>`; };
     const mj=(p.mention_jour||[]).find(x=>x.date===j);
     let h = mj?`<div class="alerte-note">${esc(mj.texte)}</div>`:'';
     const dd = dloc(j), jj = String(dd.getDate()).padStart(2,'0')+'/'+String(dd.getMonth()+1).padStart(2,'0');
