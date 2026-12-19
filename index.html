@@ -420,7 +420,11 @@ mark.ph{background:rgba(255,213,79,.35);color:inherit;border-radius:3px}
 .livre{min-height:0;flex-direction:row;align-items:center;gap:12px;padding:14px 12px 14px 20px;background:linear-gradient(135deg,rgba(var(--c),.24),rgba(var(--c),.06) 70%,var(--carte))}
 .livre .pi{margin:0;flex:none;width:40px;height:40px}
 .livre b{display:block}
-.livre .tx{min-width:0}
+.livre .tx{flex:1;min-width:0}
+.biblio{grid-template-columns:1fr;gap:10px}
+.livre{width:100%;padding:12px 14px 12px 20px}
+.livre b{font-size:16.5px}
+.livre small{font-size:13px}
 .tuiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tuile{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:14px 13px 13px;border-radius:18px;cursor:pointer;color:var(--txt);font:inherit;
   background:linear-gradient(150deg,rgba(var(--c),.22),rgba(var(--c),.05) 65%,var(--carte));border:1px solid rgba(var(--c),.4)}
@@ -474,7 +478,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-62';
+const VERSION = '2026-12-19-63';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
