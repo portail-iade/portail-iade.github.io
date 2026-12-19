@@ -266,7 +266,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-2';
+const VERSION = '2026-12-19-3';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -309,7 +309,7 @@ let jeton = sessionStorage.getItem('jeton') || '';
 function connexionPleinePage(){
   const n = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2,'0')).join('');
   sessionStorage.setItem('nonce', n);
-  location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({ client_id: CLIENT_ID, redirect_uri: location.origin + location.pathname, response_type: 'id_token', scope: 'openid email profile', nonce: n, prompt: 'select_account' });
+  location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({ client_id: CLIENT_ID, redirect_uri: location.origin + '/', response_type: 'id_token', scope: 'openid email profile', nonce: n, prompt: 'select_account' });
 }
 let moi = null;
 const $ = s => document.querySelector(s);
