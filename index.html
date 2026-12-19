@@ -116,7 +116,8 @@ iframe.page{width:100%;border:0;border-radius:16px;background:var(--bg);height:c
 .puces{display:flex;flex-wrap:wrap;gap:7px}
 .pu{display:inline-flex;flex-direction:column;align-items:center;min-width:52px;padding:6px 10px;border-radius:12px;background:rgba(var(--sc),.16);border:1px solid rgba(var(--sc),.45);font-weight:800;font-size:16px;cursor:pointer}
 .pu small{font-weight:600;font-size:11px;color:var(--doux);margin-top:1px}
-.pu.as{background:none;border-style:dashed;font-weight:700}
+.pu.as{background:rgba(129,212,250,.30);border:1px solid rgba(129,212,250,.75);color:#e1f5fe;font-weight:700}
+.pu.as small{color:#b3e5fc}
 .pu.jaune{box-shadow:inset 0 -4px 0 rgb(253,216,53)}
 .pu.pedia{box-shadow:inset 0 4px 0 rgb(66,165,245)}
 .pu.jaune.pedia{box-shadow:inset 0 4px 0 rgb(66,165,245),inset 0 -4px 0 rgb(253,216,53)}
@@ -271,7 +272,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-8';
+const VERSION = '2026-12-19-9';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -516,7 +517,7 @@ async function vueAccueil(C){
 
 function horairesTexte(x){
   if(!x) return '';
-  if(x.decale){ const m = x.sect.match(/(\d{1,2}h\d*)\s*\/\s*(\d{1,2}h\d*)/i); return m ? `${m[1].toLowerCase()} → ${m[2].toLowerCase()}` : ''; }
+  if(x.decale) return '';   // horaire décalé : seul le début est affiché (dans le titre du poste)
   if(x.horaire) return x.horaire.replace(/\s*\/\s*/,' → ');
   if(/sspi/i.test(x.sect)) return 'Journée de 9h22';
   return estLong(x) ? '7h30 → 16h42 ou 8h → 17h12' : '7h30 → 14h52 ou 8h → 15h22';
@@ -524,8 +525,9 @@ function horairesTexte(x){
 
 // ---- Seringue électrique : avancement du poste du jour (18/12/2026)
 function bornesPoste(x){
-  const t = [...horairesTexte(x).matchAll(/(\d{1,2})h(\d{2})?/gi)].map(m => +m[1]*60 + (+m[2]||0));
-  if(t.length < 2 || /journée de/i.test(horairesTexte(x))) return null;
+  const src = x.decale ? x.sect.replace(/^\s*14h(?!\d)/i, '14h10') : horairesTexte(x);
+  const t = [...src.matchAll(/(\d{1,2})h(\d{2})?/gi)].map(m => +m[1]*60 + (+m[2]||0));
+  if(t.length < 2 || (!x.decale && /journée de/i.test(horairesTexte(x)))) return null;
   return { deb: t[0], fin: t[1] > t[0] ? t[1] : t[1] + 1440 };
 }
 function dureeTxt(m){ m = Math.max(0, Math.round(m)); const h = Math.floor(m/60), r = m%60; return h ? `${h} h ${String(r).padStart(2,'0')}` : `${r} min`; }
@@ -600,7 +602,7 @@ async function remplirHero(){
     const bornes = prochain.j === auj ? bornesPoste(x) : null;
     H.innerHTML = (reposAuj ? reposAujHTML() : '') + `<div class="lb">${prochain.j===auj?'Mon poste aujourd\'hui':'Mon prochain poste'}</div>
       <div class="gros">${esc(quand)}</div>
-      <div class="poste">${esc(prochain.tous.map(m=>m.decale?m.sect.replace(/\s*\/\s*/,' – '):m.sect).join(' + '))}</div>
+      <div class="poste">${esc(prochain.tous.map(m=>m.decale?libDecale(m.sect):m.sect).join(' + '))}</div>
       <div class="hr">${esc(horairesTexte(x))}</div>
       ${x.decale && !long ? '' : `<span class="pastille ${long?'':'court'}">${long?'9h22':'7h22'}</span>`}
       ${bornes ? seringueHTML(bornes) : ''}
@@ -907,6 +909,9 @@ function postesDuJour(p, j){
   for(const w of p.week_end||[]) if(w.date===j) for(const [k,lib] of [['garde','Garde'],['nuit','Nuit'],['astreinte_jour','Astreinte jour'],['astreinte_nuit','Astreinte nuit']]) if(w[k]) r.push({sect:lib, initiales:w[k], role:'IADE', horaire:null, decale:true});
   return r;
 }
+// horaires décalés : on n'affiche que le début ; « 14h » sur la feuille = 14h10 en réalité (19/12/2026)
+function corriger14(t){ return /^14h$/i.test(t) ? '14h10' : t.toLowerCase(); }
+function libDecale(sect){ const m = String(sect).match(/^\s*(\d{1,2}h\d*)/i); return m ? corriger14(m[1]) : sect; }
 // journée de 9h22 : case jaune, SSPI viscéral, ou SSPI ortho (colonne « IADE 9h/18h22 » du tableau Bloc ORTHO)
 function estLong(x){ if(x.decale) return /^\s*(11h30|12h)/i.test(x.sect); return x.role!=='AS' && (x.surlignage==='jaune' || /sspi/i.test(x.sect) || (/ortho/i.test(x.sect) && !!x.horaire)); } // 11h30 et 12h = 9h22 aussi
 function duree(x){ if(x.decale || x.role==='AS') return ''; if(/sspi/i.test(x.sect)) return '9h22'; if(x.surlignage==='jaune') return '9h22'; if(x.horaire) return ''; return '7h22'; } // SSPI (viscéral et ortho) = toujours 9h22, matin ou soir
@@ -946,7 +951,7 @@ async function vuePlanning(C){
       let titre, detail, sc;
       if(mes.length){
         const x = mes[0]; sc = coul(x.sect);
-        titre = mes.map(m=>m.sect).join(' + ');
+        titre = mes.map(m=>m.decale?libDecale(m.sect):m.sect).join(' + ');
         const coll = postesDuJour(p,j).filter(y=>y.sect===x.sect && y.initiales!==ini).map(y=>y.initiales);
         detail = [x.horaire, duree(x) ? (/sspi/i.test(x.sect) ? 'journée de 9h22' : duree(x)==='9h22' ? '9h22 : 7h30→16h42 ou 8h→17h12' : '7h22 : 7h30→14h52 ou 8h→15h22') : '', x.surlignage==='bleu' ? 'pédiatrie' : '', x.note, coll.length?'avec '+coll.join(', '):''].filter(Boolean).join(' · ');
       } else if(enRepos(p,j,ini)){ titre='Repos'; detail=''; sc='102,187,106'; }
@@ -969,11 +974,11 @@ async function vuePlanning(C){
       h += `<div class="sect" style="--sc:${coul(s.nom)}"><h3>${esc(s.nom)}${l&&l.salles?`<small>${esc(l.salles)} salle(s)</small>`:''}</h3><div class="puces">${ps.map(puce).join('')||'<span class="nt">Personne</span>'}</div>${l&&l.note?`<div class="nt">${esc(l.note)}</div>`:''}</div>`;
     }
     const dec = tous.filter(x=>x.decale);
-    if(dec.length) h += `<div class="sect" style="--sc:77,208,225"><h3>Horaires décalés · gardes</h3><div class="puces">${dec.map(x=>`<span class="pu ${estLong(x)?'jaune':''} ${x.initiales===ini?'moi':''} ${x.initiales===PL.vu?'vu':''}" style="--sc:${coul(x.sect)}" onclick="PL.vu=PL.vu==='${esc(x.initiales)}'?null:'${esc(x.initiales)}';afficher()">${esc(x.initiales)}<small>${esc(x.sect)}</small></span>`).join('')}</div></div>`;
+    if(dec.length) h += `<div class="sect" style="--sc:77,208,225"><h3>Horaires décalés · gardes</h3><div class="puces">${dec.map(x=>`<span class="pu ${estLong(x)?'jaune':''} ${x.initiales===ini?'moi':''} ${x.initiales===PL.vu?'vu':''}" style="--sc:${coul(x.sect)}" onclick="PL.vu=PL.vu==='${esc(x.initiales)}'?null:'${esc(x.initiales)}';afficher()">${esc(x.initiales)}<small>${esc(libDecale(x.sect))}</small></span>`).join('')}</div></div>`;
     const rep=(p.repos||[]).find(x=>x.date===j);
     if(rep&&rep.initiales.length) h += `<div class="sect" style="--sc:102,187,106"><h3>Repos <small>${rep.initiales.length} personnes</small></h3><div class="puces">${rep.initiales.map(i=>`<span class="pu ${i===ini?'moi':''}" style="font-size:14px;min-width:44px;padding:4px 8px">${esc(i)}</span>`).join('')}</div></div>`;
     if(!h) h = '<div class="vide">Rien de prévu ce jour-là.</div>';
-    const leg = `<div class="legende"><span><i style="background:rgba(154,165,177,.3);box-shadow:inset 0 -3px 0 rgb(253,216,53)"></i>jaune en bas = 9h22</span><span><i style="background:rgba(154,165,177,.3)"></i>sans couleur = 7h22</span><span><i style="background:rgba(154,165,177,.3);box-shadow:inset 0 3px 0 rgb(66,165,245)"></i>bleu en haut = pédiatrie</span><span><i style="border:1px dashed #9aa5b1"></i>AS</span></div>`;
+    const leg = `<div class="legende"><span><i style="background:rgba(154,165,177,.3);box-shadow:inset 0 -3px 0 rgb(253,216,53)"></i>jaune en bas = 9h22</span><span><i style="background:rgba(154,165,177,.3)"></i>sans couleur = 7h22</span><span><i style="background:rgba(154,165,177,.3);box-shadow:inset 0 3px 0 rgb(66,165,245)"></i>bleu en haut = pédiatrie</span><span><i style="background:rgba(129,212,250,.45);border:1px solid rgba(129,212,250,.8)"></i>bleu clair = AS</span></div>`;
     corps = barreJ + leg + h;
   }
   const orig = PL.images.length ? `<button class="bouton-plein" onclick="location.hash='#dossier/planning'">Voir la feuille d'origine (photo)</button>` : '';
@@ -990,7 +995,7 @@ async function initListe(){
 }
 function libelleJour(p, j, ini){
   const mes = postesDuJour(p,j).filter(x=>x.initiales===ini);
-  if(mes.length) return mes.map(m => m.sect + (m.horaire ? ' ' + m.horaire : '')).join(' + ');
+  if(mes.length) return mes.map(m => (m.decale ? libDecale(m.sect) : m.sect) + (m.horaire ? ' ' + m.horaire : '')).join(' + ');
   if(enRepos(p,j,ini)) return 'Repos';
   const mj = (p.mention_jour||[]).find(x=>x.date===j); return mj ? mj.texte : null;
 }
