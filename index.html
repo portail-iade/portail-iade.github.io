@@ -478,7 +478,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-64';
+const VERSION = '2026-12-19-65';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -1422,9 +1422,27 @@ async function echRepondre(id, date, type){
   if(type === 'cherche' && (!poste || poste === 'Repos') && !confirm('Le planning ne montre pas de poste pour toi ce jour-là. Répondre quand même ?')) return;
   echAction('echange_prendre', JSON.stringify({ id, ini, poste }), type === 'cherche' ? 'Proposer de lui donner ton poste ? Il/elle devra accepter.' : 'Proposer de reprendre ce poste ? L\'auteur devra accepter.');
 }
+// mise à jour automatique : dès qu'un échange est accepté, le planning et l'accueil se redessinent tout seuls (19/12/2026)
+let echSig = null;
+async function rafraichirEchanges(force){
+  if(!moi || document.hidden) return;
+  try{
+    oublierEchanges();
+    const l = (await api('echanges')).lignes;
+    const sig = JSON.stringify(l.map(e => [e.id, e.statut, (e.reponses||[]).length, e.reprisIni]));
+    if(sig === echSig && !force) return;
+    const premier = echSig === null; echSig = sig;
+    PL.ech = l.filter(e => e.statut === 'accepté');
+    if(premier && !force) return;
+    const v = (location.hash.slice(1) || 'accueil').split('/')[0];
+    if(['accueil', 'planning', 'echanges'].includes(v)) afficher();
+  }catch(e){}
+}
+setInterval(rafraichirEchanges, 30000);
+document.addEventListener('visibilitychange', () => { if(!document.hidden) rafraichirEchanges(); });
 async function echAction(action, id, question){
   if(!confirm(question)) return;
-  try{ oublierEchanges(); await api(action, id); vueEchanges($('#contenu')); }catch(e){ alert(e.message); }
+  try{ oublierEchanges(); await api(action, id); await rafraichirEchanges(true); if(location.hash !== '#echanges') vueEchanges($('#contenu')); }catch(e){ alert(e.message); }
 }
 async function vueEchangeNouveau(C){
   barre('Proposer un échange', '', true);
