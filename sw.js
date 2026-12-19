@@ -1,7 +1,7 @@
 // Portail IADE : garde l'appli sur le téléphone pour qu'elle s'ouvre même sans réseau.
 // Les données (annuaire, planning…) ne passent PAS ici : elles sont gardées par l'appli et effacées à la déconnexion.
-const V = 'portail-coque-2026-12-18-6';
-const COQUE = ['./', './manifest.json', './icone.svg', './icone-192.png', './icone-512.png',
+const V = 'portail-coque-2026-12-19-8';
+const COQUE = ['./', './manifest.json', './icone2.svg', './icone2-192.png', './icone2-512.png',
   './raccourci-antibio.png', './raccourci-planning.png', './raccourci-annuaire.png', './raccourci-doses.png',
   './pdfjs/pdf.min.mjs', './pdfjs/pdf.worker.min.mjs'];
 
