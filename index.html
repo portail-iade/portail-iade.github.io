@@ -542,7 +542,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-84';
+const VERSION = '2026-12-19-85';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -1944,10 +1944,10 @@ function postesDuJour(p, j){
     // heures de début fixes (19/12/2026) : RI et Midline 8h ; Cardio et Interventionnel (radio) 7h30
     if(!x.horaire){ if(/^\s*RI\b|midl/i.test(x.sect)) x.debut = '8h'; else if(/cardio|interv|radio/i.test(x.sect)) x.debut = '7h30'; }
     if(/visc/i.test(x.sect) && !x.horaire && r.filter(y=>y.sect===x.sect && !y.decale && y.role!=='AS' && !y.horaire).length <= 2) x.debut = '7h30';
-    // Bloc ortho (Laurent, 19/12/2026) : 1 ou 2 IADE en salle → 7h30 ; 3 → les deux premiers à 7h30, le 3e à 8h (hors SSPI ortho, colonne à horaire)
-    if(/ortho/i.test(x.sect) && !x.horaire){ const salle = r.filter(y=>y.sect===x.sect && !y.decale && y.role!=='AS' && !y.horaire); x.debut = salle.indexOf(x) < 2 ? '7h30' : '8h'; }
-    // ORL/OPH et endoscopies (Laurent, 19/12/2026) : un IADE par site à 7h30 (le premier de la feuille), les autres à 8h (hors SSPI à horaire)
-    if(/orl|oph|endo/i.test(x.sect) && !x.horaire){ const salle = r.filter(y=>y.sect===x.sect && !y.decale && y.role!=='AS' && !y.horaire); x.debut = salle.indexOf(x) === 0 ? '7h30' : '8h'; }
+    // Bloc ortho (Laurent, 19/12/2026) : 1 ou 2 IADE en salle → 7h30 ; 3 → deux à 7h30 et un à 8h, SANS ordre fixe → « 7h30 ou 8h » pour chacun
+    if(/ortho/i.test(x.sect) && !x.horaire && r.filter(y=>y.sect===x.sect && !y.decale && y.role!=='AS' && !y.horaire).length <= 2) x.debut = '7h30';
+    // ORL/OPH et endoscopies (Laurent, 19/12/2026) : un IADE par site à 7h30, les autres à 8h, SANS ordre fixe → seul IADE = 7h30, sinon « 7h30 ou 8h »
+    if(/orl|oph|endo/i.test(x.sect) && !x.horaire && r.filter(y=>y.sect===x.sect && !y.decale && y.role!=='AS' && !y.horaire).length === 1) x.debut = '7h30';
   }
   return r;
 }
