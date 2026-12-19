@@ -463,10 +463,10 @@ body{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
   <main id="contenu"></main>
   <nav class="nav-bas" id="nav-bas">
     <a href="#accueil" data-v="accueil"><span data-i="maison"></span>Accueil</a>
-    <a href="#planning" data-v="moi" onclick="PL.mode='moi';localStorage.setItem('pl_mode','moi');if(location.hash==='#planning')setTimeout(afficher,0)"><span data-i="cal"></span>Planning</a>
-    <a href="#urgence" data-v="urgence" class="urg"><span data-i="coeur"></span>Urgence</a>
-    <a href="#planning" data-v="jour" onclick="PL.mode='jour';localStorage.setItem('pl_mode','jour');if(location.hash==='#planning')setTimeout(afficher,0)"><span data-i="equipe"></span>Équipe</a>
     <a href="#annuaire" data-v="annuaire"><span data-i="tel"></span>Annuaire</a>
+    <a href="#urgence" data-v="urgence" class="urg"><span data-i="coeur"></span>Urgence</a>
+    <a href="#planning" data-v="moi" onclick="PL.mode='moi';localStorage.setItem('pl_mode','moi');if(location.hash==='#planning')setTimeout(afficher,0)"><span data-i="cal"></span>Planning</a>
+    <a href="#planning" data-v="jour" onclick="PL.mode='jour';localStorage.setItem('pl_mode','jour');if(location.hash==='#planning')setTimeout(afficher,0)"><span data-i="equipe"></span>Équipe</a>
   </nav>
 </section>
 
@@ -477,7 +477,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-60';
+const VERSION = '2026-12-19-61';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
