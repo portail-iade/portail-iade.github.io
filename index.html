@@ -364,7 +364,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-35';
+const VERSION = '2026-12-19-36';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -1180,7 +1180,7 @@ function phFiche(C, d, id){
       ${suiv ? `<button onclick="location.hash='#pharmaco/${suiv.id}'">${esc(suiv.nom)} ›</button>` : '<span></span>'}
     </div>
     <button class="bouton-plein" onclick="location.hash='#livre/livret/${f.page}'">Voir la page d'origine du livret (p. ${f.page - 3})</button>
-    <div class="ph-src ph-avert">Cette fiche est un aide-mémoire établi à partir du livret de pharmacologie de l'École d'IADE du CHU de Nice. Elle rappelle des connaissances que tout IADE se doit de maîtriser et ne se substitue ni au RCP, ni aux protocoles du service, ni au jugement clinique. Son auteur ne saurait être tenu responsable d'éventuelles erreurs ou omissions : en cas de doute, le document d'origine fait foi.</div>`;
+    <div class="ph-src ph-avert">Cette fiche est un aide-mémoire établi à partir du livret de pharmacologie de l'École d'IADE du CHU de Nice. Elle rappelle des connaissances que tout IADE se doit de maîtriser et ne se substitue ni au RCP, ni aux protocoles du service, ni au jugement clinique. Son auteur ne saurait être tenu responsable d'éventuelles erreurs ou omissions.</div>`;
 }
 
 async function vueLiens(C){
