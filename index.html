@@ -179,10 +179,10 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .semaine-mini b{display:block;font-size:16px}
 .semaine-mini i{display:block;width:8px;height:8px;border-radius:4px;margin:4px auto 0;background:rgba(255,255,255,.15)}
 .semaine-mini div.auj{box-shadow:inset 0 0 0 2px rgba(255,255,255,.85)}
-.rapides{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0 4px}
+.rapides{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:18px 0 4px}
 .rapides button,.rapides a{display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;padding:0;cursor:pointer;text-decoration:none;color:var(--txt);font-size:12px;font-weight:600;text-align:center;line-height:1.2;hyphens:auto}
-.rapides .rd{width:60px;height:60px;border-radius:19px;display:grid;place-items:center;background:rgba(var(--c),.16);border:1px solid rgba(var(--c),.5);color:rgb(var(--c))}
-.rapides .rd .ico{width:27px;height:27px}
+.rapides .rd{width:54px;height:54px;border-radius:17px;display:grid;place-items:center;background:rgba(var(--c),.16);border:1px solid rgba(var(--c),.5);color:rgb(var(--c))}
+.rapides .rd .ico{width:25px;height:25px}
 .liste-outils{background:var(--carte);border:1px solid var(--ligne);border-radius:20px;overflow:hidden}
 .liste-outils button,.liste-outils a{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;background:none;border:0;border-bottom:1px solid var(--ligne);text-align:left;cursor:pointer;color:var(--txt);text-decoration:none}
 .liste-outils>*:last-child{border-bottom:0}
@@ -539,7 +539,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-76';
+const VERSION = '2026-12-19-77';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -818,6 +818,7 @@ async function accueilRendu(C, garde){
       <button onclick="location.hash='#page/antibioprophylaxie'"><span class="rd" style="--c:var(--vert)">${ico('bouclier')}</span>Antibio&shy;prophylaxie</button>
       <a href="#acar"><span class="rd" style="--c:var(--rouge)">${ico('coeur')}</span>Arrêt cardiaque</a>
       <a href="#sfar"><span class="rd" style="--c:var(--violet)">${ico('livre')}</span>ACAR SFAR</a>
+      <a href="https://www.vidal.fr/" target="_blank" rel="noopener"><span class="rd" style="--c:var(--sarcelle)">${ico('pilule')}</span>Vidal</a>
       <button onclick="location.hash='#page/doses'"><span class="rd" style="--c:var(--ambre)">${ico('calc')}</span>Calcul des doses</button>
     </div>
     <h2>Annonces</h2><div id="annonces-dyn"></div><div id="ann-stat">${annStatHTML(d)}</div>
