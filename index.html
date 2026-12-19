@@ -372,7 +372,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-45';
+const VERSION = '2026-12-19-46';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -612,8 +612,6 @@ async function vueAccueil(C){
     <h2>Outils</h2>
     <div class="liste-outils">
       ${outil('--rouge','seringue','Médicaments d\'urgence','Guide pratique','#page/medicaments')}
-      ${outil('--sarcelle','seringue','Protocole de coopération Midline','Brouillon v0.4, en cours de validation','#livre/protocole/1')}
-      ${outil('--sarcelle','doc','Trame Midline','Trame du protocole remplie (v0.3)','#livre/trame/1')}
       ${outil('--violet','doc','Protocoles','Procédures du service','#dossier/protocoles')}
       ${outil('--bleu','cal','Feuilles de planning','Photos semaine, mois, année','#dossier/planning')}
       ${outil('--sarcelle','lien','Fiches pratiques','SFAR, Vidal…','#liens')}
@@ -792,12 +790,19 @@ async function vuePage(C, id){
 }
 
 async function vueDossier(C, id){
-  const titres = { planning:'Planning', protocoles:'Protocoles' };
+  const titres = { planning:'Planning', protocoles:'Protocoles', encours:'En cours (Midline)' };
   barre(titres[id] || 'Documents', 'Touche un document pour l\'ouvrir', true);
+  // Protocoles › En cours (Midline) : documents en cours de validation, lus dans l'appli (19/12/2026)
+  if(id === 'encours'){
+    C.innerHTML = [['trame','Trame Midline','Trame du protocole remplie · v0.3'], ['protocole','Protocole de coopération Midline','Brouillon v0.4 · en cours de validation']]
+      .map(([k, t, d]) => `<button class="fichier" onclick="location.hash='#livre/${k}/1'"><span style="font-size:24px">📄</span><span><b>${esc(t)}</b><small>${esc(d)}</small></span></button>`).join('');
+    return;
+  }
+  const dossierEnCours = id === 'protocoles' ? `<button class="fichier" onclick="location.hash='#dossier/encours'"><span style="font-size:24px">📁</span><span><b>En cours (Midline)</b><small>Trame et protocole de coopération Midline</small></span></button>` : '';
   C.innerHTML = CHARGE;
   const d = await api('dossier', id);
   d.fichiers = d.fichiers.filter(f => !/\.json$/i.test(f.nom) && !(id === 'protocoles' && Object.values(LIVRES).some(L => L.re.test(f.nom))));
-  if(!d.fichiers.length){ C.innerHTML = '<div class="vide">Aucun document pour le moment.</div>'; return; }
+  if(!d.fichiers.length){ C.innerHTML = dossierEnCours + (dossierEnCours ? '' : '<div class="vide">Aucun document pour le moment.</div>'); return; }
   const ligneF = f => `<button class="fichier" data-id="${esc(f.id)}" data-type="${esc(f.type)}"><span style="font-size:24px">${f.type.includes('pdf')?'📄':f.type.includes('image')?'🖼':'📎'}</span><span><b>${esc(f.nom.replace(/\.[^.]+$/,''))}</b><small>Reçu le ${new Date(f.modifie).toLocaleDateString('fr-FR')}</small></span></button>`;
   if(id === 'planning'){
     const groupes = [['Semaine', /semaine/i], ['Mois', /mois/i], ['Année', /ann[ée]e/i], ['Autres', /.*/]];
@@ -814,8 +819,8 @@ async function vueDossier(C, id){
     C.querySelectorAll('.fichier').forEach(b => b.onclick = () => ouvrirFichier(b.dataset.id, b));
     return;
   }
-  C.innerHTML = d.fichiers.map(f => `<button class="fichier" data-id="${esc(f.id)}" data-type="${esc(f.type)}"><span style="font-size:24px">${f.type.includes('pdf')?'📄':f.type.includes('image')?'🖼':'📎'}</span><span><b>${esc(f.nom.replace(/\.[^.]+$/,''))}</b><small>Mis à jour le ${new Date(f.modifie).toLocaleDateString('fr-FR')}</small></span></button>`).join('');
-  C.querySelectorAll('.fichier').forEach(b => b.onclick = () => ouvrirFichier(b.dataset.id, b));
+  C.innerHTML = dossierEnCours + d.fichiers.map(f => `<button class="fichier" data-id="${esc(f.id)}" data-type="${esc(f.type)}"><span style="font-size:24px">${f.type.includes('pdf')?'📄':f.type.includes('image')?'🖼':'📎'}</span><span><b>${esc(f.nom.replace(/\.[^.]+$/,''))}</b><small>Mis à jour le ${new Date(f.modifie).toLocaleDateString('fr-FR')}</small></span></button>`).join('');
+  C.querySelectorAll('.fichier[data-id]').forEach(b => b.onclick = () => ouvrirFichier(b.dataset.id, b));
 }
 async function ouvrirFichier(id, bouton){
   const typ = bouton.dataset.type || '';
