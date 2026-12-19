@@ -204,7 +204,7 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .annonce-mini.epingle .pi{background:rgba(var(--sarcelle),.18);color:rgb(var(--sarcelle))}
 .annonce-mini.geste{border-color:rgba(var(--rouge),.6);background:linear-gradient(150deg,rgba(var(--rouge),.22),var(--carte))}
 .annonce-mini.geste .pi{background:rgba(var(--rouge),.2);color:#ff8a80}
-.annonce-mini.remarque{border-color:rgba(var(--ambre),.45);flex-wrap:wrap}
+.annonce-mini.remarque{border-color:rgba(var(--ambre),.45);flex-wrap:wrap;row-gap:4px}
 .annonce-mini ul.pleine{flex:1 0 100%;margin:4px 0 0;padding-left:20px}
 .annonce-mini ul{margin:6px 0 0;padding-left:18px;font-size:14px;color:#c9d1db}
 .annonce-mini ul li{margin-bottom:4px}
@@ -558,7 +558,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-107';
+const VERSION = '2026-12-19-108';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -2163,7 +2163,7 @@ async function remplirAnnonces(Z0){
     const prochaine = Object.keys(parDate).sort()[0];
     if(prochaine){
       const dd = dloc(prochaine), lib = prochaine === auj ? "Aujourd'hui" : (prochaine === iso(new Date(maintenant.getTime()+864e5)) ? 'Demain' : dd.toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' }).replace(/^./, c => c.toUpperCase()));
-      h += `<div class="annonce-mini remarque"><span class="pi">${ico('note')}</span><div style="align-self:center"><b>Remarques du planning</b><small>${esc(lib)}</small></div><ul class="pleine">${[...parDate[prochaine]].map(n => `<li>${esc(n)}</li>`).join('')}</ul></div>`;   // texte sur toute la largeur (20/12/2026)
+      h += `<div class="annonce-mini remarque"><span class="pi">${ico('note')}</span><div style="align-self:center"><b>Remarques du planning</b><small>${esc(lib)}</small></div><ul class="pleine">${[...parDate[prochaine]].map(n => `<li>${esc(String(n).replace(/^\s*(le\s+)?\d{1,2}\/\d{1,2}(\/\d{2,4})?\s*[:\-–]?\s*/i, '').replace(/^./, c => c.toUpperCase()))}</li>`).join('')}</ul></div>`;   // texte sur toute la largeur (20/12/2026)
     }
   }catch(e){ /* les annonces du tableau restent affichées */ }
   Z.innerHTML = h;
