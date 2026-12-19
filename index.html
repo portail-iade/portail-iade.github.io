@@ -424,7 +424,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-49';
+const VERSION = '2026-12-19-50';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -771,7 +771,16 @@ async function remplirHero(){
     H.style.setProperty('--hc', coul(x.sect));
     const bornes = prochain.j === auj ? bornesPoste(x) : null;
     const libJ = prochain.tous.map(m=>m.decale?libDecale(m.sect):m.sect).join(' puis ');
-    if(prochain.j === auj) statutJour('En poste · ' + libJ, coul(x.sect));
+    if(prochain.j === auj){
+      // le jour travaillé, la carte du dessous montre déjà le poste : le bandeau annonce demain (19/12/2026)
+      const dem = iso(new Date(Date.now() + 864e5)); let txt = 'Demain : rien de prévu', rgb = '154,165,177';
+      for(const i of ordre){ const p = await chargerSemaine(i); if(semaineJours(p).includes(dem)){
+        const md = postesDuJour(p, dem).filter(y => y.initiales === ini);
+        if(md.length){ txt = 'Demain : ' + md.map(m => m.decale ? libDecale(m.sect) : m.sect).join(' puis '); rgb = coul(md[0].sect); }
+        else if(enRepos(p, dem, ini)){ txt = 'Demain : repos'; rgb = '102,187,106'; }
+        break; } }
+      statutJour(txt, rgb);
+    }
     else statutJour(reposAuj ? 'Repos aujourd\'hui' : 'Pas de poste aujourd\'hui', reposAuj ? '102,187,106' : '154,165,177');
     H.innerHTML = (reposAuj ? reposAujHTML() : '') + `<div class="lb">${prochain.j===auj?'Mon poste aujourd\'hui':'Mon prochain poste'}</div>
       <div class="hero-l">
