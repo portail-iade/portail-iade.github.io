@@ -372,7 +372,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-44';
+const VERSION = '2026-12-19-45';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -612,7 +612,7 @@ async function vueAccueil(C){
     <h2>Outils</h2>
     <div class="liste-outils">
       ${outil('--rouge','seringue','Médicaments d\'urgence','Guide pratique','#page/medicaments')}
-      ${outil('--sarcelle','seringue','Protocole de coopération Midline','Brouillon v0.3, en cours de validation','#livre/protocole/1')}
+      ${outil('--sarcelle','seringue','Protocole de coopération Midline','Brouillon v0.4, en cours de validation','#livre/protocole/1')}
       ${outil('--sarcelle','doc','Trame Midline','Trame du protocole remplie (v0.3)','#livre/trame/1')}
       ${outil('--violet','doc','Protocoles','Procédures du service','#dossier/protocoles')}
       ${outil('--bleu','cal','Feuilles de planning','Photos semaine, mois, année','#dossier/planning')}
