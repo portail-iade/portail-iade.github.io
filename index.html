@@ -298,7 +298,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-24';
+const VERSION = '2026-12-19-25';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -921,12 +921,12 @@ function acarLog(txt){ ACAR.journal.unshift({ t: Date.now(), txt }); acarMaj(); 
 function acarBip(f, d){ try{ ACAR.ctx = ACAR.ctx || new (window.AudioContext||window.webkitAudioContext)(); const o = ACAR.ctx.createOscillator(), g = ACAR.ctx.createGain(); o.frequency.value = f; g.gain.value = .25; o.connect(g); g.connect(ACAR.ctx.destination); o.start(); o.stop(ACAR.ctx.currentTime + d); }catch(e){} }
 async function acarEveil(){ try{ if('wakeLock' in navigator && !ACAR.lock) ACAR.lock = await navigator.wakeLock.request('screen'); }catch(e){} }
 function acarDemarrer(){
-  ACAR.t0 = ACAR.cycle0 = Date.now(); ACAR.adre = 0; ACAR.chocs = 0; ACAR.adreN = 0; ACAR.amio = 0; ACAR.journal = []; ACAR.fait = {}; ACAR.alerte = false;
+  ACAR.t0 = ACAR.cycle0 = Date.now(); ACAR.adre = 0; ACAR.chocs = 0; ACAR.adreN = 0; ACAR.adre1 = 0; ACAR.amio = 0; ACAR.journal = []; ACAR.fait = {}; ACAR.alerte = false;
   acarEveil(); acarBip(880, .15); vueAcar($('#contenu')); acarLog("Début de l'arrêt · RCP 30:2");
 }
 function acarCycle(){ ACAR.cycle0 = Date.now(); ACAR.alerte = false; acarLog('Analyse du rythme · nouveau cycle de 2 min'); }
 function acarChoc(){ ACAR.chocs++; ACAR.cycle0 = Date.now(); ACAR.alerte = false; acarLog(`Choc n° ${ACAR.chocs} · RCP reprise aussitôt`); }
-function acarAdre(){ ACAR.adreN++; ACAR.adre = Date.now(); acarLog(`Adrénaline 1 mg (n° ${ACAR.adreN})`); }
+function acarAdre(){ ACAR.adreN++; ACAR.adre = Date.now(); if(!ACAR.adre1) ACAR.adre1 = ACAR.adre; acarLog(ACAR.adreN === 1 ? `1re adrénaline 1 mg · délai ${acarHm(ACAR.adre1 - ACAR.t0)} depuis le début` : `Adrénaline 1 mg (n° ${ACAR.adreN})`); }
 function acarAmio(){ ACAR.amio++; acarLog(ACAR.amio === 1 ? 'Amiodarone 300 mg' : 'Amiodarone 150 mg'); }
 function acarRacs(){ acarLog("RACS · reprise d'activité circulatoire"); }
 function acarMetro(){
@@ -957,6 +957,7 @@ function acarMaj(){
     <div class="acar-chronos">
       <div class="acar-chrono"><small>Depuis le début</small><b>${acarHm(n - ACAR.t0)}</b></div>
       <div class="acar-chrono cycle ${cyc <= 0 ? 'alerte' : ''}"><small>${cyc <= 0 ? 'Analyse du rythme !' : 'Cycle de 2 min'}</small><b>${cyc <= 0 ? '-' + acarHm(-cyc) : acarHm(cyc)}</b></div>
+      <div class="acar-chrono" style="grid-column:1/-1;padding:8px"><small>${ACAR.adre1 ? '1re adrénaline donnée après' : 'Avant la 1re adrénaline'}</small><b style="font-size:28px;color:${ACAR.adre1 ? 'rgb(var(--vert))' : '#ff8a80'}">${acarHm((ACAR.adre1 || n) - ACAR.t0)}</b></div>
     </div>
     ${acarConseil()}
     <div class="acar-btns">
