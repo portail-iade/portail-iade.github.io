@@ -298,7 +298,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-25';
+const VERSION = '2026-12-19-26';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -962,7 +962,7 @@ function acarMaj(){
     ${acarConseil()}
     <div class="acar-btns">
       <button style="--c:var(--ambre)" onclick="acarChoc()">⚡ Choc délivré<small>${ACAR.chocs} choc${ACAR.chocs > 1 ? 's' : ''}</small></button>
-      <button style="--c:var(--rouge)" onclick="acarAdre()">Adrénaline 1 mg<small>${ACAR.adreN ? ACAR.adreN + ' · il y a ' + acarHm(n - ACAR.adre) : 'pas encore'}</small></button>
+      <button style="--c:var(--rouge)" onclick="acarAdre()">Adrénaline 1 mg<small>${ACAR.adreN ? `Total ${ACAR.adreN} mg<br>Dernière il y a ${acarHm(n - ACAR.adre)}` : 'pas encore'}</small></button>
       <button style="--c:var(--violet)" onclick="acarAmio()">Amiodarone<small>${ACAR.amio ? (ACAR.amio === 1 ? '300 mg fait' : '300 + 150 mg faits') : '300 puis 150 mg'}</small></button>
       <button style="--c:var(--bleu)" onclick="acarCycle()">Analyse faite<small>relancer 2 min</small></button>
       <button style="--c:var(--sarcelle)" class="${ACAR.metro ? 'on' : ''}" onclick="acarMetro()">Métronome<small>${ACAR.metro ? '110/min · arrêter' : '110 / min'}</small></button>
