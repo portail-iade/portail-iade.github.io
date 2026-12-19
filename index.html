@@ -543,7 +543,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-94';
+const VERSION = '2026-12-19-95';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -1478,7 +1478,7 @@ const GUIDE = [
   <li><b>Sans réseau :</b> une fiche ouverte une fois reste lisible ; en Wi-Fi, toutes les fiches sont gardées sur le téléphone.</li></ul>`],
  ['--bleu', 'doc', 'Recommandations SFAR (RFE, RPP)', `
   <p><b>D'où ça vient :</b> la liste des recommandations de <b>sfar.org</b> (≈ 155, de 2000 à aujourd'hui), classées par thème.</p>
-  <ul><li>Le portail ne garde qu'un <b>index</b> (titre, dates, thèmes, début du texte pour la recherche) : les documents s'ouvrent <b>sur le site de la SFAR</b>, toujours dans leur dernière version (réseau nécessaire).</li>
+  <ul><li>Le portail ne garde qu'un <b>index</b> (titre, dates, thèmes, début du texte pour la recherche) : les documents s'ouvrent <b>sur le site de la SFAR</b>, toujours dans leur dernière version. <b>Il faut du réseau</b> pour les ouvrir : sans réseau, un message le rappelle ; la liste et la recherche, elles, marchent sans réseau.</li>
   <li><b>Mise à jour :</b> chaque matin (5h35), les nouvelles recommandations sont ajoutées automatiquement.</li></ul>`],
  ['--vert', 'bouclier', 'Antibioprophylaxie', `
   <p><b>D'où ça vient :</b> la RFE <b>SFAR-SPILF « Antibioprophylaxie en chirurgie et médecine interventionnelle »</b>, version 3.0 du 04/05/2026 ; les consignes d'administration de chaque molécule (dilution, durée, incompatibilités) viennent du <b>RCP</b> cité sous chaque carte.</p>
@@ -1528,6 +1528,8 @@ async function rcCharger(){
   return (RC.data = d);
 }
 const rcAn = r => (r.date || '').slice(0, 4);
+// sans réseau, un message clair plutôt qu'une page d'erreur de Chrome (20/12/2026)
+function rcEnLigne(){ if(navigator.onLine) return true; alert('Pas de réseau : ce document s\'ouvre sur le site de la SFAR. Réessaie quand tu auras du réseau.\n\nLa liste et la recherche fonctionnent sans réseau.'); return false; }
 const rcDate = x => x ? x.split('-').reverse().join('/') : '';
 function rcExtrait(t, m){ const i = sansAccent(t).indexOf(m); if(i < 0) return ''; const a = Math.max(0, i - 60);
   return esc((a ? '…' : '') + t.slice(a, i)) + '<mark>' + esc(t.slice(i, i + m.length)) + '</mark>' + esc(t.slice(i + m.length, i + 140)) + '…'; }
@@ -1573,8 +1575,8 @@ function rcFiche(C, d, id){
   barre('Recommandation SFAR', rcAn(r), true);
   C.innerHTML = `<div class="rc-tete"><h1>${esc(r.titre)}</h1><small>${r.date ? 'Publiée le ' + rcDate(r.date) : ''}${r.maj && r.maj !== r.date ? ' · page mise à jour le ' + rcDate(r.maj) : ''}${r.themes.length ? '<br>' + esc(r.themes.join(' · ')) : ''}${r.retiree ? '<br>Retirée du site de la SFAR' : ''}</small></div>
     <div class="rub">Documents</div>
-    ${r.docs.map(x => `<a class="rc-doc" href="${esc(x.url)}" target="_blank" rel="noopener"><span class="ic">${ico('doc')}</span><b>${esc(x.titre)}</b></a>`).join('') || '<div class="vide">Pas de document téléchargeable : voir la page de la SFAR.</div>'}
-    <a class="bouton-plein" style="display:block;text-align:center;text-decoration:none" href="${esc(r.url)}" target="_blank" rel="noopener">Page de la recommandation sur sfar.org</a>
+    ${r.docs.map(x => `<a class="rc-doc" href="${esc(x.url)}" target="_blank" rel="noopener" onclick="return rcEnLigne()"><span class="ic">${ico('doc')}</span><b>${esc(x.titre)}</b></a>`).join('') || '<div class="vide">Pas de document téléchargeable : voir la page de la SFAR.</div>'}
+    <a class="bouton-plein" style="display:block;text-align:center;text-decoration:none" href="${esc(r.url)}" target="_blank" rel="noopener" onclick="return rcEnLigne()">Page de la recommandation sur sfar.org</a>
     ${r.texte ? `<div class="rub" style="margin-top:12px">Début du texte (pour la recherche)</div><div class="rc-txt">${esc(r.texte.slice(0, 2500))}…</div>` : ''}`;
 }
 
