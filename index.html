@@ -63,6 +63,11 @@ iframe.page{width:100%;border:0;border-radius:16px;background:var(--bg);height:c
 .secours-cx{display:block;margin:0 auto 18px;background:none;border:none;color:rgb(38,198,218);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer}
 .msg{background:rgba(var(--rouge),.14);border:1px solid rgba(var(--rouge),.5);border-radius:14px;padding:12px;margin-top:14px;font-size:15px}
 .charge{color:var(--doux);text-align:center;padding:40px 0}
+.charge-capno{display:block;width:200px;max-width:70%;height:auto;margin:30px auto 0;overflow:visible}
+.charge-capno .fond{fill:none;stroke:rgba(38,198,218,.14);stroke-width:2;stroke-linejoin:round}
+.charge-capno .balaye{fill:none;stroke:#26c6da;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:70 330;animation:balaye 1.8s linear infinite;filter:drop-shadow(0 0 3px rgba(38,198,218,.8))}
+@keyframes balaye{from{stroke-dashoffset:70}to{stroke-dashoffset:-330}}
+@media (prefers-reduced-motion: reduce){.charge-capno .balaye{animation:none;stroke-dasharray:none}}
 .bandeau-hl{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:8px 12px;border-radius:12px;background:rgba(var(--ambre),.12);border:1px solid rgba(var(--ambre),.45);color:rgb(var(--ambre));font-size:13.5px}
 .bandeau-hl .ico{width:17px;height:17px;flex:none}
 .bandeau-hl span{flex:1}
@@ -266,7 +271,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-4';
+const VERSION = '2026-12-19-5';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -297,6 +302,7 @@ const IC = {
   annonce:'<path d="M4 10v4a1 1 0 0 0 1 1h2l6 4.5v-15L7 9H5a1 1 0 0 0-1 1zM17 9a3.5 3.5 0 0 1 0 6M19.5 6.5a7 7 0 0 1 0 11"/>',
 };
 const ico = (n, cls) => `<svg class="ico ${cls||''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+const CHARGE = '<div class="charge" role="status" aria-label="Chargement"><svg class="charge-capno" viewBox="0 0 192 44" aria-hidden="true"><path class="fond" d="M0 40 H20 L24 12 Q26 8.5 29 8 L52 5 L56 40 H84 L88 12 Q90 8.5 93 8 L116 5 L120 40 H148 L152 12 Q154 8.5 157 8 L180 5 L184 40 H192"/><path class="balaye" pathLength="400" d="M0 40 H20 L24 12 Q26 8.5 29 8 L52 5 L56 40 H84 L88 12 Q90 8.5 93 8 L116 5 L120 40 H148 L152 12 Q154 8.5 157 8 L180 5 L184 40 H192"/></svg></div>';
 let jeton = localStorage.getItem('session') || sessionStorage.getItem('jeton') || '';   // session longue (30 j) si le serveur l'a donnée
 // connexion « pleine page » (secours iPhone/Safari quand la fenêtre Google reste blanche) : retour avec #id_token=…
 (function(){
@@ -421,7 +427,7 @@ $('#bt-retour').onclick = () => history.back();
 
 async function demarrer(){
   $('#ecran-connexion').classList.add('cache'); $('#appli').classList.remove('cache');
-  $('#contenu').innerHTML = '<div class="charge">Chargement…</div>';
+  $('#contenu').innerHTML = CHARGE;
   try{
     const d = await api('accueil'); moi = d.moi;
     $('#logo').textContent = ((moi.prenom||'?')[0] + (moi.nom||'')[0]).toUpperCase();
@@ -619,7 +625,7 @@ function dicterAccueil(b){
 
 async function vueAnnuaire(C){
   barre('Annuaire', 'Taper un nom, un service ou un numéro', true);
-  C.innerHTML = '<div class="charge">Chargement…</div>';
+  C.innerHTML = CHARGE;
   const d = await api('annuaire');
   const Reco = window.SpeechRecognition || window.webkitSpeechRecognition;
   C.innerHTML = `<div class="recherche"><input id="q" type="search" placeholder="Nom, service ou numéro…" autocomplete="off"${Reco?' class="avec-micro"':''}>${Reco?'<button class="micro" id="micro" aria-label="Recherche vocale"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z"/></svg></button>':''}</div><div id="liste"></div>`;
@@ -661,7 +667,7 @@ async function vuePage(C, id){
   try{ d = JSON.parse(localStorage.getItem(cle) || 'null'); }catch(e){}
   const frais = () => api('page', id).then(r => { try{ localStorage.setItem(cle, JSON.stringify({ t: Date.now(), html: r.html })); }catch(e){} return r; });
   if(d && d.html){ if(Date.now() - d.t > 6*3600e3) frais().catch(()=>{}); }
-  else { C.innerHTML = '<div class="charge">Chargement…</div>'; d = await frais(); }
+  else { C.innerHTML = CHARGE; d = await frais(); }
   C.innerHTML = '';
   const f = document.createElement('iframe');
   f.className = 'page'; f.setAttribute('sandbox', 'allow-scripts allow-popups allow-popups-to-escape-sandbox');
@@ -671,7 +677,7 @@ async function vuePage(C, id){
 async function vueDossier(C, id){
   const titres = { planning:'Planning', protocoles:'Protocoles' };
   barre(titres[id] || 'Documents', 'Touche un document pour l\'ouvrir', true);
-  C.innerHTML = '<div class="charge">Chargement…</div>';
+  C.innerHTML = CHARGE;
   const d = await api('dossier', id);
   d.fichiers = d.fichiers.filter(f => !/\.json$/i.test(f.nom) && !(id === 'protocoles' && Object.values(LIVRES).some(L => L.re.test(f.nom))));
   if(!d.fichiers.length){ C.innerHTML = '<div class="vide">Aucun document pour le moment.</div>'; return; }
@@ -915,7 +921,7 @@ async function chargerSemaine(i){
 
 async function vuePlanning(C){
   barre('Planning', 'Lu automatiquement sur la feuille du planning', true);
-  C.innerHTML = '<div class="charge">Chargement…</div>';
+  C.innerHTML = CHARGE;
   await initListe();
   if(false){
     const d = await api('dossier', 'planning');
