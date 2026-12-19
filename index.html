@@ -424,7 +424,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-51';
+const VERSION = '2026-12-19-52';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -582,12 +582,14 @@ window.addEventListener('hashchange', afficher);
 window.addEventListener('message', e => { if(e.data && e.data.portail === 'retour') history.back(); });
 $('#bt-retour').onclick = () => history.back();
 
+// initiales du planning (LDC, PAF…) choisies dans Mon planning ; à défaut prénom + nom (19/12/2026)
+function mesInitiales(){ return localStorage.getItem('pl_ini') || ((moi.prenom||'?')[0] + (moi.nom||'')[0]).toUpperCase(); }
 async function demarrer(){
   $('#ecran-connexion').classList.add('cache'); $('#appli').classList.remove('cache');
   $('#contenu').innerHTML = CHARGE;
   try{
     const d = await api('accueil'); moi = d.moi;
-    $('#logo').textContent = ((moi.prenom||'?')[0] + (moi.nom||'')[0]).toUpperCase();
+    $('#logo').textContent = mesInitiales();
     afficher();
     setTimeout(prechauffer, 4000);
   }catch(e){ if(e.message!=='refuse' && e.message!=='session' && e.message!=='connexion') $('#contenu').innerHTML = `<div class="msg">Erreur : ${esc(e.message)}</div>`; }
@@ -647,7 +649,7 @@ async function vueAccueil(C){
   const d = await api('accueil');
   d.annonces = d.annonces.filter(a => !/^Bienvenue sur le portail/i.test(a['Titre']||'')); // retirée à la demande de Laurent (17/12)
   const date = new Date().toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' });
-  const ini2 = ((moi.prenom||'?')[0] + (moi.nom||'')[0]).toUpperCase();
+  const ini2 = mesInitiales();
   const outil = (c, i, t, s, h) => `<button onclick="location.hash='${h}'"><span class="pi" style="--c:var(${c})">${ico(i)}</span><span class="tt"><b>${t}</b><small>${s}</small></span><span class="chev">${ico('chevron')}</span></button>`;
   const ann = d.annonces.slice(0,2).map(a => `<div class="annonce-mini"><span class="pi">${ico('annonce')}</span><div><b>${esc(a['Titre'])}</b><small>${esc(a['Date'])}${a['Auteur']?' · '+esc(a['Auteur']):''}</small>${a['Texte']?`<p>${esc(a['Texte'])}</p>`:''}</div></div>`).join('');
   C.innerHTML = `
