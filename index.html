@@ -381,6 +381,32 @@ mark.ph{background:rgba(255,213,79,.35);color:inherit;border-radius:3px}
 .urg-num{display:flex;align-items:center;gap:10px;background:var(--carte);border:1px solid var(--ligne);border-left:4px solid rgb(var(--rouge));border-radius:14px;padding:10px 12px;margin-bottom:8px}
 .urg-num .n{flex:1;min-width:0;font-weight:700;font-size:15px}
 .urg-num a{flex:none;font:800 18px ui-monospace,Menlo,monospace;color:#ff8a80;text-decoration:none;padding:6px 10px;border-radius:10px;background:rgba(var(--rouge),.14)}
+/* Autonomie O2 + Bourse aux échanges (19/12/2026) */
+.calc-bloc{background:var(--carte);border:1px solid var(--ligne);border-radius:18px;padding:14px;margin-bottom:10px}
+.calc-bloc label{display:block;font-size:13px;color:var(--doux);font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin:0 0 6px}
+.calc-bloc input,.calc-bloc select,.calc-bloc textarea{width:100%;font:600 20px system-ui;padding:10px 12px;border-radius:12px;border:1px solid var(--ligne);background:var(--carte2);color:var(--txt)}
+.calc-bloc textarea{font-size:16px;min-height:64px}
+.calc-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.calc-chips button{border:1px solid var(--ligne);background:var(--carte2);color:var(--txt);border-radius:999px;padding:7px 12px;font:700 14px system-ui;cursor:pointer}
+.calc-chips button.on{background:rgb(var(--sarcelle));color:#06262b;border-color:rgb(var(--sarcelle))}
+.calc-res{border-radius:20px;padding:16px;margin-bottom:10px;background:linear-gradient(145deg,rgba(var(--rc),.35),rgba(var(--rc),.08) 70%,var(--carte));border:1px solid rgba(var(--rc),.6)}
+.calc-res .grand{font-size:40px;font-weight:800;line-height:1.05}
+.calc-res small{display:block;color:rgba(255,255,255,.8);font-size:14px;margin-top:4px}
+.calc-res .ligne2{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:15px}
+.calc-res .ligne2 b{display:block;font-size:20px}
+.calc-note{color:var(--doux);font-size:12.5px;line-height:1.45;margin:4px 2px 12px}
+.ech{background:var(--carte);border:1px solid var(--ligne);border-left:4px solid rgb(var(--ec));border-radius:16px;padding:12px 14px;margin-bottom:8px}
+.ech .h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.ech .h b{font-size:17px}
+.ech .tag{font-size:12px;font-weight:800;padding:2px 8px;border-radius:8px;background:rgba(var(--ec),.2);color:rgb(var(--ec));text-transform:uppercase;letter-spacing:.04em}
+.ech .p{margin-top:4px;font-size:15px}
+.ech .n{margin-top:4px;color:var(--doux);font-size:14px}
+.ech .a{display:flex;gap:8px;margin-top:10px}
+.ech .a button{flex:1;padding:10px;border-radius:12px;border:1px solid rgba(var(--ec),.6);background:rgba(var(--ec),.15);color:#fff;font:700 14px system-ui;cursor:pointer}
+.ech.pris{opacity:.6}
+.ech-seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ech-seg button{padding:12px;border-radius:12px;border:1px solid var(--ligne);background:var(--carte2);color:var(--txt);font:700 15px system-ui;cursor:pointer}
+.ech-seg button.on{background:rgba(var(--sarcelle),.25);border-color:rgb(var(--sarcelle))}
 </style>
 </head>
 <body>
@@ -423,7 +449,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-54';
+const VERSION = '2026-12-19-55';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -620,6 +646,9 @@ async function afficher(){
     if(vue === 'liens') return await vueLiens(C);
     if(vue === 'acar') return vueAcar(C);
     if(vue === 'urgence') return await vueUrgence(C);
+    if(vue === 'o2') return vueO2(C);
+    if(vue === 'echanges') return await vueEchanges(C);
+    if(vue === 'echange-nouveau') return await vueEchangeNouveau(C);
     if(vue === 'pharmaco') return await vuePharmaco(C, id);
     location.hash = 'accueil';
   }catch(e){ if(['refuse','session','connexion'].includes(e.message)) return; C.innerHTML = `<div class="msg">Erreur : ${esc(e.message)}</div>` + (navigator.onLine && !(jeton && jetonValide(jeton)) ? BT_RECO : ''); }
@@ -666,13 +695,15 @@ async function vueAccueil(C){
     <h2>Outils</h2>
     <div class="liste-outils">
       ${outil('--rouge','seringue','Médicaments d\'urgence','Guide pratique','#page/medicaments')}
+      ${outil('--ambre','equipe','Bourse aux échanges','Céder ou reprendre un poste','#echanges')}
+      ${outil('--sarcelle','calc','Autonomie bouteille O2','Pour un transfert','#o2')}
       ${outil('--violet','doc','Protocoles','Procédures du service','#dossier/protocoles')}
       ${outil('--bleu','cal','Feuilles de planning','Photos semaine, mois, année','#dossier/planning')}
       ${outil('--sarcelle','lien','Fiches pratiques','SFAR, Vidal…','#liens')}
     </div>`;
   majHorloge();
   remplirHero();
-  remplirAnnonces();
+  remplirAnnonces().then(annonceEchanges);
 }
 
 function horairesTexte(x){
@@ -1287,6 +1318,96 @@ async function vueUrgence(C){
     const z = document.getElementById('urg-nums'); if(!z) return;
     z.innerHTML = l.map(x => `<div class="urg-num"><div class="n">${esc(x['Nom'])}</div>${String(x['Numéro']||'').split('/').map(n => n.trim()).filter(Boolean).map(n => `<a href="tel:${esc(n.replace(/\s/g,''))}">${esc(n)}</a>`).join('')}</div>`).join('') || '<div class="vide">Aucun numéro trouvé dans l\'annuaire.</div>';
   }catch(e){ const z = document.getElementById('urg-nums'); if(z) z.innerHTML = `<div class="msg">${esc(e.message)}</div>`; }
+}
+
+// ---------- Autonomie d'une bouteille d'O2 (19/12/2026) : volume (L) × pression (bar) ÷ débit (L/min) ----------
+const O2 = { v: +(localStorage.getItem('o2_v') || 5), p: 200, d: 6, t: '' };
+function vueO2(C){
+  barre('Autonomie O2', 'Bouteille pour un transfert', true);
+  const fmt = m => { if(!isFinite(m) || m < 0) return '—'; m = Math.floor(m); const h = Math.floor(m/60); return h ? `${h} h ${String(m%60).padStart(2,'0')}` : `${m} min`; };
+  const rendre = () => {
+    const vol = O2.v * O2.p, min = O2.d > 0 ? vol / O2.d : NaN, sur = min * 0.8, t = +O2.t;
+    const ok = !t ? null : sur >= t;
+    const rc = ok === false ? '239,83,80' : ok === true ? '102,187,106' : '38,198,218';
+    $('#o2-res').innerHTML = `<div class="calc-res" style="--rc:${rc}">
+      <small>Autonomie théorique</small><div class="grand">${fmt(min)}</div>
+      <div class="ligne2"><span>Avec 20 % de marge<b>${fmt(sur)}</b></span><span>O2 disponible<b>${isFinite(vol) ? Math.round(vol) + ' L' : '—'}</b></span></div>
+      ${ok === null ? '' : `<small style="margin-top:10px;font-weight:800;color:#fff">${ok ? '✓ Suffisant pour un transfert de ' + t + ' min' : '✗ Insuffisant pour ' + t + ' min : prendre une autre bouteille'}</small>`}
+    </div>`;
+  };
+  C.innerHTML = `
+    <div class="calc-bloc"><label>Bouteille (volume en eau)</label>
+      <div class="calc-chips" id="o2-v">${[2,5,15].map(v => `<button data-v="${v}" class="${O2.v===v?'on':''}">${v} L</button>`).join('')}<button data-v="autre" class="${[2,5,15].includes(O2.v)?'':'on'}">Autre</button></div>
+      <input id="o2-vi" type="number" inputmode="decimal" step="0.5" value="${O2.v}" style="margin-top:8px;${[2,5,15].includes(O2.v)?'display:none':''}"></div>
+    <div class="calc-bloc"><label>Pression lue au manomètre (bar)</label><input id="o2-p" type="number" inputmode="numeric" value="${O2.p}"></div>
+    <div class="calc-bloc"><label>Débit (L/min)</label><input id="o2-d" type="number" inputmode="decimal" step="0.5" value="${O2.d}">
+      <div class="calc-chips" id="o2-dc">${[3,6,9,12,15].map(d => `<button data-d="${d}">${d}</button>`).join('')}</div></div>
+    <div class="calc-bloc"><label>Durée prévue du transfert (min, facultatif)</label><input id="o2-t" type="number" inputmode="numeric" placeholder="ex. 30" value="${O2.t}"></div>
+    <div id="o2-res"></div>
+    <div class="calc-note">Calcul : volume de la bouteille (L) × pression (bar) = litres d'O2 disponibles, divisés par le débit (L/min). La marge de 20 % couvre les imprécisions du manomètre et les imprévus. Sur respirateur de transport, ajouter la consommation propre de l'appareil (voir sa notice).</div>`;
+  const lire = () => { O2.p = +$('#o2-p').value; O2.d = +$('#o2-d').value; O2.t = $('#o2-t').value; if($('#o2-vi').style.display !== 'none') O2.v = +$('#o2-vi').value; localStorage.setItem('o2_v', O2.v); rendre(); };
+  C.querySelectorAll('#o2-v button').forEach(b => b.onclick = () => {
+    C.querySelectorAll('#o2-v button').forEach(x => x.classList.toggle('on', x === b));
+    if(b.dataset.v === 'autre'){ $('#o2-vi').style.display = ''; $('#o2-vi').focus(); } else { $('#o2-vi').style.display = 'none'; O2.v = +b.dataset.v; $('#o2-vi').value = O2.v; }
+    lire(); });
+  C.querySelectorAll('#o2-dc button').forEach(b => b.onclick = () => { $('#o2-d').value = b.dataset.d; lire(); });
+  ['#o2-p','#o2-d','#o2-t','#o2-vi'].forEach(q => $(q).oninput = lire);
+  rendre();
+}
+
+// ---------- Bourse aux échanges de postes (19/12/2026) — onglet « Echanges » du classeur (serveur v7) ----------
+const ECH = { type: 'cède' };
+function oublierEchanges(){ Object.keys(cacheMem).filter(k => k.startsWith('echange')).forEach(k => delete cacheMem[k]); }
+async function vueEchanges(C){
+  barre('Bourse aux échanges', 'Proposer ou reprendre un poste', true);
+  C.innerHTML = CHARGE;
+  let l;
+  try{ oublierEchanges(); l = (await api('echanges')).lignes; }
+  catch(e){ C.innerHTML = `<div class="msg">La bourse aux échanges n'est pas encore active sur le serveur (mise à jour v7 à installer).<br><small>${esc(e.message)}</small></div>`; return; }
+  const ini = localStorage.getItem('pl_ini') || '';
+  l.sort((a, b) => String(a.date).localeCompare(String(b.date)));
+  const carte = e => { const moiA = String(e.email).toLowerCase() === String(moi.email).toLowerCase(); const ec = e.type === 'cherche' ? '66,165,245' : '255,179,0';
+    const d = dloc(e.date); const jour = d.toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' });
+    return `<div class="ech ${e.statut === 'repris' ? 'pris' : ''}" style="--ec:${ec}"><div class="h"><span class="tag">${e.type === 'cherche' ? 'Cherche' : 'Cède'}</span><b>${esc(jour.charAt(0).toUpperCase() + jour.slice(1))}</b></div>
+      <div class="p">${esc(e.poste || 'Poste')} · ${esc(e.ini || e.auteur)}${e.ini ? ` <small style="color:var(--doux)">(${esc(e.auteur)})</small>` : ''}</div>
+      ${e.note ? `<div class="n">${esc(e.note)}</div>` : ''}
+      ${e.statut === 'repris' ? `<div class="n">✓ Repris par ${esc(e.repris)}</div>` : `<div class="a">${moiA ? `<button onclick="echAction('echange_retirer','${esc(e.id)}','Retirer ton annonce ?')">Retirer</button>` : `<button onclick="echAction('echange_prendre','${esc(e.id)}','${e.type === 'cherche' ? 'Tu proposes de prendre ce poste' : 'Tu reprends ce poste'} ? Pense à prévenir la cadre.')">${e.type === 'cherche' ? 'Je peux' : 'Je prends'}</button>`}</div>`}
+    </div>`; };
+  const ouverts = l.filter(e => e.statut !== 'repris'), pris = l.filter(e => e.statut === 'repris');
+  C.innerHTML = `<button class="bouton-plein" style="margin:0 0 12px" onclick="location.hash='#echange-nouveau'">+ Proposer un échange</button>
+    ${ouverts.length ? ouverts.map(carte).join('') : '<div class="vide">Aucun échange proposé pour le moment.</div>'}
+    ${pris.length ? `<h2>Déjà repris</h2>${pris.map(carte).join('')}` : ''}
+    <div class="calc-note" style="margin-top:12px">La bourse met en relation : tout échange reste à valider par la cadre de santé.</div>`;
+}
+async function echAction(action, id, question){
+  if(!confirm(question)) return;
+  try{ oublierEchanges(); await api(action, id); vueEchanges($('#contenu')); }catch(e){ alert(e.message); }
+}
+async function vueEchangeNouveau(C){
+  barre('Proposer un échange', '', true);
+  const ini = localStorage.getItem('pl_ini') || '';
+  const demain = iso(new Date(Date.now() + 864e5));
+  C.innerHTML = `<div class="calc-bloc"><label>Je…</label><div class="ech-seg"><button data-t="cède" class="${ECH.type==='cède'?'on':''}">Cède mon poste</button><button data-t="cherche" class="${ECH.type==='cherche'?'on':''}">Cherche un poste</button></div></div>
+    <div class="calc-bloc"><label>Date</label><input id="ech-d" type="date" value="${demain}" min="${iso(new Date())}"></div>
+    <div class="calc-bloc"><label>Poste</label><input id="ech-p" type="text" placeholder="ex. 11h30, Garde, Bloc ORTHO…" maxlength="80"></div>
+    <div class="calc-bloc"><label>Message (facultatif)</label><textarea id="ech-n" maxlength="200" placeholder="ex. contre un repos le 28"></textarea></div>
+    <button class="acar-go" style="background:rgb(var(--sarcelle));color:#06262b" id="ech-ok">Publier</button>`;
+  C.querySelectorAll('.ech-seg button').forEach(b => b.onclick = () => { ECH.type = b.dataset.t; C.querySelectorAll('.ech-seg button').forEach(x => x.classList.toggle('on', x === b)); });
+  // poste pré-rempli d'après le planning
+  const remplir = async () => { try{ await initListe(); const j = $('#ech-d').value; for(let i = 0; i < PL.liste.length; i++){ const p = await chargerSemaine(i); if(semaineJours(p).includes(j)){ const l = libelleJour(p, j, ini); if(l && l !== 'Repos') $('#ech-p').value = l.replace(/^\s*(\d{1,2}h\d*)\s*\/.*$/i, '$1'); else $('#ech-p').value = ''; break; } } }catch(e){} };
+  $('#ech-d').onchange = remplir; remplir();
+  $('#ech-ok').onclick = async () => {
+    const b = $('#ech-ok'); b.disabled = true; b.textContent = 'Envoi…';
+    try{ oublierEchanges(); await api('echange_ajout', JSON.stringify({ date: $('#ech-d').value, poste: $('#ech-p').value, note: $('#ech-n').value, type: ECH.type, ini }));
+      location.hash = '#echanges'; }
+    catch(e){ alert(e.message); b.disabled = false; b.textContent = 'Publier'; }
+  };
+}
+async function annonceEchanges(){
+  try{ const l = (await api('echanges')).lignes.filter(e => e.statut !== 'repris'); const z = document.getElementById('annonces-dyn'); if(!z || !l.length) return;
+    const d = document.createElement('div'); d.className = 'annonce-mini'; d.style.cursor = 'pointer'; d.onclick = () => location.hash = '#echanges';
+    d.innerHTML = `<span class="pi">${ico('equipe')}</span><div><b>Bourse aux échanges</b><small>${l.length} poste${l.length > 1 ? 's' : ''} proposé${l.length > 1 ? 's' : ''} ou recherché${l.length > 1 ? 's' : ''}</small></div>`;
+    z.prepend(d); }catch(e){}
 }
 
 async function vueLiens(C){
