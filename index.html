@@ -65,7 +65,7 @@ iframe.page{width:100%;border:0;border-radius:16px;background:var(--bg);height:c
 .charge{color:var(--doux);text-align:center;padding:40px 0}
 .charge-capno{display:block;width:200px;max-width:70%;height:auto;margin:30px auto 0;overflow:visible}
 .charge-capno .fond{fill:none;stroke:rgba(255,213,79,.16);stroke-width:2;stroke-linejoin:round}
-.charge-capno .balaye{fill:none;stroke:#ffd54f;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:70 330;animation:balaye 1.8s linear infinite;filter:drop-shadow(0 0 3px rgba(255,213,79,.8))}
+.charge-capno .balaye{fill:none;stroke:#ffd54f;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:70 330;animation:balaye 3.2s linear infinite;filter:drop-shadow(0 0 3px rgba(255,213,79,.8))}
 @keyframes balaye{from{stroke-dashoffset:70}to{stroke-dashoffset:-330}}
 @media (prefers-reduced-motion: reduce){.charge-capno .balaye{animation:none;stroke-dasharray:none}}
 .bandeau-hl{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:8px 12px;border-radius:12px;background:rgba(var(--ambre),.12);border:1px solid rgba(var(--ambre),.45);color:rgb(var(--ambre));font-size:13.5px}
@@ -271,7 +271,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-6';
+const VERSION = '2026-12-19-7';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
