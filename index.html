@@ -63,6 +63,7 @@ iframe.page{width:100%;border:0;border-radius:16px;background:var(--bg);height:c
 .secours-cx{display:block;margin:0 auto 18px;background:none;border:none;color:rgb(38,198,218);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer}
 .msg{background:rgba(var(--rouge),.14);border:1px solid rgba(var(--rouge),.5);border-radius:14px;padding:12px;margin-top:14px;font-size:15px}
 .charge{color:var(--doux);text-align:center;padding:40px 0}
+.hero-capno{margin:12px 0 6px!important;width:190px!important}
 .charge-capno{display:block;width:200px;max-width:70%;height:auto;margin:30px auto 0;overflow:visible}
 .charge-capno .fond{fill:none;stroke:rgba(255,213,79,.16);stroke-width:2;stroke-linejoin:round}
 .charge-capno .balaye{fill:none;stroke:#ffd54f;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:70 330;animation:balaye 3.2s linear infinite;filter:drop-shadow(0 0 3px rgba(255,213,79,.8))}
@@ -514,7 +515,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-66';
+const VERSION = '2026-12-19-67';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -548,6 +549,7 @@ const IC = {
   boite:'<path d="M3.5 7.5L12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5L12 12l8.5-4.5M12 12v9"/>',
 };
 const ico = (n, cls) => `<svg class="ico ${cls||''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+const CAPNO_ATTENTE = '<svg class="charge-capno hero-capno" viewBox="0 0 192 44" role="status" aria-label="Chargement"><path class="fond" d="M0 40 H20 L24 12 Q26 8.5 29 8 L52 5 L56 40 H84 L88 12 Q90 8.5 93 8 L116 5 L120 40 H148 L152 12 Q154 8.5 157 8 L180 5 L184 40 H192"/><path class="balaye" pathLength="400" d="M0 40 H20 L24 12 Q26 8.5 29 8 L52 5 L56 40 H84 L88 12 Q90 8.5 93 8 L116 5 L120 40 H148 L152 12 Q154 8.5 157 8 L180 5 L184 40 H192"/></svg>';
 const CHARGE = '<div class="charge" role="status" aria-label="Chargement"><svg class="charge-capno" viewBox="0 0 192 44" aria-hidden="true"><path class="fond" d="M0 40 H20 L24 12 Q26 8.5 29 8 L52 5 L56 40 H84 L88 12 Q90 8.5 93 8 L116 5 L120 40 H148 L152 12 Q154 8.5 157 8 L180 5 L184 40 H192"/><path class="balaye" pathLength="400" d="M0 40 H20 L24 12 Q26 8.5 29 8 L52 5 L56 40 H84 L88 12 Q90 8.5 93 8 L116 5 L120 40 H148 L152 12 Q154 8.5 157 8 L180 5 L184 40 H192"/></svg></div>';
 let jeton = localStorage.getItem('session') || sessionStorage.getItem('jeton') || '';   // session longue (30 j) si le serveur l'a donnée
 // connexion « pleine page » (secours iPhone/Safari quand la fenêtre Google reste blanche) : retour avec #id_token=…
@@ -625,9 +627,14 @@ function demanderJeton(){
   if(!navigator.onLine || !window.google || !google.accounts || Date.now() - derniereDemande < 120000) return;
   derniereDemande = Date.now(); try{ google.accounts.id.prompt(); }catch(e){}
 }
-async function api(action, id){
+const enVol = {};
+function api(action, id){   // un seul appel en vol par clé (19/12/2026)
   const cle = action+'|'+(id||'');
-  if(cacheMem[cle] && Date.now()-cacheMem[cle].t < 300000) return cacheMem[cle].d;
+  if(cacheMem[cle] && Date.now()-cacheMem[cle].t < 300000) return Promise.resolve(cacheMem[cle].d);
+  if(!enVol[cle]) enVol[cle] = apiReseau(action, id, cle).finally(() => delete enVol[cle]);
+  return enVol[cle];
+}
+async function apiReseau(action, id, cle){
   const g = lireGarde(cle);
   const sansReseau = () => new Error(navigator.onLine ? 'le serveur ne répond pas, réessaie dans un instant' : 'pas de réseau, et ce contenu n\'a pas encore été ouvert sur ce téléphone');
   if(!jeton || !jetonValide(jeton)){
@@ -740,6 +747,7 @@ function tuile(k, vertical, classe){
 async function vueAccueil(C){
   barre('Portail IADE', 'Anesthésie');
   document.querySelector('header.barre').classList.add('cache');
+  initListe().catch(() => {});   // planning lancé en même temps que l'accueil
   const d = await api('accueil');
   d.annonces = d.annonces.filter(a => !/^Bienvenue sur le portail/i.test(a['Titre']||'')); // retirée à la demande de Laurent (17/12)
   const date = new Date().toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' });
@@ -749,7 +757,7 @@ async function vueAccueil(C){
   C.innerHTML = `
     <div class="entete"><div class="av">${esc(ini2)}</div><div class="tx"><b>Bonjour ${esc(moi.prenom)}</b><small>${date.charAt(0).toUpperCase()+date.slice(1)}</small></div><button class="rond" onclick="deconnecter()" aria-label="Se déconnecter">${ico('sortir')}</button></div>
     <a id="ech-alerte" class="ech-alerte cache" href="#echanges"></a>
-    <div id="hero" class="hero" style="--hc:66,165,245" onclick="PL.mode='moi';localStorage.setItem('pl_mode','moi');location.hash='#planning'"><div class="lb">Mon planning</div><div class="gros">…</div></div>
+    <div id="hero" class="hero" style="--hc:66,165,245" onclick="PL.mode='moi';localStorage.setItem('pl_mode','moi');location.hash='#planning'"><div class="lb">Mon planning</div>${CAPNO_ATTENTE}</div>
     <div class="rapides">
       <button onclick="location.hash='#page/antibioprophylaxie'"><span class="rd" style="--c:var(--vert)">${ico('bouclier')}</span>Antibio&shy;prophylaxie</button>
       <a href="#acar"><span class="rd" style="--c:var(--rouge)">${ico('coeur')}</span>Arrêt cardiaque</a>
@@ -1675,11 +1683,11 @@ function duree(x){ if(x.decale || x.role==='AS') return ''; if(/sspi/i.test(x.se
 function enRepos(p, j, ini){ if(ini && postesDuJour(p,j).some(x=>x.initiales===ini)) return false; const r=(p.repos||[]).find(x=>x.date===j); if(r && r.initiales.includes(ini)) return true; return !!ini && !postesDuJour(p,j).some(x=>x.initiales===ini) && !(p.mention_jour||[]).some(x=>x.date===j); }
 function toutesInitiales(p){ const s=new Set(); semaineJours(p).forEach(j=>postesDuJour(p,j).forEach(x=>x.role!=='AS'&&s.add(x.initiales))); (p.repos||[]).forEach(r=>r.initiales.forEach(i=>s.add(i))); return [...s].filter(Boolean).sort(); }
 
-async function chargerSemaine(i){
-  const f = PL.liste[i];
-  if(!PL.data[f.id]){ const d = await api('fichier', f.id); PL.data[f.id] = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(d.base64), c=>c.charCodeAt(0)))); }
+async function chargerFichierSemaine(f){
+  if(!PL.data[f.id]){ const d = await api('fichier', f.id); PL.data[f.id] = PL.data[f.id] || JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(d.base64), c=>c.charCodeAt(0)))); }
   return PL.data[f.id];
 }
+function chargerSemaine(i){ return chargerFichierSemaine(PL.liste[i]); }
 
 async function vuePlanning(C){
   barre('Planning', 'Lu automatiquement sur la feuille du planning', true);
@@ -1751,12 +1759,18 @@ async function vuePlanning(C){
 
 async function initListe(){
   if(PL.liste) return;
-  try{ PL.ech = (await api('echanges')).lignes.filter(e => e.statut === 'accepté'); }catch(e){ PL.ech = []; }
-  const d = await api('dossier', 'planning');
-  PL.liste = d.fichiers.filter(f => /\.json$/i.test(f.nom)).sort((a,b) => b.nom.localeCompare(a.nom));
+  if(!PL.initEnCours) PL.initEnCours = (async () => {
+  const [ech, d] = await Promise.all([api('echanges').catch(() => null), api('dossier', 'planning')]);
+  PL.ech = ech ? ech.lignes.filter(e => e.statut === 'accepté') : [];
+  // seulement les semaines (« …_AAAA-MM-JJ_AAAA-MM-JJ.json ») : alertes-gestes.json n'est pas un planning (19/12/2026)
+  const liste = d.fichiers.filter(f => /\d{4}-\d\d-\d\d_\d{4}-\d\d-\d\d.*\.json$/i.test(f.nom)).sort((a,b) => b.nom.localeCompare(a.nom));
+  liste.forEach(f => chargerFichierSemaine(f).catch(() => {}));   // toutes les semaines en même temps
+  PL.liste = liste;
   PL.images = d.fichiers.filter(f => !/\.json$/i.test(f.nom));
   const auj = iso(new Date()); PL.idx = 0;
   for(let i=0;i<PL.liste.length;i++){ const m = PL.liste[i].nom.match(/(\d{4}-\d\d-\d\d)_(\d{4}-\d\d-\d\d)/); if(m && m[1]<=auj && auj<=m[2]){ PL.idx=i; break; } }
+  })().finally(() => { PL.initEnCours = null; });
+  return PL.initEnCours;
 }
 function libelleJour(p, j, ini){
   const mes = postesDuJour(p,j).filter(x=>x.initiales===ini);
