@@ -458,7 +458,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-57';
+const VERSION = '2026-12-19-58';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -1389,12 +1389,12 @@ async function vueEchanges(C){
       : `<div class="a"><button onclick="echRepondre('${esc(e.id)}','${esc(e.date)}','${e.type}')">${e.type === 'cherche' ? 'Je lui donne mon poste' : 'Je prends ce poste'}</button></div>`;
     return `<div class="ech ${e.statut === 'accepté' ? 'pris' : ''}" style="--ec:${ec}"><div class="h"><span class="tag">${e.type === 'cherche' ? 'Cherche' : 'Cède'}</span><b>${esc(jour.charAt(0).toUpperCase() + jour.slice(1))}</b></div>
       <div class="p">${esc(e.poste || 'Poste')} · ${esc(e.ini || e.auteur)}${e.ini ? ` <small style="color:var(--doux)">(${esc(e.auteur)})</small>` : ''}</div>
-      ${e.note ? `<div class="n">${esc(e.note)}</div>` : ''}${bas}</div>`; };
+      ${e.note ? `<div class="n">${esc(e.note)}</div>` : ''}${/garde|astreinte/i.test(e.poste || '') ? '<div class="n" style="color:#ffcc80">⚠ Garde / astreinte : échange à faire valider par la cadre</div>' : ''}${bas}</div>`; };
   const ouverts = l.filter(e => e.statut === 'ouvert'), pris = l.filter(e => e.statut === 'accepté');
   C.innerHTML = `<button class="bouton-plein" style="margin:0 0 12px" onclick="location.hash='#echange-nouveau'">+ Proposer un échange</button>
     ${ouverts.length ? ouverts.map(carte).join('') : '<div class="vide">Aucun échange proposé pour le moment.</div>'}
     ${pris.length ? `<h2>Acceptés</h2>${pris.map(carte).join('')}` : ''}
-    <div class="calc-note" style="margin-top:12px">Plusieurs collègues peuvent répondre ; seul l'auteur de l'annonce choisit et accepte. Le planning du portail n'est modifié qu'après son acceptation. Tout échange reste à valider par la cadre de santé.</div>`;
+    <div class="calc-note" style="margin-top:12px">Plusieurs collègues peuvent répondre ; seul l'auteur de l'annonce choisit et accepte. Le planning du portail n'est modifié qu'après son acceptation. Seuls les échanges de gardes et d'astreintes sont à valider par la cadre de santé.</div>`;
 }
 async function echRepondre(id, date, type){
   const ini = localStorage.getItem('pl_ini') || '';
