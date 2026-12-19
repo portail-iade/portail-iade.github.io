@@ -272,7 +272,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-22';
+const VERSION = '2026-12-19-23';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -981,9 +981,14 @@ async function vuePlanning(C){
         const x = mes[0]; sc = coul(x.sect);
         titre = mes.map(m=>m.decale?libDecale(m.sect):m.sect).join(' puis ');
         const coll = postesDuJour(p,j).filter(y=>y.sect===x.sect && y.initiales!==ini).map(y=>y.initiales);
+        // gestes de RI (chocs CEE, ECT, ETO) : aussi pour la SSPI du matin au viscéral, IADE et AS (19/12/2026)
+        const ri = ((p.secteurs||[]).find(s=>/^\s*RI\b/i.test(s.nom))?.lignes||[]).find(l=>l.date===j);
+        const debutMin = y => { const m = String(y.horaire||'').match(/(\d{1,2})h(\d{0,2})/i); return m ? +m[1]*60 + (+m[2]||0) : null; };
+        const matin = debutMin(x) === null || debutMin(x) < 720;
+        const gesteRI = ri && ri.note && /ECT|ETO|CEE|choc/i.test(ri.note) && /sspi\s*bov/i.test(x.sect) && matin ? 'RI : ' + ri.note : '';
         const autrePerso = postesDuJour(p,j).some(y => y.sect===x.sect && y.notePerso && y.initiales!==ini);
         const voitNote = x.notePerso || (!autrePerso && !(/ortho/i.test(x.sect) && x.horaire));   // DVI : seulement la personne en salle, pas la SSPI ortho (19/12/2026)
-        detail = [horairesTexte(x), x.surlignage==='bleu' ? 'pédiatrie' : '', voitNote ? x.note : '', coll.length?'avec '+coll.join(', '):''].filter(Boolean).join(' · ');
+        detail = [horairesTexte(x), x.surlignage==='bleu' ? 'pédiatrie' : '', voitNote ? x.note : '', gesteRI, coll.length?'avec '+coll.join(', '):''].filter(Boolean).join(' · ');
       } else if(enRepos(p,j,ini)){ titre='Repos'; detail=''; sc='102,187,106'; }
       else if(mj){ titre=mj.texte; detail=''; sc='255,179,0'; }
       else { titre='Repos'; detail=''; sc='102,187,106'; }   // rien sur sa ligne = repos (19/12/2026)
