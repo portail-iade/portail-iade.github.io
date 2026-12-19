@@ -262,6 +262,43 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .acar-dicte{font-style:italic;color:#ffcdd2;margin:2px 0 6px;font-size:14px}
 .acar-journal div{padding:3px 0;border-bottom:1px solid var(--ligne)}
 .acar-fin{width:100%;padding:12px;border-radius:14px;border:1px solid var(--ligne);background:none;color:var(--doux);font-weight:700;cursor:pointer}
+/* Fiches pharmacologie (19/12/2026) */
+.ph-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.ph-chips button{flex:none;border:1px solid rgba(var(--fc),.55);background:rgba(var(--fc),.14);color:#fff;border-radius:999px;padding:7px 12px;font:700 13px system-ui;cursor:pointer;white-space:nowrap}
+.ph-chips button.on{background:rgb(var(--fc));color:#0d1116}
+.ph-liste{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ph-carte{position:relative;text-align:left;background:linear-gradient(150deg,rgba(var(--fc),.22),var(--carte) 70%);border:1px solid rgba(var(--fc),.45);border-radius:18px;padding:12px 12px 11px;color:var(--txt);cursor:pointer;min-height:84px}
+.ph-carte b{display:block;font-size:17px;line-height:1.15}
+.ph-carte small{display:block;color:var(--doux);font-size:13px;margin-top:3px}
+.ph-carte i{position:absolute;right:10px;top:10px;width:9px;height:9px;border-radius:50%;background:rgb(var(--fc))}
+.ph-tete{border-radius:22px;padding:16px;margin-bottom:10px;background:linear-gradient(150deg,rgba(var(--fc),.45),rgba(var(--fc),.08) 65%,var(--carte));border:1px solid rgba(var(--fc),.55)}
+.ph-tete .fam{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:8px;background:rgba(var(--fc),.3);margin-bottom:8px}
+.ph-tete h1{margin:0;font-size:28px;line-height:1.1}
+.ph-tete .dci{font-size:17px;color:rgba(255,255,255,.85);margin-top:3px}
+.ph-nav{display:flex;gap:6px;overflow-x:auto;padding:0 0 10px;scrollbar-width:none;position:sticky;top:0;z-index:5;background:var(--bg)}
+.ph-nav button{flex:none;border:1px solid var(--ligne);background:var(--carte);color:var(--txt);border-radius:999px;padding:7px 11px;font:600 13px system-ui;cursor:pointer;white-space:nowrap}
+.ph-sec{background:var(--carte);border:1px solid var(--ligne);border-left:4px solid rgba(var(--sc),.9);border-radius:16px;margin-bottom:10px;scroll-margin-top:52px}
+.ph-sec>summary{list-style:none;cursor:pointer;padding:12px 14px;font-weight:800;font-size:16px;display:flex;align-items:center;gap:10px}
+.ph-sec>summary::-webkit-details-marker{display:none}
+.ph-sec>summary .ic{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:rgba(var(--sc),.18);color:rgb(var(--sc));flex:none}
+.ph-sec>summary .ic .ico{width:17px;height:17px}
+.ph-sec>summary::after{content:'';margin-left:auto;width:9px;height:9px;border-right:2px solid var(--doux);border-bottom:2px solid var(--doux);transform:rotate(45deg);transition:transform .2s}
+.ph-sec[open]>summary::after{transform:rotate(-135deg)}
+.ph-corps{padding:0 14px 12px;font-size:15.5px;line-height:1.5}
+.ph-corps p{margin:0 0 6px}
+.ph-corps ul{margin:0 0 6px;padding-left:20px}
+.ph-corps li{margin:2px 0}
+.ph-corps .st{font-weight:800;color:rgb(var(--sc));margin:9px 0 3px}
+.ph-sec.cle{box-shadow:0 0 0 1px rgba(var(--sc),.35)}
+.ph-table{overflow-x:auto;margin:6px 0 8px}
+.ph-table table{border-collapse:collapse;font-size:14px;min-width:100%}
+.ph-table td{border:1px solid rgba(255,255,255,.18);padding:6px 8px;text-align:center}
+.ph-table td:first-child{text-align:left;font-weight:700}
+.ph-table tr:first-child td,.ph-table tr:nth-child(3) td{background:rgba(var(--sc),.14);font-weight:700}
+.ph-bas{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.ph-bas button{padding:12px;border-radius:14px;border:1px solid var(--ligne);background:var(--carte);color:var(--txt);font-weight:700;cursor:pointer;font-size:14px}
+.ph-src{color:var(--doux);font-size:12.5px;text-align:center;margin:12px 0 4px}
+mark.ph{background:rgba(255,213,79,.35);color:inherit;border-radius:3px}
 </style>
 </head>
 <body>
@@ -303,7 +340,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-32';
+const VERSION = '2026-12-19-33';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -332,6 +369,9 @@ const IC = {
   livre:'<path d="M4 4.5A2 2 0 0 1 6 2.5h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 20.5a2 2 0 0 0 2 2h13v-4M8.5 7h7M8.5 10.5h5"/>',
   pilule:'<rect x="2.6" y="8" width="18.8" height="8" rx="4" transform="rotate(-45 12 12)"/><path d="M8.7 8.7l6.6 6.6"/>',
   annonce:'<path d="M4 10v4a1 1 0 0 0 1 1h2l6 4.5v-15L7 9H5a1 1 0 0 0-1 1zM17 9a3.5 3.5 0 0 1 0 6M19.5 6.5a7 7 0 0 1 0 11"/>',
+  stop:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
+  coche:'<circle cx="12" cy="12" r="9"/><path d="M7.5 12.5l3 3 6-6.5"/>',
+  boite:'<path d="M3.5 7.5L12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5L12 12l8.5-4.5M12 12v9"/>',
 };
 const ico = (n, cls) => `<svg class="ico ${cls||''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
 const CHARGE = '<div class="charge" role="status" aria-label="Chargement"><svg class="charge-capno" viewBox="0 0 192 44" aria-hidden="true"><path class="fond" d="M0 40 H20 L24 12 Q26 8.5 29 8 L52 5 L56 40 H84 L88 12 Q90 8.5 93 8 L116 5 L120 40 H148 L152 12 Q154 8.5 157 8 L180 5 L184 40 H192"/><path class="balaye" pathLength="400" d="M0 40 H20 L24 12 Q26 8.5 29 8 L52 5 L56 40 H84 L88 12 Q90 8.5 93 8 L116 5 L120 40 H148 L152 12 Q154 8.5 157 8 L180 5 L184 40 H192"/></svg></div>';
@@ -368,7 +408,7 @@ function initGoogle(){
 function deconnecter(msg, garderDonnees){
   jeton=''; moi=null; sessionStorage.removeItem('jeton'); localStorage.removeItem('session');
   if(!garderDonnees){
-    Object.keys(localStorage).filter(k => k.startsWith('page_') || k.startsWith('api_')).forEach(k => localStorage.removeItem(k));
+    Object.keys(localStorage).filter(k => k.startsWith('page_') || k.startsWith('api_') || k.startsWith('ph_')).forEach(k => localStorage.removeItem(k));
     try{ indexedDB.deleteDatabase('portail-livres'); }catch(e){}
   }
   if(window.google) google.accounts.id.disableAutoSelect();
@@ -450,6 +490,7 @@ async function prechauffer(){
     try{ const r = await api('page', id); localStorage.setItem('page_' + id, JSON.stringify({ t: Date.now(), html: r.html })); }catch(e){}
   }
   try{ await initListe(); for(let i = 0; i < PL.liste.length; i++) await chargerSemaine(i); }catch(e){}
+  try{ await phCharger(); }catch(e){}
 }
 
 // ---------- Navigation (#accueil, #annuaire, #page/xxx, #dossier/xxx…) ----------
@@ -493,6 +534,7 @@ async function afficher(){
     if(vue === 'annonces') return await vueAnnonces(C);
     if(vue === 'liens') return await vueLiens(C);
     if(vue === 'acar') return vueAcar(C);
+    if(vue === 'pharmaco') return await vuePharmaco(C, id);
     location.hash = 'accueil';
   }catch(e){ if(['refuse','session','connexion'].includes(e.message)) return; C.innerHTML = `<div class="msg">Erreur : ${esc(e.message)}</div>` + (navigator.onLine && !(jeton && jetonValide(jeton)) ? BT_RECO : ''); }
 }
@@ -779,7 +821,7 @@ const LIVRES = {
 const sansAccent = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 function carteLivre(k){
   const L = LIVRES[k];
-  return `<button class="livre" style="--c:var(${L.c})" onclick="location.hash='#livre/${k}'"><span class="dos"></span><span class="pi">${ico(L.i)}</span><b>${esc(L.court)}</b><small>${esc(L.d)}</small></button>`;
+  return `<button class="livre" style="--c:var(${L.c})" onclick="location.hash='${k==='livret' ? '#pharmaco' : '#livre/' + k}'"><span class="dos"></span><span class="pi">${ico(L.i)}</span><b>${esc(L.court)}</b><small>${esc(L.d)}</small></button>`;
 }
 
 // Fichiers mis en cache sur le téléphone (IndexedDB), effacés à la déconnexion
@@ -1013,6 +1055,92 @@ function vueAcar(C){
   if(!ACAR.t0){ C.innerHTML = avert + `<button class="acar-go" onclick="acarDemarrer()">Démarrer l'arrêt</button>` + memo; return; }
   C.innerHTML = avert + `<div id="acar-vivant"></div>` + memo + `<button class="acar-fin" onclick="acarFin()">Terminer et effacer</button>`;
   acarMaj(); clearInterval(ACAR.timer); ACAR.timer = setInterval(acarMaj, 1000);
+}
+
+// ---------- Fiches pharmacologie : le livret présenté fiche par fiche (texte du PDF repris mot pour mot) (19/12/2026) ----------
+const PH = { data:null, fam:null };
+const PH_FICHIER = /^Fiches pharmacologie/i;
+const PH_COUL = { 'Hypnotiques et sédatifs':'149,117,205', 'Halogénés et gaz':'38,198,218', 'Morphiniques et antalgiques':'239,83,80', 'Curares':'255,167,38',
+  'Antagonistes et antidotes':'102,187,106', 'Anesthésiques locaux':'66,165,245', 'Vasoactifs':'236,64,122', 'Antihypertenseurs':'92,107,192',
+  'Antiémétiques et corticoïde':'141,110,99', 'Obstétrique':'244,143,177', 'Divers':'144,164,174' };
+function phCoul(f){ return PH_COUL[f] || '144,164,174'; }
+// rubrique → couleur + icône (repérage visuel seulement, les titres restent ceux du livret)
+function phRub(t){
+  const s = sansAccent(t);
+  if(/posolog|mode d|preparation|dilution/.test(s)) return ['255,213,79','seringue'];
+  if(/contre/.test(s)) return ['239,83,80','stop'];
+  if(/indicat/.test(s)) return ['102,187,106','coche'];
+  if(/presentation|composition|forme|identification|conditionnement/.test(s)) return ['66,165,245','boite'];
+  if(/effet|surdos|toxic|signe|antidote/.test(s)) return ['255,138,101','alerte'];
+  if(/interaction|precaution|situation/.test(s)) return ['255,179,0','info'];
+  if(/pharmaco|propriet|definition/.test(s)) return ['149,117,205','livre'];
+  return ['144,164,174','info'];
+}
+async function phCharger(){
+  if(PH.data) return PH.data;
+  const g = localStorage.getItem('ph_fiches');
+  const liste = await api('dossier', 'protocoles').catch(() => null);
+  const f = liste && liste.fichiers.find(x => PH_FICHIER.test(x.nom));
+  if(g){ try{ const o = JSON.parse(g); if(!f || o.cle === f.id + '|' + f.modifie) return (PH.data = o.d); }catch(e){} }
+  if(!f) throw new Error('fiches absentes du Drive');
+  const r = await api('fichier', f.id);
+  const d = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(r.base64), c => c.charCodeAt(0))));
+  try{ localStorage.setItem('ph_fiches', JSON.stringify({ cle: f.id + '|' + f.modifie, d })); }catch(e){}
+  return (PH.data = d);
+}
+function phTexte(f){ return sansAccent([f.nom, f.dci, f.titre, f.sous, f.famille].join(' ')); }
+async function vuePharmaco(C, id){
+  C.innerHTML = CHARGE;
+  const d = await phCharger();
+  if(id) return phFiche(C, d, id);
+  barre('Pharmacologie', '50 fiches du livret IADE', true);
+  const fams = [...new Set(d.fiches.map(f => f.famille))];
+  C.innerHTML = `<div class="recherche"><input id="q-ph" type="search" placeholder="Médicament, molécule, mot du texte…" autocomplete="off"></div>
+    <div class="ph-chips"><button data-f="" class="${PH.fam ? '' : 'on'}" style="--fc:154,165,177">Tous</button>${fams.map(f => `<button data-f="${esc(f)}" class="${PH.fam === f ? 'on' : ''}" style="--fc:${phCoul(f)}">${esc(f)}</button>`).join('')}</div>
+    <div id="ph-res"></div>
+    <button class="bouton-plein" onclick="location.hash='#livre/livret'">Ouvrir le livret PDF d'origine</button>
+    <div class="ph-src">${esc(d.source)}</div>`;
+  const rendre = () => {
+    const q = sansAccent($('#q-ph').value.trim());
+    let l = d.fiches.filter(f => !PH.fam || f.famille === PH.fam);
+    let parTexte = [];
+    if(q){
+      const parNom = l.filter(f => phTexte(f).includes(q));
+      parTexte = q.length >= 3 ? l.filter(f => !parNom.includes(f) && sansAccent(JSON.stringify(f.sections)).includes(q)) : [];
+      l = parNom;
+    }
+    const carte = f => `<button class="ph-carte" style="--fc:${phCoul(f.famille)}" onclick="location.hash='#pharmaco/${f.id}'"><i></i><b>${esc(f.nom)}</b><small>${esc(f.dci || f.sous || '')}</small></button>`;
+    $('#ph-res').innerHTML = (l.length ? `<div class="ph-liste">${l.map(carte).join('')}</div>` : '') +
+      (parTexte.length ? `<div class="rub" style="margin-top:12px">Cité dans le texte</div><div class="ph-liste">${parTexte.map(carte).join('')}</div>` : '') +
+      (!l.length && !parTexte.length ? '<div class="vide">Aucune fiche.</div>' : '');
+  };
+  C.querySelectorAll('.ph-chips button').forEach(b => b.onclick = () => { PH.fam = b.dataset.f || null; C.querySelectorAll('.ph-chips button').forEach(x => x.classList.toggle('on', x === b)); rendre(); });
+  $('#q-ph').oninput = rendre; rendre();
+}
+function phBloc(b){
+  if(b.type === 'table') return `<div class="ph-table"><table>${b.lignes.map((r, i) => `<tr>${r.map((c, j) => `<td${(i < 2 && j > 0 && r.length === 3) ? ' colspan="2"' : ''}>${esc(c)}</td>`).join('')}</tr>`).join('')}</table></div>`;
+  if(b.type === 'sous') return `<div class="st">${esc(b.t)}</div>`;
+  if(b.type === 'li') return `<ul><li>${esc(b.t)}</li></ul>`;
+  return `<p>${esc(b.t)}</p>`;
+}
+function phFiche(C, d, id){
+  const i = d.fiches.findIndex(f => f.id === id); if(i < 0){ location.hash = '#pharmaco'; return; }
+  const f = d.fiches[i], fc = phCoul(f.famille), prec = d.fiches[i-1], suiv = d.fiches[i+1];
+  barre(f.nom, f.dci || 'Pharmacologie', true);
+  const secs = f.sections.filter(s => s.titre || s.blocs.length);
+  C.innerHTML = `
+    <div class="ph-tete" style="--fc:${fc}"><span class="fam">${esc(f.famille)}</span><h1>${esc(f.titre || f.nom)}</h1>${f.sous ? `<div class="dci">${esc(f.sous)}</div>` : ''}</div>
+    <div class="ph-nav">${secs.map((s, k) => s.titre ? `<button onclick="const e=document.getElementById('ph-s${k}');e.open=true;e.scrollIntoView({behavior:'smooth'})">${esc(s.titre)}</button>` : '').join('')}</div>
+    ${secs.map((s, k) => { const [sc, ic] = phRub(s.titre); const cle = /posolog|indicat|contre/i.test(sansAccent(s.titre));
+      // regroupe les puces consécutives dans une seule liste
+      const corps = s.blocs.map(phBloc).join('').replace(/<\/ul><ul>/g, '');
+      return `<details class="ph-sec ${cle ? 'cle' : ''}" id="ph-s${k}" style="--sc:${sc}" open><summary><span class="ic">${ico(ic)}</span>${esc(s.titre || 'Généralités')}</summary><div class="ph-corps">${corps}</div></details>`; }).join('')}
+    <div class="ph-bas">
+      ${prec ? `<button onclick="location.hash='#pharmaco/${prec.id}'">‹ ${esc(prec.nom)}</button>` : '<span></span>'}
+      ${suiv ? `<button onclick="location.hash='#pharmaco/${suiv.id}'">${esc(suiv.nom)} ›</button>` : '<span></span>'}
+    </div>
+    <button class="bouton-plein" onclick="location.hash='#livre/livret/${f.page}'">Voir la page d'origine du livret (p. ${f.page - 3})</button>
+    <div class="ph-src">Texte repris du livret, sans modification. En cas de doute, la page d'origine fait foi.</div>`;
 }
 
 async function vueLiens(C){
