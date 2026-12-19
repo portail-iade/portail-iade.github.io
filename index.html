@@ -542,7 +542,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-89';
+const VERSION = '2026-12-19-90';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -1457,7 +1457,13 @@ const GUIDE = [
   <p>La feuille de planning de la semaine (photo ou PDF) est <b>lue automatiquement</b> et transformée en planning : postes, salles, horaires, gardes, astreintes, repos, remarques du bas de la feuille.</p>
   <ul><li>L'accueil montre <b>ton prochain poste</b> ; « Planning » montre ta semaine ou toute l'équipe jour par jour.</li>
   <li>Horaires affichés : fin de journée <b>− 10 min</b> pour l'habillage (9h22 / 7h22), horaires décalés tels que sur la feuille (14h = 14h10).</li>
-  <li>Les photos d'origine restent consultables dans <b>Outils → Feuilles de planning</b>. <b>En cas de doute, la feuille affichée au bloc fait foi.</b></li></ul>`],
+  <li>Les photos d'origine restent consultables dans <b>Outils → Feuilles de planning</b>. <b>En cas de doute, la feuille affichée au bloc fait foi.</b></li></ul>
+  <p><b>Heures de début utilisées</b> (journée de 7h22 : 7h30 → 14h52 ou 8h → 15h22 ; journée de 9h22 en case jaune : fin − 10 min) :</p>
+  <ul><li><b>Viscéral :</b> 2 IADE ou moins → 7h30 ; sinon 7h30 ou 8h.</li>
+  <li><b>Ortho :</b> 1 ou 2 IADE en salle → 7h30 ; 3 → deux à 7h30 et un à 8h (à voir entre vous). <b>SSPI ortho</b> : toujours 9h → 18h12.</li>
+  <li><b>ORL/OPH et endoscopies :</b> un IADE par site à 7h30, les autres à 8h (seul IADE → 7h30). <b>SSPI ORL</b> : 8h → 17h12 en case jaune, sinon 9h → 16h22.</li>
+  <li><b>Maternité, cardio, interventionnel :</b> 7h30. <b>RI et Midline :</b> 8h.</li>
+  <li>Dans « L'équipe », la SSPI ortho et la SSPI ORL ont leur propre bloc sous leur salle, comme la SSPI BOV sous le viscéral ; les pastilles ne montrent que l'heure de début.</li></ul>`],
  ['--ambre', 'equipe', 'Bourse aux échanges', `
   <p>Pour <b>céder ou reprendre un poste</b> : Accueil → Bourse aux échanges. Un collègue répond, l'auteur <b>accepte</b>, et le planning des deux est mis à jour (repos / poste).</p>
   <p>Un bandeau clignote sur l'accueil quand un collègue propose un échange. La validation par le cadre reste nécessaire <b>pour les gardes et les astreintes</b>.</p>`],
