@@ -308,6 +308,7 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .ph-avert{text-align:justify;border-top:1px solid var(--ligne);padding-top:10px;line-height:1.45}
 mark.ph{background:rgba(255,213,79,.35);color:inherit;border-radius:3px}
 /* Mode d'emploi (19/12/2026) */
+.gd-i{width:17px;height:17px;flex:none;display:block}
 .gd-table td{text-align:left!important;background:none!important;font-weight:400!important;vertical-align:top}
 .gd-table td:first-child{font-weight:700!important;white-space:nowrap;color:#ffd54f}
 /* Recommandations SFAR (19/12/2026) */
@@ -543,7 +544,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-99';
+const VERSION = '2026-12-19-100';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -840,7 +841,7 @@ async function accueilRendu(C, garde){
       <button class="tuile" style="--c:var(--vert);cursor:default" aria-disabled="true"><span class="pi">${ico('cal')}</span><span class="tx"><b>Vacances 2028</b><small>Bientôt</small></span></button>
       <button class="tuile" style="--c:var(--bleu);cursor:default" aria-disabled="true"><span class="pi">${ico('equipe')}</span><span class="tx"><b>Gardes et astreintes</b><small>Bientôt</small></span></button>
     </div>
-    <a href="#guide" style="display:flex;align-items:center;justify-content:center;gap:6px;margin:18px 0 6px;color:var(--doux);font-size:13.5px;text-decoration:none"><span style="display:inline-flex;width:16px;height:16px">${ico('info')}</span>Mode d'emploi du portail</a>`;
+    <a href="#guide" style="display:flex;align-items:center;justify-content:center;gap:6px;margin:18px 0 6px;color:var(--doux);font-size:13.5px;text-decoration:none">${ico('info','gd-i')}<span>Mode d'emploi du portail</span></a>`;
   majHorloge();
   const pH = remplirHero(), pA = remplirAnnonces();
   if(garde) await Promise.all([pH, pA]); else pA.then(annonceEchanges);
