@@ -542,7 +542,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-79';
+const VERSION = '2026-12-19-80';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -1482,7 +1482,7 @@ const GUIDE = [
  ['--sarcelle', 'pilule', 'Vidal', `
   <ul><li>Le raccourci <b>Vidal</b> de l'accueil ouvre l'appli <b>VIDAL Mobile</b> si elle est installée (Android), sinon le site <b>vidal.fr</b>.</li>
   <li><b>Chacun utilise son propre compte</b> : le portail ne contient aucun identifiant, seulement le lien. Si tu es déjà connecté à Vidal sur ton téléphone, tu arrives sur ton compte.</li>
-  <li><b>Pas de compte ?</b> Sur vidal.fr → « Se connecter » → « Créer un compte » en indiquant ta profession de santé (le numéro RPPS peut être demandé). Le site est gratuit pour les professionnels de santé ; dans l'appli VIDAL Mobile, certaines fonctions sont payantes (abonnement).</li></ul>`],
+  <li><b>Pas de compte Vidal ?</b> Il faut en créer un, il est <b>gratuit pour les professionnels de santé</b> (sur vidal.fr → « Se connecter » → « Créer un compte »). Si vous n'y arrivez pas, vous pouvez vous rapprocher de <b>Laurent</b>, <b>Mathieu</b> ou <b>Olivier</b>.</li></ul>`],
  ['--violet', 'doc', 'Protocoles, feuilles de planning, bouteille d\'O2', `
   <ul><li><b>Protocoles :</b> documents du service déposés dans le portail (dont le dossier « En cours » : protocole Midline).</li>
   <li><b>Feuilles de planning :</b> les photos de la semaine, du mois et de l'année.</li>
