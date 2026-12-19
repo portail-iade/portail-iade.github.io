@@ -416,6 +416,25 @@ mark.ph{background:rgba(255,213,79,.35);color:inherit;border-radius:3px}
 .ech-alerte .ico{width:20px;height:20px;flex:none}
 @keyframes ech-clign{0%,100%{box-shadow:0 0 0 0 rgba(255,179,0,.0);border-color:rgba(255,179,0,.75)}50%{box-shadow:0 0 16px 2px rgba(255,179,0,.45);border-color:rgba(255,213,79,1)}}
 @media (prefers-reduced-motion: reduce){.ech-alerte{animation:none}}
+/* Bibliothèque compacte + Outils en tuiles (19/12/2026) */
+.livre{min-height:0;flex-direction:row;align-items:center;gap:12px;padding:14px 12px 14px 20px;background:linear-gradient(135deg,rgba(var(--c),.24),rgba(var(--c),.06) 70%,var(--carte))}
+.livre .pi{margin:0;flex:none;width:40px;height:40px}
+.livre b{display:block}
+.livre .tx{min-width:0}
+.tuiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tuile{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:14px 13px 13px;border-radius:18px;cursor:pointer;color:var(--txt);font:inherit;
+  background:linear-gradient(150deg,rgba(var(--c),.22),rgba(var(--c),.05) 65%,var(--carte));border:1px solid rgba(var(--c),.4)}
+.tuile .pi{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:rgba(var(--c),.2);color:rgb(var(--c));margin-bottom:8px}
+.tuile .pi .ico{width:21px;height:21px}
+.tuile b{display:block;font-size:15.5px;line-height:1.2}
+.tuile small,.livre small{display:block}
+.tuile small{color:var(--doux);font-size:12.5px;line-height:1.3}
+.tuile:first-child{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px}
+.tuile:first-child .pi{margin:0;flex:none}
+.tuile:first-child b{display:block}
+.tuile:active,.livre:active{transform:scale(.98)}
+body{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+.nav-bas a{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -444,7 +463,7 @@ mark.ph{background:rgba(255,213,79,.35);color:inherit;border-radius:3px}
   <main id="contenu"></main>
   <nav class="nav-bas" id="nav-bas">
     <a href="#accueil" data-v="accueil"><span data-i="maison"></span>Accueil</a>
-    <a href="#planning" data-v="moi" onclick="PL.mode='moi';localStorage.setItem('pl_mode','moi');if(location.hash==='#planning')setTimeout(afficher,0)"><span data-i="cal"></span>Mon planning</a>
+    <a href="#planning" data-v="moi" onclick="PL.mode='moi';localStorage.setItem('pl_mode','moi');if(location.hash==='#planning')setTimeout(afficher,0)"><span data-i="cal"></span>Planning</a>
     <a href="#urgence" data-v="urgence" class="urg"><span data-i="coeur"></span>Urgence</a>
     <a href="#planning" data-v="jour" onclick="PL.mode='jour';localStorage.setItem('pl_mode','jour');if(location.hash==='#planning')setTimeout(afficher,0)"><span data-i="equipe"></span>Équipe</a>
     <a href="#annuaire" data-v="annuaire"><span data-i="tel"></span>Annuaire</a>
@@ -458,7 +477,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-59';
+const VERSION = '2026-12-19-60';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -687,7 +706,7 @@ async function vueAccueil(C){
   d.annonces = d.annonces.filter(a => !/^Bienvenue sur le portail/i.test(a['Titre']||'')); // retirée à la demande de Laurent (17/12)
   const date = new Date().toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' });
   const ini2 = mesInitiales();
-  const outil = (c, i, t, s, h) => `<button onclick="location.hash='${h}'"><span class="pi" style="--c:var(${c})">${ico(i)}</span><span class="tt"><b>${t}</b><small>${s}</small></span><span class="chev">${ico('chevron')}</span></button>`;
+  const outil = (c, i, t, s, h) => `<button class="tuile" style="--c:var(${c})" onclick="location.hash='${h}'"><span class="pi">${ico(i)}</span><span class="tx"><b>${t}</b><small>${s}</small></span></button>`;
   const ann = d.annonces.slice(0,2).map(a => `<div class="annonce-mini"><span class="pi">${ico('annonce')}</span><div><b>${esc(a['Titre'])}</b><small>${esc(a['Date'])}${a['Auteur']?' · '+esc(a['Auteur']):''}</small>${a['Texte']?`<p>${esc(a['Texte'])}</p>`:''}</div></div>`).join('');
   C.innerHTML = `
     <div class="entete"><div class="av">${esc(ini2)}</div><div class="tx"><b>Bonjour ${esc(moi.prenom)}</b><small>${date.charAt(0).toUpperCase()+date.slice(1)}</small></div><button class="rond" onclick="deconnecter()" aria-label="Se déconnecter">${ico('sortir')}</button></div>
@@ -703,7 +722,7 @@ async function vueAccueil(C){
     <h2>Bibliothèque</h2>
     <div class="biblio">${carteLivre('livret')}${carteLivre('carnet')}</div>
     <h2>Outils</h2>
-    <div class="liste-outils">
+    <div class="tuiles">
       ${outil('--ambre','equipe','Bourse aux échanges','Céder ou reprendre un poste','#echanges')}
       ${outil('--violet','doc','Protocoles','Procédures du service','#dossier/protocoles')}
       ${outil('--sarcelle','lien','Fiches pratiques','SFAR, Vidal…','#liens')}
@@ -968,7 +987,7 @@ const LIVRES = {
 const sansAccent = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 function carteLivre(k){
   const L = LIVRES[k];
-  return `<button class="livre" style="--c:var(${L.c})" onclick="location.hash='${k==='livret' ? '#pharmaco' : '#livre/' + k}'"><span class="dos"></span><span class="pi">${ico(L.i)}</span><b>${esc(L.court)}</b><small>${esc(L.d)}</small></button>`;
+  return `<button class="livre" style="--c:var(${L.c})" onclick="location.hash='${k==='livret' ? '#pharmaco' : '#livre/' + k}'"><span class="dos"></span><span class="pi">${ico(L.i)}</span><span class="tx"><b>${esc(L.court)}</b><small>${esc(L.d)}</small></span></button>`;
 }
 
 // Fichiers mis en cache sur le téléphone (IndexedDB), effacés à la déconnexion
