@@ -272,7 +272,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-17';
+const VERSION = '2026-12-19-18';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -606,7 +606,7 @@ async function remplirHero(){
     const bornes = prochain.j === auj ? bornesPoste(x) : null;
     H.innerHTML = (reposAuj ? reposAujHTML() : '') + `<div class="lb">${prochain.j===auj?'Mon poste aujourd\'hui':'Mon prochain poste'}</div>
       <div class="gros">${esc(quand)}</div>
-      <div class="poste">${esc(prochain.tous.map(m=>m.decale?libDecale(m.sect):m.sect).join(' + '))}</div>
+      <div class="poste">${esc(prochain.tous.map(m=>m.decale?libDecale(m.sect):m.sect).join(' puis '))}</div>
       <div class="hr">${esc(horairesTexte(x))}</div>
       ${x.decale && !long ? '' : `<span class="pastille ${long?'':'court'}">${long?'9h22':'7h22'}</span>`}
       ${bornes ? seringueHTML(bornes) : ''}
@@ -909,7 +909,9 @@ function semaineJours(p){ const r=[]; for(let d=dloc(p.du); d<=dloc(p.au); d.set
 function postesDuJour(p, j){
   const r = [];
   for(const s of p.secteurs||[]) for(const l of s.lignes||[]) if(l.date===j) for(const x of l.postes||[]) r.push({sect:s.nom, ...x, note:l.note, salles:l.salles});
-  for(const h of p.horaires||[]) for(const l of h.lignes||[]) if(l.date===j && l.initiales) r.push({sect:h.nom, initiales:l.initiales, role:'IADE', horaire:null, decale:true});
+  // colonne « Astreinte » des horaires décalés : en semaine c'est l'astreinte de NUIT (21h30 → 7h30) (19/12/2026)
+  const sem = dloc(j).getDay() >= 1 && dloc(j).getDay() <= 5;
+  for(const h of p.horaires||[]) for(const l of h.lignes||[]) if(l.date===j && l.initiales) r.push({sect:(/^\s*astreinte\s*$/i.test(h.nom) && sem ? 'Astreinte nuit' : h.nom), initiales:l.initiales, role:'IADE', horaire:null, decale:true});
   for(const w of p.week_end||[]) if(w.date===j) for(const [k,lib] of [['garde','Garde'],['nuit','Nuit'],['astreinte_jour','Astreinte jour'],['astreinte_nuit','Astreinte nuit']]) if(w[k]) r.push({sect:lib, initiales:w[k], role:'IADE', horaire:null, decale:true});
   // Règles de Laurent (19/12/2026) :
   // - case BLEUE (pédiatrie) : la couleur jaune est masquée ; si la même personne est en jaune un autre jour
@@ -971,7 +973,7 @@ async function vuePlanning(C){
       let titre, detail, sc;
       if(mes.length){
         const x = mes[0]; sc = coul(x.sect);
-        titre = mes.map(m=>m.decale?libDecale(m.sect):m.sect).join(' + ');
+        titre = mes.map(m=>m.decale?libDecale(m.sect):m.sect).join(' puis ');
         const coll = postesDuJour(p,j).filter(y=>y.sect===x.sect && y.initiales!==ini).map(y=>y.initiales);
         detail = [x.horaire ? horairesTexte(x) : '', duree(x) ? (/sspi/i.test(x.sect) ? 'journée de 9h22' : x.debut ? duree(x) + ' : ' + horairesTexte(x) : duree(x)==='9h22' ? '9h22 : 7h30→16h42 ou 8h→17h12' : '7h22 : 7h30→14h52 ou 8h→15h22') : '', x.surlignage==='bleu' ? 'pédiatrie' : '', x.note, coll.length?'avec '+coll.join(', '):''].filter(Boolean).join(' · ');
       } else if(enRepos(p,j,ini)){ titre='Repos'; detail=''; sc='102,187,106'; }
@@ -1015,7 +1017,7 @@ async function initListe(){
 }
 function libelleJour(p, j, ini){
   const mes = postesDuJour(p,j).filter(x=>x.initiales===ini);
-  if(mes.length) return mes.map(m => (m.decale ? libDecale(m.sect) : m.sect) + (m.horaire ? ' ' + m.horaire : '')).join(' + ');
+  if(mes.length) return mes.map(m => (m.decale ? libDecale(m.sect) : m.sect) + (m.horaire ? ' ' + m.horaire : '')).join(' puis ');
   if(enRepos(p,j,ini)) return 'Repos';
   const mj = (p.mention_jour||[]).find(x=>x.date===j); return mj ? mj.texte : null;
 }
