@@ -557,7 +557,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-104';
+const VERSION = '2026-12-19-105';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -845,6 +845,7 @@ async function accueilRendu(C, garde){
     <div class="biblio">
       ${ligneOutil('--violet','doc','Protocoles','Procédures du service, Midline','#dossier/protocoles')}
       ${ligneOutil('--bleu','cal','Feuilles de planning','Photos semaine, mois, année','#dossier/planning')}
+      ${ligneOutil('--ambre','calc','Calcul des doses','Selon le poids du patient','#page/doses')}
       ${ligneOutil('--sarcelle','calc','Autonomie bouteille O2','Pour un transfert','#o2')}
     </div>
     <h2>À venir</h2>
@@ -1481,7 +1482,7 @@ const GUIDE = [
   <p>Pour <b>céder ou reprendre un poste</b> : Accueil → Bourse aux échanges. Un collègue répond, l'auteur <b>accepte</b>, et le planning des deux est mis à jour (repos / poste).</p>
   <p>Quand un collègue propose ou cherche un poste, ou répond à ton annonce, un bandeau et la carte « Bourse aux échanges » <b>clignotent</b> sur l'accueil (pas de notification : il faut ouvrir le portail). La validation par le cadre reste nécessaire <b>pour les gardes et les astreintes</b>.</p>`],
  ['--rouge', 'coeur', 'Urgence et arrêt cardiaque', `
-  <p><b>Une seule adresse pour chaque chose :</b> l'urgence est dans le bouton rouge, l'antibioprophylaxie et Vidal en haut de l'accueil, les fiches et recommandations dans la Bibliothèque.</p>
+  <p><b>Une seule adresse pour chaque chose :</b> l'urgence est dans le bouton rouge, l'antibioprophylaxie et Vidal en haut de l'accueil, les fiches et recommandations dans la Bibliothèque, le calcul des doses dans Outils (et dans le bouton rouge).</p>
   <p>Le bouton rouge du bas ouvre la page <b>Urgence</b> : arrêt cardiaque (chrono, chocs, adrénaline, dictée au micro), aides cognitives SFAR, médicaments d'urgence, calcul des doses, numéros utiles.</p>
   <p>La page Arrêt cardiaque suit les recommandations ERC 2021 et les aides cognitives SFAR ; elle reste un <b>outil d'aide</b> et doit être validée par un médecin anesthésiste.</p>`],
  ['--violet', 'livre', 'ACAR SFAR — aides cognitives', `
@@ -1498,7 +1499,7 @@ const GUIDE = [
   <ul><li><b>Veille :</b> chaque jour (9h) on vérifie si la RFE a changé (PDF de la SPILF et page de la SFAR).</li>
   <li><b>Mise à jour :</b> jamais automatique — des doses d'antibiotiques sont <b>relues</b> avant d'être changées, puis la page est publiée dans le portail le lendemain matin.</li></ul>`],
  ['--ambre', 'calc', 'Calcul des doses et médicaments d\'urgence', `
-  <p>Dans le <b>bouton rouge Urgence</b>. Calculs à partir du poids saisi, d'après les RCP et les recommandations en vigueur. Ce sont des <b>aides au calcul</b> : la prescription médicale et le protocole du service priment toujours.</p>`],
+  <p>Dans <b>Outils</b> et dans le <b>bouton rouge Urgence</b>. Calculs à partir du poids saisi, d'après les RCP et les recommandations en vigueur. Ce sont des <b>aides au calcul</b> : la prescription médicale et le protocole du service priment toujours.</p>`],
  ['--vert', 'pilule', 'Pharmacologie et Carnet magique', `
   <ul><li><b>Pharmacologie :</b> 50 fiches tirées du <b>livret de pharmacologie</b> élaboré et enrichi par les promotions successives d'étudiants IADE, avec le code couleur des étiquettes de seringue.</li>
   <li><b>Carnet magique :</b> 73 fiches (terrains, chirurgies, positions, pharmaco, ALR, transfusion, biologie) tirées du <b>Carnet magique d'anesthésie</b> de Camille Foulon et Jennifer Sariak.</li></ul>
