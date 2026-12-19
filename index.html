@@ -496,7 +496,7 @@ body{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
     <button class="rond cache" id="bt-retour" aria-label="Retour"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18.5L8.5 12 15 5.5"/></svg></button>
     <div class="logo" id="logo">IADE</div>
     <div class="titre"><b id="titre-barre">Portail IADE</b><small id="sous-barre"></small></div>
-    <button class="rond" id="bt-sortir" aria-label="Se déconnecter" title="Se déconnecter"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3.5h3a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-3M10 16.5l4.5-4.5L10 7.5M14.5 12H3.5"/></svg></button>
+
   </header>
   <div id="bandeau-hl" class="bandeau-hl cache"></div>
   <main id="contenu"></main>
@@ -516,7 +516,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-72';
+const VERSION = '2026-12-19-73';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -591,7 +591,6 @@ function deconnecter(msg, garderDonnees){
   $('#appli').classList.add('cache'); $('#ecran-connexion').classList.remove('cache');
   $('#msg-connexion').innerHTML = msg ? `<div class="msg">${msg}</div>` : '';
 }
-$('#bt-sortir').onclick = () => deconnecter();
 
 // ---------- Appels au serveur (Google Apps Script) ----------
 const cacheMem = {};
@@ -786,7 +785,7 @@ async function accueilRendu(C, garde){
   const ini2 = mesInitiales();
   const outil = (c, i, t, s, h) => `<button class="tuile" style="--c:var(${c})" onclick="location.hash='${h}'"><span class="pi">${ico(i)}</span><span class="tx"><b>${t}</b><small>${s}</small></span></button>`;
   C.innerHTML = `
-    <div class="entete"><div class="av">${esc(ini2)}</div><div class="tx"><b>Bonjour ${esc(moi.prenom)}</b><small>${date.charAt(0).toUpperCase()+date.slice(1)}</small></div><button class="rond" onclick="deconnecter()" aria-label="Se déconnecter">${ico('sortir')}</button></div>
+    <div class="entete"><div class="av">${esc(ini2)}</div><div class="tx"><b>Bonjour ${esc(moi.prenom)}</b><small>${date.charAt(0).toUpperCase()+date.slice(1)}</small></div></div>
     <a id="ech-alerte" class="ech-alerte cache" href="#echanges"></a>
     <div id="hero" class="hero" style="--hc:66,165,245" onclick="PL.mode='moi';localStorage.setItem('pl_mode','moi');location.hash='#planning'"><div class="lb">Mon planning</div><div class="gros">…</div></div>
     <div class="rapides">
