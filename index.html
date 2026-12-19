@@ -544,7 +544,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-100';
+const VERSION = '2026-12-19-101';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -823,7 +823,7 @@ async function accueilRendu(C, garde){
     <div class="rapides">
       <button onclick="location.hash='#page/antibioprophylaxie'"><span class="rd" style="--c:var(--vert)">${ico('bouclier')}</span>Antibio&shy;prophylaxie</button>
       <a href="#acar"><span class="rd" style="--c:var(--rouge)">${ico('coeur')}</span>Arrêt cardiaque</a>
-      <a href="#sfar"><span class="rd" style="--c:var(--violet)">${ico('livre')}</span>ACAR SFAR</a>
+      <a href="#sfar"><span class="rd" style="--c:var(--violet)">${ico('livre')}</span>ACAR</a>
       <a href="https://www.vidal.fr/" target="_blank" rel="noopener" onclick="return ouvrirVidal()"><span class="rd" style="--c:var(--sarcelle)">${ico('pilule')}</span>Vidal</a>
       <button onclick="location.hash='#page/doses'"><span class="rd" style="--c:var(--ambre)">${ico('calc')}</span>Calcul des doses</button>
     </div>
