@@ -542,7 +542,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-88';
+const VERSION = '2026-12-19-89';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -1942,7 +1942,7 @@ function postesDuJour(p, j){
     if(x.decale || x.role==='AS') continue;
     if(x.surlignage==='bleu' && (p.secteurs||[]).some(s=>s.nom===x.sect && (s.lignes||[]).some(l=>l.date!==j && (l.postes||[]).some(y=>y.initiales===x.initiales && y.surlignage==='jaune')))) x.long = true;
     // heures de début fixes (19/12/2026) : RI et Midline 8h ; Cardio et Interventionnel (radio) 7h30
-    if(!x.horaire){ if(/^\s*RI\b|midl/i.test(x.sect)) x.debut = '8h'; else if(/cardio|interv|radio/i.test(x.sect)) x.debut = '7h30'; }
+    if(!x.horaire){ if(/^\s*RI\b|midl/i.test(x.sect)) x.debut = '8h'; else if(/cardio|interv|radio|mater/i.test(x.sect)) x.debut = '7h30'; }   // maternité : toujours 7h30 (19/12/2026)
     if(/visc/i.test(x.sect) && !x.horaire && r.filter(y=>y.sect===x.sect && !y.decale && y.role!=='AS' && !y.horaire && !y.sspi).length <= 2) x.debut = '7h30';
     // Bloc ortho (Laurent, 19/12/2026) : 1 ou 2 IADE en salle → 7h30 ; 3 → deux à 7h30 et un à 8h, SANS ordre fixe → « 7h30 ou 8h » pour chacun
     if(/ortho/i.test(x.sect) && !x.horaire && r.filter(y=>y.sect===x.sect && !y.decale && y.role!=='AS' && !y.horaire && !y.sspi).length <= 2) x.debut = '7h30';
