@@ -542,7 +542,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-80';
+const VERSION = '2026-12-19-81';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -834,6 +834,10 @@ async function accueilRendu(C, garde){
       ${outil('--sarcelle','lien','Fiches pratiques','SFAR, Vidal…','#liens')}
       ${outil('--bleu','cal','Feuilles de planning','Photos semaine, mois, année','#dossier/planning')}
       ${outil('--sarcelle','calc','Autonomie bouteille O2','Pour un transfert','#o2')}
+    </div>
+    <div class="tuiles" style="margin-top:10px">
+      <button class="tuile" style="--c:var(--vert);cursor:default" aria-disabled="true"><span class="pi">${ico('cal')}</span><span class="tx"><b>Vacances 2028</b><small>Bientôt</small></span></button>
+      <button class="tuile" style="--c:var(--bleu);cursor:default" aria-disabled="true"><span class="pi">${ico('equipe')}</span><span class="tx"><b>Gardes et astreintes</b><small>Bientôt</small></span></button>
     </div>
     <button class="carte" style="width:100%;margin-top:10px;text-align:left;font:inherit;color:inherit;cursor:pointer" onclick="location.hash='#guide'"><div class="ic" style="--c:var(--ambre)">${ico('info')}</div><div><div class="t">Mode d'emploi du portail</div><div class="d">Connexion, Vidal, d'où viennent les fiches, mises à jour…</div></div></button>`;
   majHorloge();
