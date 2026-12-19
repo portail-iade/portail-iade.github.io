@@ -542,7 +542,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-85';
+const VERSION = '2026-12-19-86';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -1946,6 +1946,10 @@ function postesDuJour(p, j){
     if(/visc/i.test(x.sect) && !x.horaire && r.filter(y=>y.sect===x.sect && !y.decale && y.role!=='AS' && !y.horaire).length <= 2) x.debut = '7h30';
     // Bloc ortho (Laurent, 19/12/2026) : 1 ou 2 IADE en salle → 7h30 ; 3 → deux à 7h30 et un à 8h, SANS ordre fixe → « 7h30 ou 8h » pour chacun
     if(/ortho/i.test(x.sect) && !x.horaire && r.filter(y=>y.sect===x.sect && !y.decale && y.role!=='AS' && !y.horaire).length <= 2) x.debut = '7h30';
+    // SSPI ORL/OPH (Laurent, 19/12/2026) : colonne « 8h/17h22 9h/16h30 » → en 9h22 (case jaune) elle commence à 8h, en 7h30 à 9h
+    if(/orl|oph/i.test(x.sect) && x.horaire){ const pr = [...String(x.horaire).matchAll(/(\d{1,2})h(\d{0,2})\s*[\/-]\s*(\d{1,2})h(\d{0,2})/gi)];
+      if(pr.length >= 2){ const dur = m => (+m[3]*60 + (+m[4]||0)) - (+m[1]*60 + (+m[2]||0)); const lg = x.surlignage==='jaune' || x.long;
+        const m = pr.slice().sort((a, b) => dur(b) - dur(a))[lg ? 0 : pr.length - 1]; x.horaire = m[0].replace(/H/g, 'h'); } }
     // ORL/OPH et endoscopies (Laurent, 19/12/2026) : un IADE par site à 7h30, les autres à 8h, SANS ordre fixe → seul IADE = 7h30, sinon « 7h30 ou 8h »
     if(/orl|oph|endo/i.test(x.sect) && !x.horaire && r.filter(y=>y.sect===x.sect && !y.decale && y.role!=='AS' && !y.horaire).length === 1) x.debut = '7h30';
   }
