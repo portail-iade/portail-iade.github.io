@@ -429,9 +429,6 @@ mark.ph{background:rgba(255,213,79,.35);color:inherit;border-radius:3px}
 .tuile b{display:block;font-size:15.5px;line-height:1.2}
 .tuile small,.livre small{display:block}
 .tuile small{color:var(--doux);font-size:12.5px;line-height:1.3}
-.tuile:first-child{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px}
-.tuile:first-child .pi{margin:0;flex:none}
-.tuile:first-child b{display:block}
 .tuile:active,.livre:active{transform:scale(.98)}
 body{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 .nav-bas a{white-space:nowrap}
@@ -477,7 +474,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-61';
+const VERSION = '2026-12-19-62';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -723,7 +720,6 @@ async function vueAccueil(C){
     <div class="biblio">${carteLivre('livret')}${carteLivre('carnet')}</div>
     <h2>Outils</h2>
     <div class="tuiles">
-      ${outil('--ambre','equipe','Bourse aux échanges','Céder ou reprendre un poste','#echanges')}
       ${outil('--violet','doc','Protocoles','Procédures du service','#dossier/protocoles')}
       ${outil('--sarcelle','lien','Fiches pratiques','SFAR, Vidal…','#liens')}
       ${outil('--bleu','cal','Feuilles de planning','Photos semaine, mois, année','#dossier/planning')}
@@ -1446,7 +1442,14 @@ async function vueEchangeNouveau(C){
     catch(e){ alert(e.message); b.disabled = false; b.textContent = 'Publier'; }
   };
 }
+function carteBourse(resume){   // carte « Bourse aux échanges » dans les Annonces, sous les remarques du planning (19/12/2026)
+  const z = document.getElementById('annonces-dyn'); if(!z) return;
+  let d = document.getElementById('carte-bourse');
+  if(!d){ d = document.createElement('div'); d.id = 'carte-bourse'; d.className = 'annonce-mini'; d.style.cursor = 'pointer'; d.onclick = () => location.hash = '#echanges'; z.appendChild(d); }
+  d.innerHTML = `<span class="pi" style="background:rgba(255,179,0,.18);color:rgb(255,179,0)">${ico('equipe')}</span><div style="flex:1"><b>Bourse aux échanges</b><small>${esc(resume || 'Céder ou reprendre un poste')}</small></div><span style="color:var(--doux);align-self:center">${ico('chevron')}</span>`;
+}
 async function annonceEchanges(){   // bandeau clignotant en haut de l'accueil s'il y a un échange ouvert d'un collègue (19/12/2026)
+  carteBourse();
   try{
     oublierEchanges();
     const tout = (await api('echanges')).lignes.filter(e => e.statut === 'ouvert'), mm = String(moi.email).toLowerCase();
@@ -1456,6 +1459,7 @@ async function annonceEchanges(){   // bandeau clignotant en haut de l'accueil s
     const c = l.filter(e => e.type !== 'cherche').length, r = l.length - c, nr = miennes.reduce((a, e) => a + e.reponses.length, 0);
     const txt = [nr ? `${nr} réponse${nr > 1 ? 's' : ''} à ton annonce : à accepter` : '', c ? `${c} poste${c > 1 ? 's' : ''} à reprendre` : '', r ? `${r} collègue${r > 1 ? 's' : ''} cherche${r > 1 ? 'nt' : ''} un poste` : ''].filter(Boolean).join(' · ');
     z.innerHTML = `<span class="pt"></span><span class="tx"><b>Bourse aux échanges</b><small>${esc(txt)}</small></span>${ico('chevron')}`;
+    carteBourse(txt);
     z.classList.remove('cache');
   }catch(e){}
 }
