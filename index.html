@@ -307,6 +307,19 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .ph-src{color:var(--doux);font-size:12.5px;text-align:center;margin:12px 0 4px}
 .ph-avert{text-align:justify;border-top:1px solid var(--ligne);padding-top:10px;line-height:1.45}
 mark.ph{background:rgba(255,213,79,.35);color:inherit;border-radius:3px}
+/* Recommandations SFAR (19/12/2026) */
+.rc-carte{display:block;text-align:left;background:var(--carte);border:1px solid var(--ligne);border-left:4px solid rgb(var(--bleu));border-radius:14px;padding:12px 14px;color:var(--txt);cursor:pointer;font:inherit;width:100%;margin-bottom:8px}
+.rc-carte b{display:block;font-size:15.5px;line-height:1.3}
+.rc-carte small{display:block;color:var(--doux);font-size:12.5px;margin-top:4px}
+.rc-carte .extrait{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#cfd8dc;font-size:13px;margin-top:4px}
+.rc-carte .extrait mark,.rc-txt mark{background:rgba(255,213,79,.35);color:inherit;border-radius:3px}
+.rc-tete{border-radius:20px;padding:16px;margin-bottom:12px;background:linear-gradient(150deg,rgba(var(--bleu),.35),rgba(var(--bleu),.06) 65%,var(--carte));border:1px solid rgba(var(--bleu),.5)}
+.rc-tete h1{margin:0 0 6px;font-size:22px;line-height:1.2}
+.rc-tete small{color:var(--doux)}
+.rc-doc{display:flex;align-items:center;gap:12px;background:var(--carte);border:1px solid var(--ligne);border-radius:14px;padding:12px 14px;margin-bottom:8px;color:var(--txt);text-decoration:none}
+.rc-doc .ic{flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:rgba(var(--bleu),.18);color:rgb(var(--bleu))}
+.rc-doc b{font-size:15px;line-height:1.3}
+.rc-txt{background:var(--carte);border:1px solid var(--ligne);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.5;color:#cfd8dc;max-height:340px;overflow:auto}
 /* Aides cognitives SFAR (19/12/2026) */
 .ac-liste{display:flex;flex-direction:column;gap:8px}
 .ac-carte{display:flex;align-items:center;gap:12px;text-align:left;background:var(--carte);border:1px solid var(--ligne);border-left:4px solid rgb(var(--fc));border-radius:14px;padding:12px 14px;color:var(--txt);cursor:pointer;font:inherit;width:100%}
@@ -526,7 +539,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-75';
+const VERSION = '2026-12-19-76';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -741,6 +754,7 @@ async function afficher(){
     if(vue === 'pharmaco') return await vuePharmaco(C, id);
     if(vue === 'carnet') return await vueCarnet(C, id);
     if(vue === 'sfar') return await vueSfar(C, id);
+    if(vue === 'recos') return await vueRecos(C, id);
     location.hash = 'accueil';
   }catch(e){ if(['refuse','session','connexion'].includes(e.message)) return; C.innerHTML = `<div class="msg">Erreur : ${esc(e.message)}</div>` + (navigator.onLine && !(jeton && jetonValide(jeton)) ? BT_RECO : ''); }
 }
@@ -808,7 +822,7 @@ async function accueilRendu(C, garde){
     </div>
     <h2>Annonces</h2><div id="annonces-dyn"></div><div id="ann-stat">${annStatHTML(d)}</div>
     <h2>Bibliothèque</h2>
-    <div class="biblio">${carteLivre('livret')}${carteLivre('carnet')}</div>
+    <div class="biblio">${carteLivre('livret')}${carteLivre('carnet')}<button class="livre" style="--c:var(--bleu)" onclick="location.hash='#recos'"><span class="dos"></span><span class="pi">${ico('doc')}</span><span class="tx"><b>Recommandations SFAR</b><small>RFE, RPP : recherche et micro</small></span></button></div>
     <h2>Outils</h2>
     <div class="tuiles">
       ${outil('--violet','doc','Protocoles','Procédures du service','#dossier/protocoles')}
@@ -1412,6 +1426,71 @@ function phFiche(C, d, id){
     <div class="ph-src ph-avert">Cette fiche est un aide-mémoire établi à partir du livret de pharmacologie élaboré et enrichi par les promotions successives d'étudiants IADE. Elle rappelle des connaissances que tout IADE se doit de maîtriser et ne se substitue ni au RCP, ni aux protocoles du service, ni au jugement clinique. Son auteur ne saurait être tenu responsable d'éventuelles erreurs ou omissions.</div>`;
 }
 
+// ---------- Recommandations de la SFAR : seul l'INDEX est dans le portail, les PDF s'ouvrent sur sfar.org (19/12/2026) ----------
+const RC = { data:null, t:null };
+async function rcCharger(){
+  if(RC.data) return RC.data;
+  const garde = await idbLire('recos|index');
+  const liste = await api('dossier', 'acar').catch(() => null);
+  const f = liste && liste.fichiers.find(x => x.nom === 'index-recos.json');
+  if(garde && (!f || garde.cle === f.id + '|' + f.modifie)) return (RC.data = garde.d);
+  if(!f) throw new Error('index des recommandations pas encore disponible');
+  const r = await api('fichier', f.id); delete cacheMem['fichier|' + f.id];
+  const d = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(r.base64), c => c.charCodeAt(0))));
+  idbEcrire('recos|index', { cle: f.id + '|' + f.modifie, d });
+  return (RC.data = d);
+}
+const rcAn = r => (r.date || '').slice(0, 4);
+const rcDate = x => x ? x.split('-').reverse().join('/') : '';
+function rcExtrait(t, m){ const i = sansAccent(t).indexOf(m); if(i < 0) return ''; const a = Math.max(0, i - 60);
+  return esc((a ? '…' : '') + t.slice(a, i)) + '<mark>' + esc(t.slice(i, i + m.length)) + '</mark>' + esc(t.slice(i + m.length, i + 140)) + '…'; }
+async function vueRecos(C, id){
+  C.innerHTML = CHARGE;
+  const d = await rcCharger();
+  if(id) return rcFiche(C, d, id);
+  barre('Recommandations SFAR', d.recos.length + ' recommandations', true);
+  const Reco = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const cpt = {}; d.recos.forEach(r => r.themes.forEach(t => cpt[t] = (cpt[t] || 0) + 1));
+  const themes = Object.keys(cpt).sort((a, b) => cpt[b] - cpt[a]);
+  const premier = d.recos.map(r => r.ajout).sort()[0];
+  C.innerHTML = `<div class="recherche"><input id="q-rc" type="search" placeholder="Anticoagulants, sepsis, ALR, intubation…" autocomplete="off"${Reco ? ' class="avec-micro"' : ''}>${Reco ? '<button class="micro" id="micro-rc" aria-label="Recherche vocale"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z"/></svg></button>' : ''}</div>
+    <div class="ph-chips"><button data-t="" class="${RC.t ? '' : 'on'}" style="--fc:154,165,177">Toutes</button>${themes.map(t => `<button data-t="${esc(t)}" class="${RC.t === t ? 'on' : ''}" style="--fc:66,165,245">${esc(t)}</button>`).join('')}</div>
+    <div id="rc-res"></div>
+    <div class="ph-src">${esc(d.source)} · les documents s'ouvrent sur le site de la SFAR (réseau nécessaire). Liste vérifiée chaque jour (dernière vérification : ${esc(rcDate(String(d.verifie || '').split(' ')[0]))}).</div>`;
+  const carte = (r, m) => `<button class="rc-carte" onclick="location.hash='#recos/${r.id}'"><b>${esc(r.titre)}</b><small>${rcAn(r) ? rcAn(r) + ' · ' : ''}${esc(r.themes.join(' · ') || 'SFAR')}${r.docs.length > 1 ? ' · ' + r.docs.length + ' documents' : ''}${r.ajout > premier && Date.now() - new Date(r.ajout) < 60 * 864e5 ? ' · <span class="ac-neuf">Nouveau</span>' : ''}</small>${m ? `<span class="extrait">${rcExtrait(r.texte || '', m)}</span>` : ''}</button>`;
+  const rendre = () => {
+    const q = sansAccent($('#q-rc').value.trim()).replace(/[.?!]$/, '').split(/\s+/).filter(m => m.length > 1 && !/^(la|le|les|de|du|des|en|au|aux|et|un|une|d|l|recommandation|recommandations|sfar)$/.test(m));
+    let l = d.recos.filter(r => !RC.t || r.themes.includes(RC.t));
+    if(!q.length){ $('#rc-res').innerHTML = l.map(r => carte(r)).join('') || '<div class="vide">Aucune recommandation.</div>'; return; }
+    const parTitre = l.filter(r => q.every(m => sansAccent(r.titre + ' ' + r.themes.join(' ') + ' ' + r.docs.map(x => x.titre).join(' ')).includes(m)));
+    const parTexte = l.filter(r => !parTitre.includes(r) && q.every(m => sansAccent(r.titre + ' ' + r.texte).includes(m)));
+    $('#rc-res').innerHTML = parTitre.map(r => carte(r)).join('') + (parTexte.length ? `<div class="rub" style="margin-top:12px">Cité dans le texte</div>${parTexte.map(r => carte(r, q[0])).join('')}` : '') + (!parTitre.length && !parTexte.length ? '<div class="vide">Aucune recommandation ne contient ces mots.</div>' : '');
+  };
+  C.querySelectorAll('.ph-chips button').forEach(b => b.onclick = () => { RC.t = b.dataset.t || null; C.querySelectorAll('.ph-chips button').forEach(x => x.classList.toggle('on', x === b)); rendre(); });
+  $('#q-rc').oninput = rendre; rendre();
+  if(Reco){
+    const b = $('#micro-rc'); let r = null;
+    b.onclick = () => {
+      if(r){ r.stop(); return; }
+      r = new Reco(); r.lang = 'fr-FR'; r.interimResults = true; r.maxAlternatives = 1;
+      b.classList.add('ecoute'); $('#q-rc').value = ''; $('#q-rc').placeholder = 'Je vous écoute…'; rendre();
+      r.onresult = e => { $('#q-rc').value = Array.from(e.results).map(x => x[0].transcript).join(' ').replace(/[.?!]$/, ''); rendre(); };
+      r.onerror = e => { if(e.error === 'not-allowed') alert('Autorise le micro pour ce site dans Chrome (cadenas à gauche de l\'adresse).'); };
+      r.onend = () => { b.classList.remove('ecoute'); $('#q-rc').placeholder = 'Anticoagulants, sepsis, ALR, intubation…'; r = null; };
+      r.start();
+    };
+  }
+}
+function rcFiche(C, d, id){
+  const r = d.recos.find(x => x.id === id); if(!r){ location.hash = '#recos'; return; }
+  barre('Recommandation SFAR', rcAn(r), true);
+  C.innerHTML = `<div class="rc-tete"><h1>${esc(r.titre)}</h1><small>${r.date ? 'Publiée le ' + rcDate(r.date) : ''}${r.maj && r.maj !== r.date ? ' · page mise à jour le ' + rcDate(r.maj) : ''}${r.themes.length ? '<br>' + esc(r.themes.join(' · ')) : ''}${r.retiree ? '<br>Retirée du site de la SFAR' : ''}</small></div>
+    <div class="rub">Documents</div>
+    ${r.docs.map(x => `<a class="rc-doc" href="${esc(x.url)}" target="_blank" rel="noopener"><span class="ic">${ico('doc')}</span><b>${esc(x.titre)}</b></a>`).join('') || '<div class="vide">Pas de document téléchargeable : voir la page de la SFAR.</div>'}
+    <a class="bouton-plein" style="display:block;text-align:center;text-decoration:none" href="${esc(r.url)}" target="_blank" rel="noopener">Page de la recommandation sur sfar.org</a>
+    ${r.texte ? `<div class="rub" style="margin-top:12px">Début du texte (pour la recherche)</div><div class="rc-txt">${esc(r.texte.slice(0, 2500))}…</div>` : ''}`;
+}
+
 // ---------- Aides cognitives (ACAR) de la SFAR : fiches PDF déposées chaque jour par la maison (19/12/2026) ----------
 const AC = { data:null, r:null, q:'' };
 const AC_RUB = { 'Bloc adulte':'239,83,80', 'Bloc enfant':'255,167,38', 'Salle de naissance':'244,143,177', 'Réanimation':'66,165,245', 'SSPI':'38,198,218', 'Trauma':'171,71,188' };
@@ -1749,6 +1828,7 @@ async function vueLiens(C){
     if(!/^https:\/\//.test(x['URL'])) continue;
     if(x['Rubrique'] !== rub){ rub = x['Rubrique']; html += `<div class="rub">${esc(rub)}</div>`; }
     // les aides cognitives de la SFAR s'ouvrent dans le portail (fiches gardées, recherche, micro) — 19/12/2026
+    if(/^https:\/\/sfar\.org\/?$/i.test(x['URL'])){ if(x['Rubrique'] !== rub){ rub = x['Rubrique']; html += `<div class="rub">${esc(rub)}</div>`; } html += `<a class="carte" style="margin-bottom:8px;text-decoration:none;color:inherit" href="#recos"><div class="ic" style="--c:var(--bleu)">${ico('doc')}</div><div><div class="t">Recommandations SFAR</div><div class="d">RFE, RPP : recherche par mot ou au micro</div></div></a>`; }
     if(/aides-cognitives-en-anesthesie-reanimation/i.test(x['URL'])){ html += `<a class="carte" style="margin-bottom:8px;text-decoration:none;color:inherit" href="#sfar"><div class="ic" style="--c:var(--rouge)">${ico('livre')}</div><div><div class="t">${esc(x['Titre'])}</div><div class="d">Toutes les fiches ACAR dans le portail · recherche et micro</div></div></a>`; continue; }
     html += `<a class="carte lien-ext" style="margin-bottom:8px" href="${esc(x['URL'])}" target="_blank" rel="noopener"><div class="ic" style="--c:var(--sarcelle)">↗</div><div><div class="t">${esc(x['Titre'])}</div>${x['Description']?`<div class="d">${esc(x['Description'])}</div>`:''}</div></a>`;
   }
