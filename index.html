@@ -372,7 +372,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-46';
+const VERSION = '2026-12-19-47';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -707,7 +707,7 @@ async function remplirHero(){
     const mini = semaineJours(ps).map(j => { const d = dloc(j), m = postesDuJour(ps,j).filter(x=>x.initiales===ini), r = enRepos(ps,j,ini);
       const c = m.length ? coul(m[0].sect) : null;
       return `<div class="${j===auj?'auj':''}"><small>${JS[d.getDay()]}</small><b>${d.getDate()}</b><i style="${c?`background:rgb(${c})`:r?'background:rgba(102,187,106,.6)':''}"></i></div>`; }).join('');
-    if(!prochain){ H.style.setProperty('--hc','102,187,106'); H.innerHTML = (reposAuj ? reposAujHTML() : '') + `<div class="lb">Mon planning</div><div class="gros" style="font-size:24px">Rien de prévu</div><div class="hr">sur les plannings publiés</div><div class="semaine-mini">${mini}</div>`; return; }
+    if(!prochain){ H.style.setProperty('--hc','102,187,106'); H.innerHTML = (reposAuj ? reposAujHTML() : '') + `<div class="lb">Mon planning</div><div class="gros" style="font-size:24px">Rien de prévu</div><div class="hr">sur les plannings publiés</div>`; return; }
     const d = dloc(prochain.j), x = prochain.x;
     const quand = prochain.j === auj ? "Aujourd'hui" : (iso(new Date(Date.now()+864e5)) === prochain.j ? 'Demain' : d.toLocaleDateString('fr-FR',{weekday:'long'}).replace(/^./,c=>c.toUpperCase()) + ' ' + d.getDate());
     const long = estLong(x);
@@ -719,7 +719,7 @@ async function remplirHero(){
       <div class="hr">${esc(horairesTexte(x))}</div>
       ${x.decale && !long ? '' : `<span class="pastille ${long?'':'court'}">${long?'9h22':'7h22'}</span>`}
       ${bornes ? seringueHTML(bornes) : ''}
-      <div class="semaine-mini">${mini}</div>`;
+      `;
     if(bornes) requestAnimationFrame(() => requestAnimationFrame(majSeringue));
   }catch(e){ H.innerHTML = '<div class="lb">Mon planning</div><div class="gros" style="font-size:22px">Ouvrir</div>'; }
 }
