@@ -542,7 +542,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-86';
+const VERSION = '2026-12-19-87';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -1943,15 +1943,16 @@ function postesDuJour(p, j){
     if(x.surlignage==='bleu' && (p.secteurs||[]).some(s=>s.nom===x.sect && (s.lignes||[]).some(l=>l.date!==j && (l.postes||[]).some(y=>y.initiales===x.initiales && y.surlignage==='jaune')))) x.long = true;
     // heures de début fixes (19/12/2026) : RI et Midline 8h ; Cardio et Interventionnel (radio) 7h30
     if(!x.horaire){ if(/^\s*RI\b|midl/i.test(x.sect)) x.debut = '8h'; else if(/cardio|interv|radio/i.test(x.sect)) x.debut = '7h30'; }
-    if(/visc/i.test(x.sect) && !x.horaire && r.filter(y=>y.sect===x.sect && !y.decale && y.role!=='AS' && !y.horaire).length <= 2) x.debut = '7h30';
+    if(/visc/i.test(x.sect) && !x.horaire && r.filter(y=>y.sect===x.sect && !y.decale && y.role!=='AS' && !y.horaire && !y.sspi).length <= 2) x.debut = '7h30';
     // Bloc ortho (Laurent, 19/12/2026) : 1 ou 2 IADE en salle → 7h30 ; 3 → deux à 7h30 et un à 8h, SANS ordre fixe → « 7h30 ou 8h » pour chacun
-    if(/ortho/i.test(x.sect) && !x.horaire && r.filter(y=>y.sect===x.sect && !y.decale && y.role!=='AS' && !y.horaire).length <= 2) x.debut = '7h30';
-    // SSPI ORL/OPH (Laurent, 19/12/2026) : colonne « 8h/17h22 9h/16h30 » → en 9h22 (case jaune) elle commence à 8h, en 7h30 à 9h
+    if(/ortho/i.test(x.sect) && !x.horaire && r.filter(y=>y.sect===x.sect && !y.decale && y.role!=='AS' && !y.horaire && !y.sspi).length <= 2) x.debut = '7h30';
+    // SSPI ORL/OPH (Laurent, 19/12/2026) : colonne « 8h/17h22 9h/16h30 » → en 9h22 (case jaune) 8h → 17h12, sinon 9h → 16h22
     if(/orl|oph/i.test(x.sect) && x.horaire){ const pr = [...String(x.horaire).matchAll(/(\d{1,2})h(\d{0,2})\s*[\/-]\s*(\d{1,2})h(\d{0,2})/gi)];
       if(pr.length >= 2){ const dur = m => (+m[3]*60 + (+m[4]||0)) - (+m[1]*60 + (+m[2]||0)); const lg = x.surlignage==='jaune' || x.long;
-        const m = pr.slice().sort((a, b) => dur(b) - dur(a))[lg ? 0 : pr.length - 1]; x.horaire = m[0].replace(/H/g, 'h'); } }
+        // début seulement : la fin se calcule comme une journée (9h22 → 8h → 17h12 ; 7h22 → 9h → 16h22)
+        const m = pr.slice().sort((a, b) => dur(b) - dur(a))[lg ? 0 : pr.length - 1]; x.debut = m[1] + 'h' + (m[2] || ''); x.horaire = null; x.sspi = true; } }
     // ORL/OPH et endoscopies (Laurent, 19/12/2026) : un IADE par site à 7h30, les autres à 8h, SANS ordre fixe → seul IADE = 7h30, sinon « 7h30 ou 8h »
-    if(/orl|oph|endo/i.test(x.sect) && !x.horaire && r.filter(y=>y.sect===x.sect && !y.decale && y.role!=='AS' && !y.horaire).length === 1) x.debut = '7h30';
+    if(/orl|oph|endo/i.test(x.sect) && !x.horaire && !x.sspi && r.filter(y=>y.sect===x.sect && !y.decale && y.role!=='AS' && !y.horaire && !y.sspi).length === 1) x.debut = '7h30';
   }
   return r;
 }
@@ -2031,7 +2032,7 @@ async function vuePlanning(C){
     for(const s of p.secteurs||[]){
       const l=(s.lignes||[]).find(x=>x.date===j); const tousS=blocs[s.nom]||[];
       // ortho et ORL/OPH : l'IADE de la colonne à horaire (9h/18h22, 8h/17h22…) est en SSPI → bloc « SSPI » juste dessous, comme la SSPI BOV sous le viscéral (19/12/2026)
-      const aSspi = /ortho|orl|oph/i.test(s.nom), sspi = aSspi ? tousS.filter(x => x.role !== 'AS' && x.horaire) : [], ps = tousS.filter(x => !sspi.includes(x));
+      const aSspi = /ortho|orl|oph/i.test(s.nom), sspi = aSspi ? tousS.filter(x => x.role !== 'AS' && (x.horaire || x.sspi)) : [], ps = tousS.filter(x => !sspi.includes(x));
       if(!tousS.length && !(l&&l.note)) continue;
       h += `<div class="sect" style="--sc:${coul(s.nom)}"><h3>${esc(s.nom)}${l&&l.salles?`<small>${esc(texteSalles(l.salles))}</small>`:''}</h3><div class="puces">${ps.map(puce).join('')||'<span class="nt">Personne</span>'}</div>${l&&l.note?`<div class="nt">${esc(l.note)}</div>`:''}</div>`;
       if(sspi.length) h += `<div class="sect" style="--sc:${coul('SSPI')}"><h3>SSPI ${esc(s.nom.replace(/^\s*bloc\s*/i, ''))}</h3><div class="puces">${sspi.map(puce).join('')}</div></div>`;
