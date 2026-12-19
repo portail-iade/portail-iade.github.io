@@ -305,6 +305,42 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .ph-src{color:var(--doux);font-size:12.5px;text-align:center;margin:12px 0 4px}
 .ph-avert{text-align:justify;border-top:1px solid var(--ligne);padding-top:10px;line-height:1.45}
 mark.ph{background:rgba(255,213,79,.35);color:inherit;border-radius:3px}
+/* Carnet magique en fiches (19/12/2026) */
+.cm-liste{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cm-carte{position:relative;text-align:left;background:linear-gradient(150deg,rgba(var(--fc),.22),var(--carte) 70%);border:1px solid rgba(var(--fc),.45);border-radius:18px;padding:12px;color:var(--txt);cursor:pointer;min-height:70px}
+.cm-carte b{display:block;font-size:16px;line-height:1.2}
+.cm-carte small{display:block;color:var(--doux);font-size:12.5px;margin-top:4px}
+.cm-tete{border-radius:22px;padding:16px;margin-bottom:10px;background:linear-gradient(150deg,rgba(var(--fc),.45),rgba(var(--fc),.08) 65%,var(--carte));border:1px solid rgba(var(--fc),.55)}
+.cm-tete .fam{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:8px;background:rgba(var(--fc),.3);margin-bottom:8px}
+.cm-tete h1{margin:0;font-size:27px;line-height:1.1}
+.cm-def{background:rgba(var(--fc),.12);border:1px solid rgba(var(--fc),.4);border-radius:14px;padding:10px 12px;margin:0 0 8px;font-size:15px;line-height:1.45}
+.cm-def b{color:rgb(var(--fc));font-size:12px;letter-spacing:.06em;text-transform:uppercase;display:block;margin-bottom:2px}
+.cm-txt{background:var(--carte);border:1px solid var(--ligne);border-radius:16px;padding:10px 14px;margin-bottom:10px;font-size:15px;line-height:1.48}
+.cm-txt p,.cm-crc p,.cm-cel p{margin:0 0 5px}
+.cm-txt ul,.cm-crc ul,.cm-cel ul{margin:0 0 5px;padding-left:18px}
+.cm-txt li,.cm-crc li,.cm-cel li{margin:2px 0}
+.cm-h{font-weight:800;color:rgb(var(--fc));margin:9px 0 3px;font-size:15.5px;scroll-margin-top:56px}
+.cm-txt>.cm-h:first-child{margin-top:2px}
+.cm-crc{border-radius:16px;margin-bottom:10px;overflow:hidden;border:1px solid var(--ligne);background:var(--carte);font-size:14.5px;line-height:1.42}
+.cm-crc .ent{display:grid;grid-template-columns:1fr 1fr;font:800 12px system-ui;letter-spacing:.06em;text-transform:uppercase}
+.cm-crc .ent span{padding:7px 10px}
+.cm-crc .rg{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--ligne)}
+.cm-crc .rg>div{padding:9px 10px}
+.cm-crc .co{background:rgba(255,167,38,.07);border-right:1px solid var(--ligne)}
+.cm-crc .ri{background:rgba(239,83,80,.07)}
+.cm-crc .ca{grid-column:1/-1;background:rgba(102,187,106,.08);border-top:1px dashed rgba(102,187,106,.45)}
+.cm-crc .ca::before{content:'Conduite à tenir';display:block;font:800 11.5px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#81c784;margin-bottom:4px}
+.cm-crc .k-co{color:#ffb74d;background:rgba(255,167,38,.14)}.cm-crc .k-ri{color:#ef9a9a;background:rgba(239,83,80,.14)}
+.cm-crc .ca .cm-h{display:inline-block;color:#0d1116;background:#81c784;border-radius:7px;padding:1px 8px;font-size:13px;margin:8px 0 4px}
+.cm-crc .co .cm-h{color:#ffb74d}.cm-crc .ri .cm-h{color:#ef9a9a}
+.cm-grille{overflow-x:auto;margin:0 0 10px;border-radius:14px;border:1px solid var(--ligne);background:var(--carte)}
+.cm-grille table{border-collapse:collapse;font-size:13.5px;line-height:1.35;min-width:100%}
+.cm-grille td{border:1px solid rgba(255,255,255,.14);padding:6px 8px;vertical-align:top;min-width:70px}
+.cm-grille tr:first-child td{background:rgba(var(--fc),.2);font-weight:800}
+.cm-grille td:first-child{font-weight:700;background:rgba(255,255,255,.04)}
+.cm-cel p:last-child,.cm-cel ul:last-child{margin-bottom:0}
+.cm-cel .cm-h{margin:2px 0;font-size:13.5px}
+.c-r{color:#ff8a80}.c-o{color:#ffb74d}.c-v{color:#a5d6a7}.c-b{color:#90caf9}.c-p{color:#ce93d8}
 /* Étiquettes de seringue : code couleur des familles thérapeutiques (19/12/2026) */
 .etq{display:inline-block;padding:3px 10px;border-radius:7px;font-weight:800;color:#111;background:#fff;border:1px solid rgba(0,0,0,.25);line-height:1.25}
 .etq.hyp{background:#ffe600}
@@ -478,7 +514,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-65';
+const VERSION = '2026-12-19-66';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -546,7 +582,7 @@ function initGoogle(){
 function deconnecter(msg, garderDonnees){
   jeton=''; moi=null; sessionStorage.removeItem('jeton'); localStorage.removeItem('session');
   if(!garderDonnees){
-    Object.keys(localStorage).filter(k => k.startsWith('page_') || k.startsWith('api_') || k.startsWith('ph_')).forEach(k => localStorage.removeItem(k));
+    Object.keys(localStorage).filter(k => k.startsWith('page_') || k.startsWith('api_') || k.startsWith('ph_') || k.startsWith('cm_')).forEach(k => localStorage.removeItem(k));
     try{ indexedDB.deleteDatabase('portail-livres'); }catch(e){}
   }
   if(window.google) google.accounts.id.disableAutoSelect();
@@ -679,6 +715,7 @@ async function afficher(){
     if(vue === 'echanges') return await vueEchanges(C);
     if(vue === 'echange-nouveau') return await vueEchangeNouveau(C);
     if(vue === 'pharmaco') return await vuePharmaco(C, id);
+    if(vue === 'carnet') return await vueCarnet(C, id);
     location.hash = 'accueil';
   }catch(e){ if(['refuse','session','connexion'].includes(e.message)) return; C.innerHTML = `<div class="msg">Erreur : ${esc(e.message)}</div>` + (navigator.onLine && !(jeton && jetonValide(jeton)) ? BT_RECO : ''); }
 }
@@ -987,7 +1024,7 @@ const LIVRES = {
 const sansAccent = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 function carteLivre(k){
   const L = LIVRES[k];
-  return `<button class="livre" style="--c:var(${L.c})" onclick="location.hash='${k==='livret' ? '#pharmaco' : '#livre/' + k}'"><span class="dos"></span><span class="pi">${ico(L.i)}</span><span class="tx"><b>${esc(L.court)}</b><small>${esc(L.d)}</small></span></button>`;
+  return `<button class="livre" style="--c:var(${L.c})" onclick="location.hash='${k==='livret' ? '#pharmaco' : k==='carnet' ? '#carnet' : '#livre/' + k}'"><span class="dos"></span><span class="pi">${ico(L.i)}</span><span class="tx"><b>${esc(L.court)}</b><small>${esc(L.d)}</small></span></button>`;
 }
 
 // Fichiers mis en cache sur le téléphone (IndexedDB), effacés à la déconnexion
@@ -1323,6 +1360,95 @@ function phFiche(C, d, id){
     </div>
     <button class="bouton-plein" onclick="location.hash='#livre/livret/${f.page}'">Voir la page d'origine du livret (p. ${f.page - 3})</button>
     <div class="ph-src ph-avert">Cette fiche est un aide-mémoire établi à partir du livret de pharmacologie élaboré et enrichi par les promotions successives d'étudiants IADE. Elle rappelle des connaissances que tout IADE se doit de maîtriser et ne se substitue ni au RCP, ni aux protocoles du service, ni au jugement clinique. Son auteur ne saurait être tenu responsable d'éventuelles erreurs ou omissions.</div>`;
+}
+
+// ---------- Carnet magique en fiches : chaque chapitre du carnet, texte et tableaux repris mot pour mot (19/12/2026) ----------
+const CM = { data:null, g:null };
+const CM_FICHIER = /^Fiches carnet magique/i;
+const CM_COUL = { 'Terrain patient':'66,165,245', 'Chirurgie':'239,83,80', 'Positions':'255,167,38', 'Pharmacologie':'102,187,106', 'ALR, transfusion, biologie':'171,71,188' };
+const cmCoul = g => CM_COUL[g] || '144,164,174';
+async function cmCharger(){
+  if(CM.data) return CM.data;
+  const g = localStorage.getItem('cm_fiches');
+  const liste = await api('dossier', 'protocoles').catch(() => null);
+  const f = liste && liste.fichiers.find(x => CM_FICHIER.test(x.nom));
+  if(g){ try{ const o = JSON.parse(g); if(!f || o.cle === f.id + '|' + f.modifie) return (CM.data = o.d); }catch(e){} }
+  if(!f) throw new Error('fiches absentes du Drive');
+  const r = await api('fichier', f.id);
+  const d = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(r.base64), c => c.charCodeAt(0))));
+  try{ localStorage.setItem('cm_fiches', JSON.stringify({ cle: f.id + '|' + f.modifie, d })); }catch(e){}
+  return (CM.data = d);
+}
+function cmBlocs(B, hid){
+  let h = '', ul = false;
+  for(const b of B || []){
+    const c = b.c ? ` class="c-${b.c}"` : '';
+    if(b.k === 'li'){ if(!ul){ h += '<ul>'; ul = true; } h += `<li${c}>${esc(b.t)}</li>`; continue; }
+    if(ul){ h += '</ul>'; ul = false; }
+    if(b.k === 'h') h += `<div class="cm-h"${hid ? ` id="${hid()}"` : ''}>${esc(b.t)}</div>`;
+    else if(/^PPP\s*:/.test(b.t)) h += `<div class="cm-def"><b>Définition (PPP)</b>${esc(b.t.replace(/^PPP\s*:\s*/, ''))}</div>`;
+    else h += `<p${c}>${esc(b.t)}</p>`;
+  }
+  return h + (ul ? '</ul>' : '');
+}
+function cmGrille(g){
+  const rows = {}; g.cells.forEach(c => (rows[c.r] = rows[c.r] || []).push(c));
+  return `<div class="cm-grille"><table>${Object.keys(rows).sort((a, b) => a - b).map(r => `<tr>${rows[r].sort((a, b) => a.c - b.c).map(c => `<td${c.cs > 1 ? ` colspan="${c.cs}"` : ''}${c.rs > 1 ? ` rowspan="${c.rs}"` : ''}><div class="cm-cel">${cmBlocs(c.blocs)}</div></td>`).join('')}</tr>`).join('')}</table></div>`;
+}
+function cmCrc(x){
+  return `<div class="cm-crc">${x.suite ? '' : '<div class="ent"><span class="k-co">Conséquences</span><span class="k-ri">Risques</span></div>'}${x.lignes.map(([co, ri, ca]) =>
+    `<div class="rg"><div class="co">${cmBlocs(co)}</div><div class="ri">${cmBlocs(ri)}</div>${ca && ca.length ? `<div class="ca">${cmBlocs(ca)}</div>` : ''}</div>`).join('')}</div>`;
+}
+const cmTexte = f => sansAccent(f.titre + ' ' + f.groupe);
+async function vueCarnet(C, id){
+  C.innerHTML = CHARGE;
+  const d = await cmCharger();
+  if(id) return cmFiche(C, d, id);
+  barre('Carnet magique', d.fiches.length + ' fiches d\'anesthésie', true);
+  const groupes = [...new Set(d.fiches.map(f => f.groupe))];
+  C.innerHTML = `<div class="recherche"><input id="q-cm" type="search" placeholder="Terrain, chirurgie, produit, mot du texte…" autocomplete="off"></div>
+    <div class="ph-chips"><button data-g="" class="${CM.g ? '' : 'on'}" style="--fc:154,165,177">Tous</button>${groupes.map(g => `<button data-g="${esc(g)}" class="${CM.g === g ? 'on' : ''}" style="--fc:${cmCoul(g)}">${esc(g)}</button>`).join('')}</div>
+    <div id="cm-res"></div>
+    <button class="bouton-plein" onclick="location.hash='#livre/carnet'">Ouvrir le carnet PDF d'origine</button>
+    <div class="ph-src">${esc(d.source)}</div>`;
+  const rendre = () => {
+    const q = sansAccent($('#q-cm').value.trim());
+    let l = d.fiches.filter(f => !CM.g || f.groupe === CM.g), parTexte = [];
+    if(q){ const n = l.filter(f => cmTexte(f).includes(q)); parTexte = q.length >= 3 ? l.filter(f => !n.includes(f) && sansAccent(JSON.stringify(f.contenu)).includes(q)) : []; l = n; }
+    const carte = f => `<button class="cm-carte" style="--fc:${cmCoul(f.groupe)}" onclick="location.hash='#carnet/${f.id}'"><b>${esc(f.titre)}</b><small>${esc(f.groupe)}</small></button>`;
+    let h = '';
+    if(!q && !CM.g){ groupes.forEach(g => { h += `<div class="rub" style="margin-top:12px">${esc(g)}</div><div class="cm-liste">${l.filter(f => f.groupe === g).map(carte).join('')}</div>`; }); }
+    else h = (l.length ? `<div class="cm-liste">${l.map(carte).join('')}</div>` : '') + (parTexte.length ? `<div class="rub" style="margin-top:12px">Cité dans le texte</div><div class="cm-liste">${parTexte.map(carte).join('')}</div>` : '') + (!l.length && !parTexte.length ? '<div class="vide">Aucune fiche.</div>' : '');
+    $('#cm-res').innerHTML = h;
+  };
+  C.querySelectorAll('.ph-chips button').forEach(b => b.onclick = () => { CM.g = b.dataset.g || null; C.querySelectorAll('.ph-chips button').forEach(x => x.classList.toggle('on', x === b)); rendre(); });
+  $('#q-cm').oninput = rendre; rendre();
+}
+function cmFiche(C, d, id){
+  const i = d.fiches.findIndex(f => f.id === id); if(i < 0){ location.hash = '#carnet'; return; }
+  const f = d.fiches[i], fc = cmCoul(f.groupe), prec = d.fiches[i-1], suiv = d.fiches[i+1];
+  barre(f.titre, 'Carnet magique · ' + f.groupe, true);
+  let n = 0; const ancres = [];
+  // intertitres hors tableaux = sommaire cliquable
+  const corps = f.contenu.map(x => {
+    if(x.type === 'texte') return `<div class="cm-txt">${cmBlocs(x.blocs, () => { const a = 'cm-a' + (n++); return a; })}</div>`;
+    if(x.type === 'crc') return cmCrc(x);
+    return cmGrille(x);
+  }).join('');
+  f.contenu.forEach(x => { if(x.type === 'texte') x.blocs.forEach(b => { if(b.k === 'h' && b.t.length > 3) ancres.push(b.t); }); });
+  C.innerHTML = `<div style="--fc:${fc}">
+    <div class="cm-tete"><div class="fam">${esc(f.groupe)}</div><h1>${esc(f.titre)}</h1></div>
+    ${ancres.length > 1 ? `<div class="ph-nav">${ancres.map((t, k) => `<button data-a="${k}">${esc(t.replace(/\s*:$/, ''))}</button>`).join('')}</div>` : ''}
+    ${corps}
+    <div class="ph-bas">
+      ${prec ? `<button onclick="location.hash='#carnet/${prec.id}'">‹ ${esc(prec.titre)}</button>` : '<span></span>'}
+      ${suiv ? `<button onclick="location.hash='#carnet/${suiv.id}'">${esc(suiv.titre)} ›</button>` : '<span></span>'}
+    </div>
+    <button class="bouton-plein" onclick="location.hash='#livre/carnet/${f.page}'">Voir les pages d'origine du carnet (p. ${f.page}${f.pfin > f.page ? '–' + f.pfin : ''})</button>
+    <div class="ph-src ph-avert">Cette fiche reprend le Carnet magique d'anesthésie (Camille Foulon et Jennifer Sariak). Elle rappelle des connaissances que tout IADE se doit de maîtriser et ne se substitue ni au RCP, ni aux protocoles du service, ni au jugement clinique. Son auteur ne saurait être tenu responsable d'éventuelles erreurs ou omissions.</div></div>`;
+  // les ids des intertitres suivent l'ordre du texte : on relie les boutons aux titres de plus de 3 lettres
+  const hs = [...C.querySelectorAll('.cm-txt .cm-h')].filter(e => e.textContent.trim().length > 3);
+  C.querySelectorAll('.ph-nav button').forEach(b => b.onclick = () => { const e = hs[+b.dataset.a]; if(e) window.scrollTo({ top: e.getBoundingClientRect().top + scrollY - 110, behavior:'smooth' }); });
 }
 
 // ===== Refonte « poste d'anesthésie » (19/12/2026) : horloge du bandeau, statut du jour, mode nuit, page Urgence =====
