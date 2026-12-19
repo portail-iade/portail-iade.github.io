@@ -372,7 +372,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-43';
+const VERSION = '2026-12-19-44';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -612,6 +612,8 @@ async function vueAccueil(C){
     <h2>Outils</h2>
     <div class="liste-outils">
       ${outil('--rouge','seringue','Médicaments d\'urgence','Guide pratique','#page/medicaments')}
+      ${outil('--sarcelle','seringue','Protocole de coopération Midline','Brouillon v0.3, en cours de validation','#livre/protocole/1')}
+      ${outil('--sarcelle','doc','Trame Midline','Trame du protocole remplie (v0.3)','#livre/trame/1')}
       ${outil('--violet','doc','Protocoles','Procédures du service','#dossier/protocoles')}
       ${outil('--bleu','cal','Feuilles de planning','Photos semaine, mois, année','#dossier/planning')}
       ${outil('--sarcelle','lien','Fiches pratiques','SFAR, Vidal…','#liens')}
@@ -845,6 +847,8 @@ const CARNET_IDX = [["Alcoolique", "Terrain patient", 5], ["Allergie", "Terrain 
 const LIVRES = {
   livret: { re:/^Livret de pharmacologie/i, t:'Livret de pharmacologie', court:'Pharmacologie', d:'50 médicaments de l\'anesthésie', c:'--vert', i:'pilule',
             cherche:'Médicament ou molécule…', idx: () => LIVRET_IDX.map(([m, dci, p]) => ({ t:m, s:dci, p, g:m[0].toUpperCase().replace('É','E') })) },
+  protocole: { re:/^Protocole de coop[ée]ration Midline/i, t:'Protocole de coopération Midline', court:'Protocole Midline', d:'', c:'--sarcelle', i:'doc', cherche:'', idx: () => [] },
+  trame: { re:/^Trame Midline/i, t:'Trame Midline', court:'Trame Midline', d:'', c:'--sarcelle', i:'doc', cherche:'', idx: () => [] },
   carnet: { re:/^Carnet magique/i, t:'Carnet magique d\'anesthésie', court:'Carnet magique', d:'Terrains, chirurgies, pharmaco, ALR', c:'--violet', i:'livre',
             cherche:'Terrain, chirurgie, produit…', idx: () => CARNET_IDX.map(([t, g, p]) => ({ t, s:'', p, g })) },
 };
