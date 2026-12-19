@@ -543,7 +543,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-97';
+const VERSION = '2026-12-19-98';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -1471,7 +1471,7 @@ const GUIDE = [
  ['--rouge', 'coeur', 'Urgence et arrêt cardiaque', `
   <p>Le bouton rouge du bas ouvre la page <b>Urgence</b> : arrêt cardiaque (chrono, chocs, adrénaline, dictée au micro), aides cognitives SFAR, médicaments d'urgence, calcul des doses, numéros utiles.</p>
   <p>La page Arrêt cardiaque suit les recommandations ERC 2021 et les aides cognitives SFAR ; elle reste un <b>outil d'aide</b> et doit être validée par un médecin anesthésiste.</p>`],
- ['--violet', 'livre', 'Aides cognitives SFAR (ACAR)', `
+ ['--violet', 'livre', 'ACAR SFAR — aides cognitives', `
   <p><b>D'où ça vient :</b> les 52 fiches « gestion de crise » publiées par la <b>SFAR</b> sur sfar.org (bloc adulte et enfant, salle de naissance, réanimation, SSPI, trauma), recopiées telles quelles.</p>
   <ul><li><b>Recherche</b> par mot ou au <b>micro</b>, dans les titres et dans le texte des fiches.</li>
   <li><b>Mise à jour :</b> chaque matin (5h20) le site de la SFAR est vérifié ; une nouvelle fiche est ajoutée toute seule avec l'étiquette « Nouveau ». Le 1er du mois, toutes les fiches sont recomparées pour repérer celles qui ont changé.</li>
@@ -1507,7 +1507,7 @@ const GUIDE = [
 ];
 function vueGuide(C){
   barre('Mode d\'emploi', 'Comment fonctionne le portail', true);
-  C.innerHTML = `<div class="ph-nav">${GUIDE.map((g, k) => `<button onclick="const e=document.getElementById('gd${k}');e.open=true;e.scrollIntoView({behavior:'smooth'})">${esc(g[2].split(' (')[0])}</button>`).join('')}</div>`
+  C.innerHTML = `<div class="ph-nav">${GUIDE.map((g, k) => `<button onclick="const e=document.getElementById('gd${k}');e.open=true;e.scrollIntoView({behavior:'smooth'})">${esc(g[2].split(' (')[0].split(' — ')[0])}</button>`).join('')}</div>`
     + GUIDE.map(([c, i, t, h], k) => `<details class="ph-sec" id="gd${k}" style="--sc:var(${c})"${k ? '' : ' open'}><summary><span class="ic">${ico(i)}</span>${esc(t)}</summary><div class="ph-corps">${h}</div></details>`).join('')
     + `<div class="rub" style="margin-top:14px">Mises à jour automatiques</div>
     <div class="ph-table gd-table"><table><tr><td>Chaque matin 5h</td><td>Pages antibio / doses / médicaments si elles ont changé</td></tr><tr><td>Chaque matin 5h20</td><td>Nouvelles fiches ACAR de la SFAR</td></tr><tr><td>Chaque matin 5h35</td><td>Nouvelles recommandations SFAR</td></tr><tr><td>Chaque jour 9h</td><td>Veille de la RFE antibioprophylaxie</td></tr><tr><td>Le 1er du mois</td><td>Contrôle complet des fiches ACAR et des recommandations</td></tr><tr><td>À chaque nouvelle feuille</td><td>Lecture du planning de la semaine</td></tr></table></div>`;
@@ -1606,7 +1606,7 @@ async function vueSfar(C, id){
   C.innerHTML = CHARGE;
   const d = await acCharger();
   if(id){ const f = d.fiches.find(x => x.id === id); if(!f){ location.hash = '#sfar'; return; } return lecteurLivre(C, acLivre(f), 1, '#sfar/' + id); }
-  barre('Aides cognitives SFAR', d.fiches.length + ' fiches ACAR', true);
+  barre('ACAR SFAR — aides cognitives', d.fiches.length + ' fiches', true);
   const Reco = window.SpeechRecognition || window.webkitSpeechRecognition;
   const rubs = Object.keys(AC_RUB).filter(r => d.fiches.some(f => f.rubriques.includes(r)));
   const datesAjout = d.fiches.map(f => f.ajout).sort(), premier = datesAjout[0];
@@ -1759,7 +1759,7 @@ async function vueUrgence(C){
   const SFAR = 'https://sfar.org/espace-professionel-anesthesiste-reanimateur/outils-professionnels/boite-a-outils/aides-cognitives-en-anesthesie-reanimation/';
   C.innerHTML = `
     <a class="urg-gros" style="--c:255,107,107" href="#acar">${ico('coeur')}<span><b>Arrêt cardiaque</b><small>Chronos, chocs, adrénaline, journal</small></span></a>
-    <a class="urg-gros" style="--c:125,249,255" href="#sfar">${ico('livre')}<span><b>Aides cognitives SFAR</b><small>Toutes les fiches ACAR, recherche par mot ou au micro</small></span></a>
+    <a class="urg-gros" style="--c:125,249,255" href="#sfar">${ico('livre')}<span><b>ACAR SFAR — aides cognitives</b><small>Toutes les fiches, recherche par mot ou au micro</small></span></a>
     <a class="urg-gros" style="--c:255,213,79" href="#page/medicaments">${ico('seringue')}<span><b>Médicaments d'urgence</b><small>Guide pratique</small></span></a>
     <a class="urg-gros" style="--c:105,240,174" href="#page/doses">${ico('calc')}<span><b>Calcul des doses</b><small>Au poids</small></span></a>
     <h2>Numéros d'urgence</h2><div id="urg-nums">${CHARGE}</div>`;
@@ -1919,7 +1919,7 @@ async function vueLiens(C){
     if(x['Rubrique'] !== rub){ rub = x['Rubrique']; html += `<div class="rub">${esc(rub)}</div>`; }
     // les aides cognitives de la SFAR s'ouvrent dans le portail (fiches gardées, recherche, micro) — 19/12/2026
     if(/^https:\/\/sfar\.org\/?$/i.test(x['URL'])){ if(x['Rubrique'] !== rub){ rub = x['Rubrique']; html += `<div class="rub">${esc(rub)}</div>`; } html += `<a class="carte" style="margin-bottom:8px;text-decoration:none;color:inherit" href="#recos"><div class="ic" style="--c:var(--bleu)">${ico('doc')}</div><div><div class="t">Recommandations SFAR</div><div class="d">RFE, RPP : recherche par mot ou au micro</div></div></a>`; }
-    if(/aides-cognitives-en-anesthesie-reanimation/i.test(x['URL'])){ html += `<a class="carte" style="margin-bottom:8px;text-decoration:none;color:inherit" href="#sfar"><div class="ic" style="--c:var(--rouge)">${ico('livre')}</div><div><div class="t">${esc(x['Titre'])}</div><div class="d">Toutes les fiches ACAR dans le portail · recherche et micro</div></div></a>`; continue; }
+    if(/aides-cognitives-en-anesthesie-reanimation/i.test(x['URL'])){ html += `<a class="carte" style="margin-bottom:8px;text-decoration:none;color:inherit" href="#sfar"><div class="ic" style="--c:var(--rouge)">${ico('livre')}</div><div><div class="t">ACAR SFAR — aides cognitives</div><div class="d">Toutes les fiches ACAR dans le portail · recherche et micro</div></div></a>`; continue; }
     html += `<a class="carte lien-ext" style="margin-bottom:8px" href="${esc(x['URL'])}" target="_blank" rel="noopener"><div class="ic" style="--c:var(--sarcelle)">↗</div><div><div class="t">${esc(x['Titre'])}</div>${x['Description']?`<div class="d">${esc(x['Description'])}</div>`:''}</div></a>`;
   }
   C.innerHTML = html || '<div class="vide">Aucun lien.</div>';
