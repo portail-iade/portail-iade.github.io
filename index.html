@@ -272,7 +272,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-11';
+const VERSION = '2026-12-19-12';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -520,6 +520,7 @@ function horairesTexte(x){
   if(x.decale) return '';   // horaire décalé : seul le début est affiché (dans le titre du poste)
   if(x.horaire){ const h = x.horaire.replace(/\s*\/\s*/,' → '); return estLong(x) ? h.replace(/(\d{1,2})h(\d{2})?\s*$/i, (m,a,b) => { const t = +a*60 + (+b||0) - 10; return Math.floor(t/60) + 'h' + String(t%60).padStart(2,'0'); }) : h; }
   if(/sspi/i.test(x.sect)) return 'Journée de 9h22';
+  if(x.debut){ const [h,m] = x.debut.split('h').map(Number), t = h*60 + (m||0) + (estLong(x) ? 552 : 442); return `${x.debut} → ${Math.floor(t/60)}h${String(t%60).padStart(2,'0')}`; }
   return estLong(x) ? '7h30 → 16h42 ou 8h → 17h12' : '7h30 → 14h52 ou 8h → 15h22';
 }
 
@@ -910,14 +911,23 @@ function postesDuJour(p, j){
   for(const s of p.secteurs||[]) for(const l of s.lignes||[]) if(l.date===j) for(const x of l.postes||[]) r.push({sect:s.nom, ...x, note:l.note, salles:l.salles});
   for(const h of p.horaires||[]) for(const l of h.lignes||[]) if(l.date===j && l.initiales) r.push({sect:h.nom, initiales:l.initiales, role:'IADE', horaire:null, decale:true});
   for(const w of p.week_end||[]) if(w.date===j) for(const [k,lib] of [['garde','Garde'],['nuit','Nuit'],['astreinte_jour','Astreinte jour'],['astreinte_nuit','Astreinte nuit']]) if(w[k]) r.push({sect:lib, initiales:w[k], role:'IADE', horaire:null, decale:true});
+  // Règles de Laurent (19/12/2026) :
+  // - case BLEUE (pédiatrie) : la couleur jaune est masquée ; si la même personne est en jaune un autre jour
+  //   de la semaine dans ce bloc, elle est aussi en 9h22 ce jour-là ;
+  // - Bloc viscéral : 2 cases démarrent à 7h30, les autres à 8h ; s'il n'y a que 2 IADE ce jour-là, les deux sont à 7h30.
+  for(const x of r){
+    if(x.decale || x.role==='AS') continue;
+    if(x.surlignage==='bleu' && (p.secteurs||[]).some(s=>s.nom===x.sect && (s.lignes||[]).some(l=>l.date!==j && (l.postes||[]).some(y=>y.initiales===x.initiales && y.surlignage==='jaune')))) x.long = true;
+    if(/visc/i.test(x.sect) && !x.horaire && r.filter(y=>y.sect===x.sect && !y.decale && y.role!=='AS' && !y.horaire).length <= 2) x.debut = '7h30';
+  }
   return r;
 }
 // horaires décalés : on n'affiche que le début ; « 14h » sur la feuille = 14h10 en réalité (19/12/2026)
 function corriger14(t){ return /^14h$/i.test(t) ? '14h10' : t.toLowerCase(); }
 function libDecale(sect){ const m = String(sect).match(/^\s*(\d{1,2}h\d*)/i); return m ? corriger14(m[1]) : sect; }
 // journée de 9h22 : case jaune, SSPI viscéral, ou SSPI ortho (colonne « IADE 9h/18h22 » du tableau Bloc ORTHO)
-function estLong(x){ if(x.decale) return /^\s*(11h30|12h)/i.test(x.sect); return x.role!=='AS' && (x.surlignage==='jaune' || /sspi/i.test(x.sect) || (/ortho/i.test(x.sect) && !!x.horaire)); } // 11h30 et 12h = 9h22 aussi
-function duree(x){ if(x.decale || x.role==='AS') return ''; if(/sspi/i.test(x.sect)) return '9h22'; if(x.surlignage==='jaune') return '9h22'; if(x.horaire) return ''; return '7h22'; } // SSPI (viscéral et ortho) = toujours 9h22, matin ou soir
+function estLong(x){ if(x.decale) return /^\s*(11h30|12h)/i.test(x.sect); return x.role!=='AS' && (x.surlignage==='jaune' || x.long || /sspi/i.test(x.sect) || (/ortho/i.test(x.sect) && !!x.horaire)); } // 11h30 et 12h = 9h22 aussi
+function duree(x){ if(x.decale || x.role==='AS') return ''; if(/sspi/i.test(x.sect)) return '9h22'; if(x.surlignage==='jaune' || x.long) return '9h22'; if(x.horaire) return ''; return '7h22'; } // SSPI (viscéral et ortho) = toujours 9h22, matin ou soir
 function enRepos(p, j, ini){ const r=(p.repos||[]).find(x=>x.date===j); return !!(r && r.initiales.includes(ini)); }
 function toutesInitiales(p){ const s=new Set(); semaineJours(p).forEach(j=>postesDuJour(p,j).forEach(x=>x.role!=='AS'&&s.add(x.initiales))); (p.repos||[]).forEach(r=>r.initiales.forEach(i=>s.add(i))); return [...s].filter(Boolean).sort(); }
 
@@ -956,7 +966,7 @@ async function vuePlanning(C){
         const x = mes[0]; sc = coul(x.sect);
         titre = mes.map(m=>m.decale?libDecale(m.sect):m.sect).join(' + ');
         const coll = postesDuJour(p,j).filter(y=>y.sect===x.sect && y.initiales!==ini).map(y=>y.initiales);
-        detail = [x.horaire, duree(x) ? (/sspi/i.test(x.sect) ? 'journée de 9h22' : duree(x)==='9h22' ? '9h22 : 7h30→16h42 ou 8h→17h12' : '7h22 : 7h30→14h52 ou 8h→15h22') : '', x.surlignage==='bleu' ? 'pédiatrie' : '', x.note, coll.length?'avec '+coll.join(', '):''].filter(Boolean).join(' · ');
+        detail = [x.horaire, duree(x) ? (/sspi/i.test(x.sect) ? 'journée de 9h22' : x.debut ? duree(x) + ' : ' + horairesTexte(x) : duree(x)==='9h22' ? '9h22 : 7h30→16h42 ou 8h→17h12' : '7h22 : 7h30→14h52 ou 8h→15h22') : '', x.surlignage==='bleu' ? 'pédiatrie' : '', x.note, coll.length?'avec '+coll.join(', '):''].filter(Boolean).join(' · ');
       } else if(enRepos(p,j,ini)){ titre='Repos'; detail=''; sc='102,187,106'; }
       else if(mj){ titre=mj.texte; detail=''; sc='255,179,0'; }
       else { titre='—'; detail='Rien sur ta ligne ce jour-là'; sc='60,66,76'; }
@@ -965,7 +975,7 @@ async function vuePlanning(C){
   } else {
     const barreJ = `<div class="jours">${jours.map(j=>{ const d=dloc(j); const moi=postesDuJour(p,j).some(x=>x.initiales===ini); return `<button class="${j===PL.jour?'on':''} ${j===auj?'auj':''} ${moi?'moi':''}" onclick="PL.jour='${j}';afficher()"><small>${JS[d.getDay()]}</small><b>${d.getDate()}</b></button>`; }).join('')}</div>`;
     const j = PL.jour, tous = postesDuJour(p,j);
-    const puce = x => { const s=[x.role==='AS'?'AS':'', x.horaire, duree(x), x.surlignage==='bleu'?'pédia':''].filter(Boolean).join(' · '); return `<span class="pu ${x.role==='AS'?'as':''} ${estLong(x)?'jaune':''} ${x.surlignage==='bleu'?'pedia':''} ${x.initiales===ini?'moi':''} ${x.initiales===PL.vu?'vu':''}" onclick="PL.vu=PL.vu==='${esc(x.initiales)}'?null:'${esc(x.initiales)}';afficher()">${esc(x.initiales)}${s?`<small>${esc(s)}</small>`:''}</span>`; };
+    const puce = x => { const s=[x.role==='AS'?'AS':'', x.horaire, x.debut, duree(x), x.surlignage==='bleu'?'pédia':''].filter(Boolean).join(' · '); return `<span class="pu ${x.role==='AS'?'as':''} ${estLong(x)?'jaune':''} ${x.surlignage==='bleu'?'pedia':''} ${x.initiales===ini?'moi':''} ${x.initiales===PL.vu?'vu':''}" onclick="PL.vu=PL.vu==='${esc(x.initiales)}'?null:'${esc(x.initiales)}';afficher()">${esc(x.initiales)}${s?`<small>${esc(s)}</small>`:''}</span>`; };
     const mj=(p.mention_jour||[]).find(x=>x.date===j);
     let h = mj?`<div class="alerte-note">${esc(mj.texte)}</div>`:'';
     const dd = dloc(j), jj = String(dd.getDate()).padStart(2,'0')+'/'+String(dd.getMonth()+1).padStart(2,'0');
