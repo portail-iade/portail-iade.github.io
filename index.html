@@ -542,7 +542,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-81';
+const VERSION = '2026-12-19-82';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -2021,9 +2021,12 @@ async function vuePlanning(C){
     (p.notes||[]).filter(n=>n.includes(jj)||n.includes(String(dd.getDate())+'/')).forEach(n=> h += `<div class="alerte-note">${esc(n)}</div>`);
     const blocs = {}; tous.filter(x=>!x.decale).forEach(x=>(blocs[x.sect]=blocs[x.sect]||[]).push(x));
     for(const s of p.secteurs||[]){
-      const l=(s.lignes||[]).find(x=>x.date===j); const ps=blocs[s.nom]||[];
-      if(!ps.length && !(l&&l.note)) continue;
+      const l=(s.lignes||[]).find(x=>x.date===j); const tousS=blocs[s.nom]||[];
+      // ortho et ORL/OPH : l'IADE de la colonne à horaire (9h/18h22, 8h/17h22…) est en SSPI → bloc « SSPI » juste dessous, comme la SSPI BOV sous le viscéral (19/12/2026)
+      const aSspi = /ortho|orl|oph/i.test(s.nom), sspi = aSspi ? tousS.filter(x => x.role !== 'AS' && x.horaire) : [], ps = tousS.filter(x => !sspi.includes(x));
+      if(!tousS.length && !(l&&l.note)) continue;
       h += `<div class="sect" style="--sc:${coul(s.nom)}"><h3>${esc(s.nom)}${l&&l.salles?`<small>${esc(texteSalles(l.salles))}</small>`:''}</h3><div class="puces">${ps.map(puce).join('')||'<span class="nt">Personne</span>'}</div>${l&&l.note?`<div class="nt">${esc(l.note)}</div>`:''}</div>`;
+      if(sspi.length) h += `<div class="sect" style="--sc:${coul('SSPI')}"><h3>SSPI ${esc(s.nom.replace(/^\s*bloc\s*/i, ''))}</h3><div class="puces">${sspi.map(puce).join('')}</div></div>`;
     }
     const dec = tous.filter(x=>x.decale);
     if(dec.length) h += `<div class="sect" style="--sc:77,208,225"><h3>Horaires décalés · gardes</h3><div class="puces">${dec.map(x=>`<span class="pu ${estLong(x)?'jaune':''} ${x.initiales===ini?'moi':''} ${x.initiales===PL.vu?'vu':''}" style="--sc:${coul(x.sect)}" onclick="PL.vu=PL.vu==='${esc(x.initiales)}'?null:'${esc(x.initiales)}';afficher()">${esc(x.initiales)}<small>${esc(libDecale(x.sect))}</small></span>`).join('')}</div></div>`;
