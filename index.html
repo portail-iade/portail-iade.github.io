@@ -526,7 +526,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-74';
+const VERSION = '2026-12-19-75';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -1748,6 +1748,8 @@ async function vueLiens(C){
   for(const x of d.lignes){
     if(!/^https:\/\//.test(x['URL'])) continue;
     if(x['Rubrique'] !== rub){ rub = x['Rubrique']; html += `<div class="rub">${esc(rub)}</div>`; }
+    // les aides cognitives de la SFAR s'ouvrent dans le portail (fiches gardées, recherche, micro) — 19/12/2026
+    if(/aides-cognitives-en-anesthesie-reanimation/i.test(x['URL'])){ html += `<a class="carte" style="margin-bottom:8px;text-decoration:none;color:inherit" href="#sfar"><div class="ic" style="--c:var(--rouge)">${ico('livre')}</div><div><div class="t">${esc(x['Titre'])}</div><div class="d">Toutes les fiches ACAR dans le portail · recherche et micro</div></div></a>`; continue; }
     html += `<a class="carte lien-ext" style="margin-bottom:8px" href="${esc(x['URL'])}" target="_blank" rel="noopener"><div class="ic" style="--c:var(--sarcelle)">↗</div><div><div class="t">${esc(x['Titre'])}</div>${x['Description']?`<div class="d">${esc(x['Description'])}</div>`:''}</div></a>`;
   }
   C.innerHTML = html || '<div class="vide">Aucun lien.</div>';
