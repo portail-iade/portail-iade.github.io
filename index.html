@@ -266,7 +266,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-3';
+const VERSION = '2026-12-19-4';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -297,19 +297,20 @@ const IC = {
   annonce:'<path d="M4 10v4a1 1 0 0 0 1 1h2l6 4.5v-15L7 9H5a1 1 0 0 0-1 1zM17 9a3.5 3.5 0 0 1 0 6M19.5 6.5a7 7 0 0 1 0 11"/>',
 };
 const ico = (n, cls) => `<svg class="ico ${cls||''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
-let jeton = sessionStorage.getItem('jeton') || '';
+let jeton = localStorage.getItem('session') || sessionStorage.getItem('jeton') || '';   // session longue (30 j) si le serveur l'a donnée
 // connexion « pleine page » (secours iPhone/Safari quand la fenêtre Google reste blanche) : retour avec #id_token=…
 (function(){
   if(!/[#&]id_token=/.test(location.hash)) return;
   const q = new URLSearchParams(location.hash.slice(1)); const t = q.get('id_token');
   try{ const p = JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
-    if(p.nonce && p.nonce === sessionStorage.getItem('nonce')){ jeton = t; sessionStorage.setItem('jeton', t); } }catch(e){}
-  sessionStorage.removeItem('nonce'); history.replaceState(null, '', location.pathname + location.search);
+    if(p.nonce && (p.nonce === sessionStorage.getItem('nonce') || p.nonce === localStorage.getItem('nonce'))){ jeton = t; sessionStorage.setItem('jeton', t); } }catch(e){}
+  sessionStorage.removeItem('nonce'); localStorage.removeItem('nonce'); history.replaceState(null, '', location.pathname + location.search);
 })();
 function connexionPleinePage(){
   const n = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2,'0')).join('');
-  sessionStorage.setItem('nonce', n);
-  location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({ client_id: CLIENT_ID, redirect_uri: location.origin + '/', response_type: 'id_token', scope: 'openid email profile', nonce: n, prompt: 'select_account' });
+  sessionStorage.setItem('nonce', n); localStorage.setItem('nonce', n);
+  const hint = localStorage.getItem('email');
+  location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({ client_id: CLIENT_ID, redirect_uri: location.origin + '/', response_type: 'id_token', scope: 'openid email profile', nonce: n, ...(hint ? { login_hint: hint } : { prompt: 'select_account' }) });
 }
 let moi = null;
 const $ = s => document.querySelector(s);
@@ -317,16 +318,17 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 
 // ---------- Connexion Google ----------
 function jetonValide(j){
+  if(j && j.startsWith('S.')){ try{ const o = JSON.parse(atob(j.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))); return o.x > Date.now()+60000; }catch(e){ return false; } }
   try{ const p = JSON.parse(atob(j.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))); return p.exp*1000 > Date.now()+60000; }catch(e){ return false; }
 }
 function initGoogle(){
   if(!window.google || !google.accounts){ return setTimeout(initGoogle, 200); }
-  google.accounts.id.initialize({ client_id: CLIENT_ID, callback: r => { jeton = r.credential; sessionStorage.setItem('jeton', jeton); demarrer(); }, auto_select: true, cancel_on_tap_outside: false });
+  google.accounts.id.initialize({ client_id: CLIENT_ID, callback: r => { jeton = r.credential; sessionStorage.setItem('jeton', jeton); demarrer(); }, auto_select: true, cancel_on_tap_outside: false, ...(localStorage.getItem('email') ? { login_hint: localStorage.getItem('email') } : {}) });
   google.accounts.id.renderButton($('#gbouton'), { theme:'filled_black', size:'large', shape:'pill', text:'signin_with', locale:'fr' });
   if(!(jeton && jetonValide(jeton))) google.accounts.id.prompt();
 }
 function deconnecter(msg, garderDonnees){
-  jeton=''; moi=null; sessionStorage.removeItem('jeton');
+  jeton=''; moi=null; sessionStorage.removeItem('jeton'); localStorage.removeItem('session');
   if(!garderDonnees){
     Object.keys(localStorage).filter(k => k.startsWith('page_') || k.startsWith('api_')).forEach(k => localStorage.removeItem(k));
     try{ indexedDB.deleteDatabase('portail-livres'); }catch(e){}
@@ -361,6 +363,11 @@ function signalerHorsLigne(t){
   b.classList.remove('cache');
 }
 const BT_RECO = `<button class="bouton-plein" onclick="connexionPleinePage()">Se reconnecter</button>`;
+window.addEventListener('visibilitychange', () => {
+  if(document.hidden) return;
+  const s = localStorage.getItem('session');
+  if(s && s !== jeton && jetonValide(s)){ jeton = s; Object.keys(cacheMem).forEach(k => delete cacheMem[k]); demarrer(); }
+});
 let derniereDemande = 0;
 function demanderJeton(){
   if(!navigator.onLine || !window.google || !google.accounts || Date.now() - derniereDemande < 120000) return;
@@ -388,6 +395,8 @@ async function api(action, id){
     deconnecter('Connexion refusée, réessaie.', true); throw new Error('connexion');
   }
   if(d.erreur) throw new Error(d.detail || d.erreur);
+  if(d.session){ jeton = d.session; localStorage.setItem('session', d.session); sessionStorage.removeItem('jeton'); }
+  if(d.moi && d.moi.email) localStorage.setItem('email', d.moi.email);
   cacheMem[cle] = { t: Date.now(), d };
   garder(action, cle, d);
   return d;
