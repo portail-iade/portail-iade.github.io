@@ -380,7 +380,7 @@ mark.ph{background:rgba(255,213,79,.35);color:inherit;border-radius:3px}
 .urg-gros small{display:block;opacity:.9;font-size:13.5px}
 .urg-num{display:flex;align-items:center;gap:10px;background:var(--carte);border:1px solid var(--ligne);border-left:4px solid rgb(var(--rouge));border-radius:14px;padding:10px 12px;margin-bottom:8px}
 .urg-num .n{flex:1;min-width:0;font-weight:700;font-size:15px}
-.urg-num a{flex:none;font:800 18px ui-monospace,Menlo,monospace;color:#ff8a80;text-decoration:none;padding:6px 10px;border-radius:10px;background:rgba(var(--rouge),.14)}
+.urg-num a{flex:none;font:800 20px ui-monospace,Menlo,monospace;color:#fff;text-decoration:none;padding:4px 6px}
 /* Autonomie O2 + Bourse aux échanges (19/12/2026) */
 .calc-bloc{background:var(--carte);border:1px solid var(--ligne);border-radius:18px;padding:14px;margin-bottom:10px}
 .calc-bloc label{display:block;font-size:13px;color:var(--doux);font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin:0 0 6px}
@@ -478,7 +478,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-63';
+const VERSION = '2026-12-19-64';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -1342,7 +1342,7 @@ async function vueUrgence(C){
     <h2>Numéros d'urgence</h2><div id="urg-nums">${CHARGE}</div>`;
   try{
     const d = await api('annuaire');
-    const l = d.lignes.filter(x => /urgences? vitales?/i.test(x['Rubrique']||'') || /^(Réanimation|Urgences|Labo|Pharmacie distribution|Chambre de garde IADE|MAR SDN.*)$/i.test(x['Nom']||''));
+    const l = d.lignes.filter(x => /urgences? vitales?/i.test(x['Rubrique']||'') || /^(Réanimation|Urgences|Labo|Pharmacie distribution|Chambre de garde IADE|MAR SDN.*|CTS|USCC.*)$/i.test(x['Nom']||''));
     const z = document.getElementById('urg-nums'); if(!z) return;
     z.innerHTML = l.map(x => `<div class="urg-num"><div class="n">${esc(x['Nom'])}</div>${String(x['Numéro']||'').split('/').map(n => n.trim()).filter(Boolean).map(n => `<a href="tel:${esc(n.replace(/\s/g,''))}">${esc(n)}</a>`).join('')}</div>`).join('') || '<div class="vide">Aucun numéro trouvé dans l\'annuaire.</div>';
   }catch(e){ const z = document.getElementById('urg-nums'); if(z) z.innerHTML = `<div class="msg">${esc(e.message)}</div>`; }
