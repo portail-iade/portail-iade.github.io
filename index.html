@@ -307,6 +307,14 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .ph-src{color:var(--doux);font-size:12.5px;text-align:center;margin:12px 0 4px}
 .ph-avert{text-align:justify;border-top:1px solid var(--ligne);padding-top:10px;line-height:1.45}
 mark.ph{background:rgba(255,213,79,.35);color:inherit;border-radius:3px}
+/* Raccourcis de l'accueil : 2 grands boutons (20/12/2026) */
+.rapides2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 4px}
+.rapides2>*{display:flex;align-items:center;gap:12px;padding:13px 12px;border-radius:18px;border:1px solid rgba(var(--c),.5);background:linear-gradient(135deg,rgba(var(--c),.22),rgba(var(--c),.05) 75%,var(--carte));color:var(--txt);text-decoration:none;cursor:pointer;font:inherit;text-align:left}
+.rapides2 .rd{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:rgba(var(--c),.2);color:rgb(var(--c))}
+.rapides2 .rd .ico{width:25px;height:25px}
+.rapides2 .tx{min-width:0}
+.rapides2 b{display:block;font-size:16px;line-height:1.15;hyphens:auto}
+.rapides2 small{display:block;color:var(--doux);font-size:13px;margin-top:2px}
 /* Mode d'emploi (19/12/2026) */
 .gd-i{width:17px;height:17px;flex:none;display:block}
 .gd-table td{text-align:left!important;background:none!important;font-weight:400!important;vertical-align:top}
@@ -544,7 +552,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-102';
+const VERSION = '2026-12-19-103';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -820,12 +828,9 @@ async function accueilRendu(C, garde){
     <div class="entete"><div class="av">${esc(ini2)}</div><div class="tx"><b>Bonjour ${esc(moi.prenom)}</b><small>${date.charAt(0).toUpperCase()+date.slice(1)}</small></div></div>
     <a id="ech-alerte" class="ech-alerte cache" href="#echanges"></a>
     <div id="hero" class="hero" style="--hc:66,165,245" onclick="PL.mode='moi';localStorage.setItem('pl_mode','moi');location.hash='#planning'"><div class="lb">Mon planning</div><div class="gros">…</div></div>
-    <div class="rapides">
-      <button onclick="location.hash='#page/antibioprophylaxie'"><span class="rd" style="--c:var(--vert)">${ico('bouclier')}</span>Antibio&shy;prophylaxie</button>
-      <a href="#acar"><span class="rd" style="--c:var(--rouge)">${ico('coeur')}</span>Arrêt cardiaque</a>
-      <a href="#sfar"><span class="rd" style="--c:var(--violet)">${ico('livre')}</span>ACAR</a>
-      <a href="https://www.vidal.fr/" target="_blank" rel="noopener" onclick="return ouvrirVidal()"><span class="rd" style="--c:var(--sarcelle)">${ico('pilule')}</span>Vidal</a>
-      <button onclick="location.hash='#page/doses'"><span class="rd" style="--c:var(--ambre)">${ico('calc')}</span>Calcul des doses</button>
+    <div class="rapides2">
+      <button onclick="location.hash='#page/antibioprophylaxie'" style="--c:var(--vert)"><span class="rd">${ico('bouclier')}</span><span class="tx"><b>Antibio&shy;prophylaxie</b><small>Par chirurgie</small></span></button>
+      <a href="https://www.vidal.fr/" target="_blank" rel="noopener" onclick="return ouvrirVidal()" style="--c:var(--sarcelle)"><span class="rd">${ico('pilule')}</span><span class="tx"><b>Vidal</b><small>Médicaments</small></span></a>
     </div>
     <h2>Annonces</h2><div id="annonces-dyn"></div><div id="ann-stat">${annStatHTML(d)}</div>
     <h2>Bibliothèque</h2>
@@ -833,7 +838,6 @@ async function accueilRendu(C, garde){
     <h2>Outils</h2>
     <div class="tuiles">
       ${outil('--violet','doc','Protocoles','Procédures du service','#dossier/protocoles')}
-      ${outil('--sarcelle','lien','Fiches pratiques','SFAR, Vidal…','#liens')}
       ${outil('--bleu','cal','Feuilles de planning','Photos semaine, mois, année','#dossier/planning')}
       ${outil('--sarcelle','calc','Autonomie bouteille O2','Pour un transfert','#o2')}
     </div>
@@ -1470,6 +1474,7 @@ const GUIDE = [
   <p>Pour <b>céder ou reprendre un poste</b> : Accueil → Bourse aux échanges. Un collègue répond, l'auteur <b>accepte</b>, et le planning des deux est mis à jour (repos / poste).</p>
   <p>Quand un collègue propose ou cherche un poste, ou répond à ton annonce, un bandeau et la carte « Bourse aux échanges » <b>clignotent</b> sur l'accueil (pas de notification : il faut ouvrir le portail). La validation par le cadre reste nécessaire <b>pour les gardes et les astreintes</b>.</p>`],
  ['--rouge', 'coeur', 'Urgence et arrêt cardiaque', `
+  <p><b>Une seule adresse pour chaque chose :</b> l'urgence est dans le bouton rouge, l'antibioprophylaxie et Vidal en haut de l'accueil, les fiches et recommandations dans la Bibliothèque.</p>
   <p>Le bouton rouge du bas ouvre la page <b>Urgence</b> : arrêt cardiaque (chrono, chocs, adrénaline, dictée au micro), aides cognitives SFAR, médicaments d'urgence, calcul des doses, numéros utiles.</p>
   <p>La page Arrêt cardiaque suit les recommandations ERC 2021 et les aides cognitives SFAR ; elle reste un <b>outil d'aide</b> et doit être validée par un médecin anesthésiste.</p>`],
  ['--violet', 'livre', 'ACAR SFAR — aides cognitives', `
@@ -1486,7 +1491,7 @@ const GUIDE = [
   <ul><li><b>Veille :</b> chaque jour (9h) on vérifie si la RFE a changé (PDF de la SPILF et page de la SFAR).</li>
   <li><b>Mise à jour :</b> jamais automatique — des doses d'antibiotiques sont <b>relues</b> avant d'être changées, puis la page est publiée dans le portail le lendemain matin.</li></ul>`],
  ['--ambre', 'calc', 'Calcul des doses et médicaments d\'urgence', `
-  <p>Calculs à partir du poids saisi, d'après les RCP et les recommandations en vigueur. Ce sont des <b>aides au calcul</b> : la prescription médicale et le protocole du service priment toujours.</p>`],
+  <p>Dans le <b>bouton rouge Urgence</b>. Calculs à partir du poids saisi, d'après les RCP et les recommandations en vigueur. Ce sont des <b>aides au calcul</b> : la prescription médicale et le protocole du service priment toujours.</p>`],
  ['--vert', 'pilule', 'Pharmacologie et Carnet magique', `
   <ul><li><b>Pharmacologie :</b> 50 fiches tirées du <b>livret de pharmacologie</b> élaboré et enrichi par les promotions successives d'étudiants IADE, avec le code couleur des étiquettes de seringue.</li>
   <li><b>Carnet magique :</b> 73 fiches (terrains, chirurgies, positions, pharmaco, ALR, transfusion, biologie) tirées du <b>Carnet magique d'anesthésie</b> de Camille Foulon et Jennifer Sariak.</li></ul>
@@ -1546,6 +1551,7 @@ async function vueRecos(C, id){
   C.innerHTML = `<div class="recherche"><input id="q-rc" type="search" placeholder="Anticoagulants, sepsis, ALR, intubation…" autocomplete="off"${Reco ? ' class="avec-micro"' : ''}>${Reco ? '<button class="micro" id="micro-rc" aria-label="Recherche vocale"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z"/></svg></button>' : ''}</div>
     <div class="ph-chips"><button data-t="" class="${RC.t ? '' : 'on'}" style="--fc:154,165,177">Toutes</button>${themes.map(t => `<button data-t="${esc(t)}" class="${RC.t === t ? 'on' : ''}" style="--fc:66,165,245">${esc(t)}</button>`).join('')}</div>
     <div id="rc-res"></div>
+    <a class="bouton-plein" style="display:block;text-align:center;text-decoration:none" href="https://sfar.org/" target="_blank" rel="noopener" onclick="return rcEnLigne()">Site de la SFAR</a>
     <div class="ph-src">${esc(d.source)} · les documents s'ouvrent sur le site de la SFAR (réseau nécessaire). Liste vérifiée chaque jour (dernière vérification : ${esc(rcDate(String(d.verifie || '').split(' ')[0]))}).</div>`;
   const carte = (r, m) => `<button class="rc-carte" onclick="location.hash='#recos/${r.id}'"><b>${esc(r.titre)}</b><small>${rcAn(r) ? rcAn(r) + ' · ' : ''}${esc(r.themes.join(' · ') || 'SFAR')}${r.docs.length > 1 ? ' · ' + r.docs.length + ' documents' : ''}${r.ajout > premier && Date.now() - new Date(r.ajout) < 60 * 864e5 ? ' · <span class="ac-neuf">Nouveau</span>' : ''}</small>${m ? `<span class="extrait">${rcExtrait(r.texte || '', m)}</span>` : ''}</button>`;
   const rendre = () => {
