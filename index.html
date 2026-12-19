@@ -298,7 +298,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-26';
+const VERSION = '2026-12-19-27';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -957,7 +957,6 @@ function acarMaj(){
     <div class="acar-chronos">
       <div class="acar-chrono"><small>Depuis le début</small><b>${acarHm(n - ACAR.t0)}</b></div>
       <div class="acar-chrono cycle ${cyc <= 0 ? 'alerte' : ''}"><small>${cyc <= 0 ? 'Analyse du rythme !' : 'Cycle de 2 min'}</small><b>${cyc <= 0 ? '-' + acarHm(-cyc) : acarHm(cyc)}</b></div>
-      <div class="acar-chrono" style="grid-column:1/-1;padding:8px"><small>${ACAR.adre1 ? '1re adrénaline donnée après' : 'Avant la 1re adrénaline'}</small><b style="font-size:28px;color:${ACAR.adre1 ? 'rgb(var(--vert))' : '#ff8a80'}">${acarHm((ACAR.adre1 || n) - ACAR.t0)}</b></div>
     </div>
     ${acarConseil()}
     <div class="acar-btns">
