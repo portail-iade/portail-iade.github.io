@@ -307,6 +307,11 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .ph-src{color:var(--doux);font-size:12.5px;text-align:center;margin:12px 0 4px}
 .ph-avert{text-align:justify;border-top:1px solid var(--ligne);padding-top:10px;line-height:1.45}
 mark.ph{background:rgba(255,213,79,.35);color:inherit;border-radius:3px}
+/* Accueil : Outils en lignes comme la Bibliothèque, « À venir » discret (20/12/2026) */
+.bientot{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bientot span{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:14px;border:1px dashed rgba(var(--c),.45);color:var(--doux);opacity:.75}
+.bientot .ico{width:20px;height:20px;flex:none;color:rgb(var(--c))}
+.bientot b{font-size:14px;font-weight:600;line-height:1.2}
 /* Raccourcis de l'accueil : 2 grands boutons (20/12/2026) */
 .rapides2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 4px}
 .rapides2>*{display:flex;align-items:center;gap:12px;padding:13px 12px;border-radius:18px;border:1px solid rgba(var(--c),.5);background:linear-gradient(135deg,rgba(var(--c),.22),rgba(var(--c),.05) 75%,var(--carte));color:var(--txt);text-decoration:none;cursor:pointer;font:inherit;text-align:left}
@@ -552,7 +557,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-103';
+const VERSION = '2026-12-19-104';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -823,6 +828,7 @@ async function accueilRendu(C, garde){
   d.annonces = d.annonces.filter(a => !/^Bienvenue sur le portail/i.test(a['Titre']||'')); // retirée à la demande de Laurent (17/12)
   const date = new Date().toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' });
   const ini2 = mesInitiales();
+  const ligneOutil = (c, i, t, sous, h) => `<button class="livre" style="--c:var(${c})" onclick="location.hash='${h}'"><span class="dos"></span><span class="pi">${ico(i)}</span><span class="tx"><b>${t}</b><small>${sous}</small></span></button>`;
   const outil = (c, i, t, s, h) => `<button class="tuile" style="--c:var(${c})" onclick="location.hash='${h}'"><span class="pi">${ico(i)}</span><span class="tx"><b>${t}</b><small>${s}</small></span></button>`;
   C.innerHTML = `
     <div class="entete"><div class="av">${esc(ini2)}</div><div class="tx"><b>Bonjour ${esc(moi.prenom)}</b><small>${date.charAt(0).toUpperCase()+date.slice(1)}</small></div></div>
@@ -836,14 +842,15 @@ async function accueilRendu(C, garde){
     <h2>Bibliothèque</h2>
     <div class="biblio">${carteLivre('livret')}${carteLivre('carnet')}<button class="livre" style="--c:var(--bleu)" onclick="location.hash='#recos'"><span class="dos"></span><span class="pi">${ico('doc')}</span><span class="tx"><b>Recommandations SFAR</b><small>RFE, RPP : recherche et micro</small></span></button></div>
     <h2>Outils</h2>
-    <div class="tuiles">
-      ${outil('--violet','doc','Protocoles','Procédures du service','#dossier/protocoles')}
-      ${outil('--bleu','cal','Feuilles de planning','Photos semaine, mois, année','#dossier/planning')}
-      ${outil('--sarcelle','calc','Autonomie bouteille O2','Pour un transfert','#o2')}
+    <div class="biblio">
+      ${ligneOutil('--violet','doc','Protocoles','Procédures du service, Midline','#dossier/protocoles')}
+      ${ligneOutil('--bleu','cal','Feuilles de planning','Photos semaine, mois, année','#dossier/planning')}
+      ${ligneOutil('--sarcelle','calc','Autonomie bouteille O2','Pour un transfert','#o2')}
     </div>
-    <div class="tuiles" style="margin-top:10px">
-      <button class="tuile" style="--c:var(--vert);cursor:default" aria-disabled="true"><span class="pi">${ico('cal')}</span><span class="tx"><b>Vacances 2028</b><small>Bientôt</small></span></button>
-      <button class="tuile" style="--c:var(--bleu);cursor:default" aria-disabled="true"><span class="pi">${ico('equipe')}</span><span class="tx"><b>Gardes et astreintes</b><small>Bientôt</small></span></button>
+    <h2>À venir</h2>
+    <div class="bientot">
+      <span style="--c:var(--vert)">${ico('cal')}<b>Vacances 2028</b></span>
+      <span style="--c:var(--bleu)">${ico('equipe')}<b>Gardes et astreintes</b></span>
     </div>
     <a href="#guide" style="display:flex;align-items:center;justify-content:center;gap:6px;margin:18px 0 6px;color:var(--doux);font-size:13.5px;text-decoration:none">${ico('info','gd-i')}<span>Mode d'emploi du portail</span></a>`;
   majHorloge();
