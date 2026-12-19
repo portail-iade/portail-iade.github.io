@@ -543,7 +543,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-98';
+const VERSION = '2026-12-19-99';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -1467,7 +1467,7 @@ const GUIDE = [
   <li>Dans « L'équipe », la SSPI ortho et la SSPI ORL ont leur propre bloc sous leur salle, comme la SSPI BOV sous le viscéral ; les pastilles ne montrent que l'heure de début.</li></ul>`],
  ['--ambre', 'equipe', 'Bourse aux échanges', `
   <p>Pour <b>céder ou reprendre un poste</b> : Accueil → Bourse aux échanges. Un collègue répond, l'auteur <b>accepte</b>, et le planning des deux est mis à jour (repos / poste).</p>
-  <p>Un bandeau clignote sur l'accueil quand un collègue propose un échange. La validation par le cadre reste nécessaire <b>pour les gardes et les astreintes</b>.</p>`],
+  <p>Quand un collègue propose ou cherche un poste, ou répond à ton annonce, un bandeau et la carte « Bourse aux échanges » <b>clignotent</b> sur l'accueil (pas de notification : il faut ouvrir le portail). La validation par le cadre reste nécessaire <b>pour les gardes et les astreintes</b>.</p>`],
  ['--rouge', 'coeur', 'Urgence et arrêt cardiaque', `
   <p>Le bouton rouge du bas ouvre la page <b>Urgence</b> : arrêt cardiaque (chrono, chocs, adrénaline, dictée au micro), aides cognitives SFAR, médicaments d'urgence, calcul des doses, numéros utiles.</p>
   <p>La page Arrêt cardiaque suit les recommandations ERC 2021 et les aides cognitives SFAR ; elle reste un <b>outil d'aide</b> et doit être validée par un médecin anesthésiste.</p>`],
