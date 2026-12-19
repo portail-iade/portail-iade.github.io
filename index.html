@@ -63,7 +63,9 @@ iframe.page{width:100%;border:0;border-radius:16px;background:var(--bg);height:c
 .secours-cx{display:block;margin:0 auto 18px;background:none;border:none;color:rgb(38,198,218);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer}
 .msg{background:rgba(var(--rouge),.14);border:1px solid rgba(var(--rouge),.5);border-radius:14px;padding:12px;margin-top:14px;font-size:15px}
 .charge{color:var(--doux);text-align:center;padding:40px 0}
-.hero-capno{margin:14px 0 6px!important;width:100%!important;max-width:none!important}
+.hero-capno{display:block;width:100%;height:auto;margin:14px 0 6px;overflow:visible}
+.hero-capno .fond{fill:none;stroke:rgba(255,213,79,.16);stroke-width:2;stroke-linejoin:round}
+.hero-capno .trace{fill:none;stroke:#ffd54f;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;filter:drop-shadow(0 0 3px rgba(255,213,79,.8))}
 .charge-capno{display:block;width:200px;max-width:70%;height:auto;margin:30px auto 0;overflow:visible}
 .charge-capno .fond{fill:none;stroke:rgba(255,213,79,.16);stroke-width:2;stroke-linejoin:round}
 .charge-capno .balaye{fill:none;stroke:#ffd54f;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:70 330;animation:balaye 3.2s linear infinite;filter:drop-shadow(0 0 3px rgba(255,213,79,.8))}
@@ -515,7 +517,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-68';
+const VERSION = '2026-12-19-69';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -549,7 +551,7 @@ const IC = {
   boite:'<path d="M3.5 7.5L12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5L12 12l8.5-4.5M12 12v9"/>',
 };
 const ico = (n, cls) => `<svg class="ico ${cls||''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
-const CAPNO_ATTENTE = '<svg class="charge-capno hero-capno" viewBox="0 0 320 44" role="status" aria-label="Chargement"><path class="fond" d="M0 40 H20 L24 12 Q26 8.5 29 8 L52 5 L56 40 H84 L88 12 Q90 8.5 93 8 L116 5 L120 40 H148 L152 12 Q154 8.5 157 8 L180 5 L184 40 H212 L216 12 Q218 8.5 221 8 L244 5 L248 40 H276 L280 12 Q282 8.5 285 8 L308 5 L312 40 H320"/><path class="balaye" pathLength="400" d="M0 40 H20 L24 12 Q26 8.5 29 8 L52 5 L56 40 H84 L88 12 Q90 8.5 93 8 L116 5 L120 40 H148 L152 12 Q154 8.5 157 8 L180 5 L184 40 H212 L216 12 Q218 8.5 221 8 L244 5 L248 40 H276 L280 12 Q282 8.5 285 8 L308 5 L312 40 H320"/></svg>';
+const CAPNO_ATTENTE = '<svg class="hero-capno" viewBox="0 0 320 44" role="status" aria-label="Chargement"><path class="fond" d="M0 40 H20 L24 12 Q26 8.5 29 8 L52 5 L56 40 H84 L88 12 Q90 8.5 93 8 L116 5 L120 40 H148 L152 12 Q154 8.5 157 8 L180 5 L184 40 H212 L216 12 Q218 8.5 221 8 L244 5 L248 40 H276 L280 12 Q282 8.5 285 8 L308 5 L312 40 H320"/><path class="trace" pathLength="100" d="M0 40 H20 L24 12 Q26 8.5 29 8 L52 5 L56 40 H84 L88 12 Q90 8.5 93 8 L116 5 L120 40 H148 L152 12 Q154 8.5 157 8 L180 5 L184 40 H212 L216 12 Q218 8.5 221 8 L244 5 L248 40 H276 L280 12 Q282 8.5 285 8 L308 5 L312 40 H320"/></svg>';
 const CHARGE = '<div class="charge" role="status" aria-label="Chargement"><svg class="charge-capno" viewBox="0 0 192 44" aria-hidden="true"><path class="fond" d="M0 40 H20 L24 12 Q26 8.5 29 8 L52 5 L56 40 H84 L88 12 Q90 8.5 93 8 L116 5 L120 40 H148 L152 12 Q154 8.5 157 8 L180 5 L184 40 H192"/><path class="balaye" pathLength="400" d="M0 40 H20 L24 12 Q26 8.5 29 8 L52 5 L56 40 H84 L88 12 Q90 8.5 93 8 L116 5 L120 40 H148 L152 12 Q154 8.5 157 8 L180 5 L184 40 H192"/></svg></div>';
 let jeton = localStorage.getItem('session') || sessionStorage.getItem('jeton') || '';   // session longue (30 j) si le serveur l'a donnée
 // connexion « pleine page » (secours iPhone/Safari quand la fenêtre Google reste blanche) : retour avec #id_token=…
@@ -840,13 +842,28 @@ function reposAujHTML(){
     <div>Repos aujourd'hui<small>${phrase}</small></div></div>`;
 }
 
+function capnoHero(H){
+  // Ligne de capno qui se trace de gauche à droite dès l'ouverture ; le planning s'affiche quand elle arrive au bout.
+  // Si le serveur est plus lent, elle repart ; dès que les données sont là, elle finit son tracé en 0,5 s.
+  const t = H.querySelector('.hero-capno .trace'), DUREE = 3200;
+  if(!t || !t.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return () => Promise.resolve();
+  let a, fin, pret = false, n = 0;
+  const fini = new Promise(ok => fin = ok);
+  const passe = () => { n++; a = t.animate([{ strokeDashoffset: 100 }, { strokeDashoffset: 0 }], { duration: DUREE, fill: 'forwards' }); a.onfinish = () => pret ? fin() : passe(); };
+  passe();
+  return () => {
+    if(!pret){ pret = true; if(n > 1){ const reste = DUREE - (a.currentTime || 0); if(reste > 500) a.playbackRate = reste / 500; } }
+    return fini;
+  };
+}
 async function remplirHero(){
   const H = document.getElementById('hero'); if(!H) return;
+  const capFin = capnoHero(H);   // le planning apparaît quand la ligne de capno arrive au bout (19/12/2026)
   try{
     await initListe();
     const ini = localStorage.getItem('pl_ini');
-    if(!PL.liste.length){ statutJour('Planning pas encore publié', '154,165,177'); H.innerHTML = '<div class="lb">Mon planning</div><div class="gros" style="font-size:22px">Pas encore de planning</div><div class="hr">Il apparaîtra dès le prochain planning publié.</div>'; return; }
-    if(!ini){ statutJour('Choisis tes initiales', '255,179,0'); H.innerHTML = '<div class="lb">Mon planning</div><div class="gros" style="font-size:22px">Touche ici</div><div class="hr">pour choisir tes initiales</div>'; return; }
+    if(!PL.liste.length){ statutJour('Planning pas encore publié', '154,165,177'); await capFin(); H.innerHTML = '<div class="lb">Mon planning</div><div class="gros" style="font-size:22px">Pas encore de planning</div><div class="hr">Il apparaîtra dès le prochain planning publié.</div>'; return; }
+    if(!ini){ statutJour('Choisis tes initiales', '255,179,0'); await capFin(); H.innerHTML = '<div class="lb">Mon planning</div><div class="gros" style="font-size:22px">Touche ici</div><div class="hr">pour choisir tes initiales</div>'; return; }
     const auj = iso(new Date());
     const ordre = PL.liste.map((f,i)=>i).sort((a,b)=>PL.liste[a].nom.localeCompare(PL.liste[b].nom));
     let prochain = null, semaineAff = null;
@@ -866,11 +883,11 @@ async function remplirHero(){
     const mini = semaineJours(ps).map(j => { const d = dloc(j), m = postesDuJour(ps,j).filter(x=>x.initiales===ini), r = enRepos(ps,j,ini);
       const c = m.length ? coul(m[0].sect) : null;
       return `<div class="${j===auj?'auj':''}"><small>${JS[d.getDay()]}</small><b>${d.getDate()}</b><i style="${c?`background:rgb(${c})`:r?'background:rgba(102,187,106,.6)':''}"></i></div>`; }).join('');
-    if(!prochain){ statutJour(reposAuj ? 'Repos aujourd\'hui' : 'Rien de prévu', '102,187,106'); H.style.setProperty('--hc','102,187,106'); H.innerHTML = (reposAuj ? reposAujHTML() : '') + `<div class="lb">Mon planning</div><div class="gros" style="font-size:24px">Rien de prévu</div><div class="hr">sur les plannings publiés</div>`; return; }
+    if(!prochain){ statutJour(reposAuj ? 'Repos aujourd\'hui' : 'Rien de prévu', '102,187,106'); await capFin(); H.style.setProperty('--hc','102,187,106'); await capFin(); H.innerHTML = (reposAuj ? reposAujHTML() : '') + `<div class="lb">Mon planning</div><div class="gros" style="font-size:24px">Rien de prévu</div><div class="hr">sur les plannings publiés</div>`; return; }
     const d = dloc(prochain.j), x = prochain.x;
     const quand = prochain.j === auj ? "Aujourd'hui" : (iso(new Date(Date.now()+864e5)) === prochain.j ? 'Demain' : d.toLocaleDateString('fr-FR',{weekday:'long'}).replace(/^./,c=>c.toUpperCase()) + ' ' + d.getDate());
     const long = estLong(x);
-    H.style.setProperty('--hc', coul(x.sect));
+    await capFin(); H.style.setProperty('--hc', coul(x.sect));
     const bornes = prochain.j === auj ? bornesPoste(x) : null;
     const libJ = prochain.tous.map(m=>m.decale?libDecale(m.sect):m.sect).join(' puis ');
     if(prochain.j === auj){
@@ -884,7 +901,7 @@ async function remplirHero(){
       statutJour(txt, rgb);
     }
     else statutJour(reposAuj ? 'Repos aujourd\'hui' : 'Pas de poste aujourd\'hui', reposAuj ? '102,187,106' : '154,165,177');
-    H.innerHTML = (reposAuj ? reposAujHTML() : '') + `<div class="lb">${prochain.j===auj?'Mon poste aujourd\'hui':'Mon prochain poste'}</div>
+    await capFin(); H.innerHTML = (reposAuj ? reposAujHTML() : '') + `<div class="lb">${prochain.j===auj?'Mon poste aujourd\'hui':'Mon prochain poste'}</div>
       <div class="hero-l">
         ${bornes ? seringueHTML(bornes) : ''}
         <div class="hero-t">
@@ -893,7 +910,7 @@ async function remplirHero(){
         </div>
       </div>`;
     if(bornes) requestAnimationFrame(() => requestAnimationFrame(majSeringue));
-  }catch(e){ H.innerHTML = '<div class="lb">Mon planning</div><div class="gros" style="font-size:22px">Ouvrir</div>'; }
+  }catch(e){ await capFin(); H.innerHTML = '<div class="lb">Mon planning</div><div class="gros" style="font-size:22px">Ouvrir</div>'; }
 }
 
 // micro de l'accueil : écoute sur place (le geste de l'utilisateur est requis), puis ouvre l'annuaire filtré
