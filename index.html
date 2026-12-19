@@ -298,6 +298,7 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .ph-bas{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
 .ph-bas button{padding:12px;border-radius:14px;border:1px solid var(--ligne);background:var(--carte);color:var(--txt);font-weight:700;cursor:pointer;font-size:14px}
 .ph-src{color:var(--doux);font-size:12.5px;text-align:center;margin:12px 0 4px}
+.ph-avert{text-align:justify;border-top:1px solid var(--ligne);padding-top:10px;line-height:1.45}
 mark.ph{background:rgba(255,213,79,.35);color:inherit;border-radius:3px}
 /* Étiquettes de seringue : code couleur des familles thérapeutiques (19/12/2026) */
 .etq{display:inline-block;padding:3px 10px;border-radius:7px;font-weight:800;color:#111;background:#fff;border:1px solid rgba(0,0,0,.25);line-height:1.25}
@@ -363,7 +364,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-34';
+const VERSION = '2026-12-19-35';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -1092,6 +1093,9 @@ const ETQ_MED = { diprivan:'hyp', hypnomidate:'hyp', ketalar:'hyp', 'pentothal-n
   adrenaline:'vaso', levophed:'vaso', ephedrine:'sympa', phenylephrine:'sympa', isuprel:'sympa',
   eupressyl:'antihta', loxen:'antihta', catapressan:'antihta', droleptan:'antiem', zophren:'antiem',
   baritekal:'al', carbocaine:'al', chirocaine:'al', clorotekal:'al', marcaine:'al', naropeine:'al', xylocaine:'al' };
+const ETQ_RGB = { hyp:'255,230,0', bzd:'247,148,29', antibzd:'247,148,29', anticho:'0,166,81', curnd:'237,28,36', curd:'237,28,36', anticur:'237,28,36',
+  opi:'91,155,213', antiopi:'91,155,213', vaso:'195,155,242', sympa:'195,155,242', antihta:'195,155,242', antiem:'249,192,143', al:'167,169,172', autre:'154,165,177' };
+const etqCode = id => ETQ_MED[id] || 'autre';
 const etq = (id, txt) => { const c = ETQ_MED[id] || 'autre'; return `<span class="etq ${c}" title="${esc(ETQ[c])}">${esc(txt)}</span>`; };
 // ---------- Fiches pharmacologie : le livret présenté fiche par fiche (texte du PDF repris mot pour mot) (19/12/2026) ----------
 const PH = { data:null, fam:null };
@@ -1124,28 +1128,28 @@ async function phCharger(){
   try{ localStorage.setItem('ph_fiches', JSON.stringify({ cle: f.id + '|' + f.modifie, d })); }catch(e){}
   return (PH.data = d);
 }
-function phTexte(f){ return sansAccent([f.nom, f.dci, f.titre, f.sous, f.famille].join(' ')); }
+function phTexte(f){ return sansAccent([f.nom, f.dci, f.titre, f.sous, ETQ[etqCode(f.id)]].join(' ')); }
 async function vuePharmaco(C, id){
   C.innerHTML = CHARGE;
   const d = await phCharger();
   if(id) return phFiche(C, d, id);
   barre('Pharmacologie', '50 fiches du livret IADE', true);
-  const fams = [...new Set(d.fiches.map(f => f.famille))];
+  const fams = Object.keys(ETQ).filter(c => d.fiches.some(f => etqCode(f.id) === c));
   C.innerHTML = `<div class="recherche"><input id="q-ph" type="search" placeholder="Médicament, molécule, mot du texte…" autocomplete="off"></div>
-    <div class="ph-chips"><button data-f="" class="${PH.fam ? '' : 'on'}" style="--fc:154,165,177">Tous</button>${fams.map(f => `<button data-f="${esc(f)}" class="${PH.fam === f ? 'on' : ''}" style="--fc:${phCoul(f)}">${esc(f)}</button>`).join('')}</div>
+    <div class="ph-chips"><button data-f="" class="${PH.fam ? '' : 'on'}" style="--fc:154,165,177">Tous</button>${fams.map(c => `<button data-f="${c}" class="${PH.fam === c ? 'on' : ''}" style="--fc:${ETQ_RGB[c]}">${esc(ETQ[c])}</button>`).join('')}</div>
     <div id="ph-res"></div>
     <button class="bouton-plein" onclick="location.hash='#livre/livret'">Ouvrir le livret PDF d'origine</button>
     <div class="ph-src">${esc(d.source)}</div>`;
   const rendre = () => {
     const q = sansAccent($('#q-ph').value.trim());
-    let l = d.fiches.filter(f => !PH.fam || f.famille === PH.fam);
+    let l = d.fiches.filter(f => !PH.fam || etqCode(f.id) === PH.fam);
     let parTexte = [];
     if(q){
       const parNom = l.filter(f => phTexte(f).includes(q));
       parTexte = q.length >= 3 ? l.filter(f => !parNom.includes(f) && sansAccent(JSON.stringify(f.sections)).includes(q)) : [];
       l = parNom;
     }
-    const carte = f => `<button class="ph-carte" style="--fc:${phCoul(f.famille)}" onclick="location.hash='#pharmaco/${f.id}'"><i></i><b>${etq(f.id, f.nom)}</b><small>${esc(f.dci || f.sous || '')}</small></button>`;
+    const carte = f => `<button class="ph-carte" style="--fc:${ETQ_RGB[etqCode(f.id)]}" onclick="location.hash='#pharmaco/${f.id}'"><i></i><b>${etq(f.id, f.nom)}</b><small>${esc(f.dci || f.sous || '')}</small></button>`;
     $('#ph-res').innerHTML = (l.length ? `<div class="ph-liste">${l.map(carte).join('')}</div>` : '') +
       (parTexte.length ? `<div class="rub" style="margin-top:12px">Cité dans le texte</div><div class="ph-liste">${parTexte.map(carte).join('')}</div>` : '') +
       (!l.length && !parTexte.length ? '<div class="vide">Aucune fiche.</div>' : '');
@@ -1161,11 +1165,11 @@ function phBloc(b){
 }
 function phFiche(C, d, id){
   const i = d.fiches.findIndex(f => f.id === id); if(i < 0){ location.hash = '#pharmaco'; return; }
-  const f = d.fiches[i], fc = phCoul(f.famille), prec = d.fiches[i-1], suiv = d.fiches[i+1];
+  const f = d.fiches[i], fc = ETQ_RGB[etqCode(f.id)], prec = d.fiches[i-1], suiv = d.fiches[i+1];
   barre(f.nom, f.dci || 'Pharmacologie', true);
   const secs = f.sections.filter(s => s.titre || s.blocs.length);
   C.innerHTML = `
-    <div class="ph-tete" style="--fc:${fc}"><span class="fam">${esc(f.famille)}</span><h1>${etq(f.id, f.titre || f.nom)}</h1><div class="ph-code" style="margin:6px 0 0">Étiquette : ${esc(ETQ[ETQ_MED[f.id] || 'autre'])}</div>${f.sous ? `<div class="dci">${esc(f.sous)}</div>` : ''}</div>
+    <div class="ph-tete" style="--fc:${fc}"><h1>${etq(f.id, f.titre || f.nom)}</h1><div class="ph-code" style="margin:6px 0 0;color:rgba(255,255,255,.8)">${esc(ETQ[etqCode(f.id)])}</div>${f.sous ? `<div class="dci">${esc(f.sous)}</div>` : ''}</div>
     <div class="ph-nav">${secs.map((s, k) => s.titre ? `<button onclick="const e=document.getElementById('ph-s${k}');e.open=true;e.scrollIntoView({behavior:'smooth'})">${esc(s.titre)}</button>` : '').join('')}</div>
     ${secs.map((s, k) => { const [sc, ic] = phRub(s.titre); const cle = /posolog|indicat|contre/i.test(sansAccent(s.titre));
       // regroupe les puces consécutives dans une seule liste
@@ -1176,7 +1180,7 @@ function phFiche(C, d, id){
       ${suiv ? `<button onclick="location.hash='#pharmaco/${suiv.id}'">${esc(suiv.nom)} ›</button>` : '<span></span>'}
     </div>
     <button class="bouton-plein" onclick="location.hash='#livre/livret/${f.page}'">Voir la page d'origine du livret (p. ${f.page - 3})</button>
-    <div class="ph-src">Texte repris du livret, sans modification. En cas de doute, la page d'origine fait foi.</div>`;
+    <div class="ph-src ph-avert">Cette fiche est un aide-mémoire établi à partir du livret de pharmacologie de l'École d'IADE du CHU de Nice. Elle rappelle des connaissances que tout IADE se doit de maîtriser et ne se substitue ni au RCP, ni aux protocoles du service, ni au jugement clinique. Son auteur ne saurait être tenu responsable d'éventuelles erreurs ou omissions : en cas de doute, le document d'origine fait foi.</div>`;
 }
 
 async function vueLiens(C){
