@@ -318,8 +318,15 @@ mark.ph{background:rgba(255,213,79,.35);color:inherit;border-radius:3px}
 .etq.anticur{background:linear-gradient(#fff,#fff) padding-box,repeating-linear-gradient(-45deg,#ed1c24 0 4px,#fff 4px 8px) border-box}
 .etq.antiopi{background:linear-gradient(#fff,#fff) padding-box,repeating-linear-gradient(-45deg,#5b9bd5 0 4px,#fff 4px 8px) border-box}
 .etq.antihta{background:linear-gradient(#fff,#fff) padding-box,repeating-linear-gradient(-45deg,#c39bf2 0 4px,#fff 4px 8px) border-box}
-.ph-carte .etq{font-size:15px;max-width:100%;overflow-wrap:anywhere}
-.ph-carte i{display:none}
+.ph-carte.etq,.ph-tete.etq{display:block;width:100%;border-radius:18px;padding:13px 12px;color:#111;font-weight:400;border:1px solid rgba(0,0,0,.3);text-align:left}
+.ph-carte.etq b{font-size:18px;overflow-wrap:anywhere}
+.ph-carte.etq small,.ph-tete.etq .dci,.ph-tete.etq .ph-code{color:rgba(0,0,0,.72)}
+.ph-tete.etq{border-radius:22px;padding:16px}
+.ph-tete.etq h1{color:#111}
+.ph-carte.etq.antibzd,.ph-carte.etq.anticur,.ph-carte.etq.antiopi,.ph-carte.etq.antihta,.ph-tete.etq.antibzd,.ph-tete.etq.anticur,.ph-tete.etq.antiopi,.ph-tete.etq.antihta{border-width:8px;padding:7px 10px}
+.ph-carte.etq.curd,.ph-carte.etq.vaso,.ph-tete.etq.curd,.ph-tete.etq.vaso{padding-top:24px}
+.ph-carte.etq.curd,.ph-tete.etq.curd{background:linear-gradient(#000 0 14px,#ed1c24 14px)}
+.ph-carte.etq.vaso,.ph-tete.etq.vaso{background:linear-gradient(#000 0 14px,#c39bf2 14px)}
 .ph-tete h1 .etq{font-size:26px;padding:4px 12px}
 .ph-tete h1 .etq.antibzd,.ph-tete h1 .etq.anticur,.ph-tete h1 .etq.antiopi,.ph-tete h1 .etq.antihta{padding:0 10px}
 .acar-btns .etq{font-size:17px}
@@ -365,7 +372,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-38';
+const VERSION = '2026-12-19-39';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -1150,7 +1157,7 @@ async function vuePharmaco(C, id){
       parTexte = q.length >= 3 ? l.filter(f => !parNom.includes(f) && sansAccent(JSON.stringify(f.sections)).includes(q)) : [];
       l = parNom;
     }
-    const carte = f => `<button class="ph-carte" style="--fc:${ETQ_RGB[etqCode(f.id)]}" onclick="location.hash='#pharmaco/${f.id}'"><i></i><b>${etq(f.id, f.nom)}</b><small>${esc(f.dci || f.sous || '')}</small></button>`;
+    const carte = f => `<button class="ph-carte etq ${etqCode(f.id)}" title="${esc(ETQ[etqCode(f.id)])}" onclick="location.hash='#pharmaco/${f.id}'"><b>${esc(f.nom)}</b><small>${esc(f.dci || f.sous || '')}</small></button>`;
     $('#ph-res').innerHTML = (l.length ? `<div class="ph-liste">${l.map(carte).join('')}</div>` : '') +
       (parTexte.length ? `<div class="rub" style="margin-top:12px">Cité dans le texte</div><div class="ph-liste">${parTexte.map(carte).join('')}</div>` : '') +
       (!l.length && !parTexte.length ? '<div class="vide">Aucune fiche.</div>' : '');
@@ -1170,7 +1177,7 @@ function phFiche(C, d, id){
   barre(f.nom, f.dci || 'Pharmacologie', true);
   const secs = f.sections.filter(s => s.titre || s.blocs.length);
   C.innerHTML = `
-    <div class="ph-tete" style="--fc:${fc}"><h1>${etq(f.id, f.titre || f.nom)}</h1><div class="ph-code" style="margin:6px 0 0;color:rgba(255,255,255,.8)">${esc(ETQ[etqCode(f.id)])}</div>${f.sous ? `<div class="dci">${esc(f.sous)}</div>` : ''}</div>
+    <div class="ph-tete etq ${etqCode(f.id)}"><h1>${esc(f.titre || f.nom)}</h1><div class="ph-code">${esc(ETQ[etqCode(f.id)])}</div>${f.sous ? `<div class="dci">${esc(f.sous)}</div>` : ''}</div>
     <div class="ph-nav">${secs.map((s, k) => s.titre ? `<button onclick="const e=document.getElementById('ph-s${k}');e.open=true;e.scrollIntoView({behavior:'smooth'})">${esc(s.titre)}</button>` : '').join('')}</div>
     ${secs.map((s, k) => { const [sc, ic] = phRub(s.titre); const cle = /posolog|indicat|contre/i.test(sansAccent(s.titre));
       // regroupe les puces consécutives dans une seule liste
