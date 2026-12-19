@@ -255,6 +255,11 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .acar-4h4t span{cursor:pointer}
 .acar-4h4t span.fait{color:var(--doux);text-decoration:line-through}
 .acar-journal{font-variant-numeric:tabular-nums;font-size:14.5px}
+.acar-jt{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.acar-jt h3{margin:0}
+.acar-micro{width:48px;height:48px;border-radius:14px;border:1px solid rgba(var(--rouge),.5);background:rgba(var(--rouge),.16);color:#fff;display:grid;place-items:center;cursor:pointer}
+.acar-micro.ecoute{background:rgb(var(--rouge));animation:ecoute 1s ease-in-out infinite}
+.acar-dicte{font-style:italic;color:#ffcdd2;margin:2px 0 6px;font-size:14px}
 .acar-journal div{padding:3px 0;border-bottom:1px solid var(--ligne)}
 .acar-fin{width:100%;padding:12px;border-radius:14px;border:1px solid var(--ligne);background:none;color:var(--doux);font-weight:700;cursor:pointer}
 </style>
@@ -298,7 +303,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-28';
+const VERSION = '2026-12-19-29';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -930,6 +935,16 @@ function acarChoc(){ ACAR.chocs++; ACAR.cycle0 = Date.now(); ACAR.alerte = false
 function acarAdre(){ ACAR.adreN++; ACAR.adre = Date.now(); if(!ACAR.adre1) ACAR.adre1 = ACAR.adre; acarLog(ACAR.adreN === 1 ? `1re adrénaline 1 mg · délai ${acarHm(ACAR.adre1 - ACAR.t0)} depuis le début` : `Adrénaline 1 mg (n° ${ACAR.adreN})`); }
 function acarAmio(){ ACAR.amio++; acarLog(ACAR.amio === 1 ? 'Amiodarone 300 mg' : 'Amiodarone 150 mg'); }
 function acarRacs(){ acarLog("RACS · reprise d'activité circulatoire"); }
+// micro : chaque phrase dite est notée dans le journal avec l'heure (reconnaissance vocale du téléphone, réseau nécessaire)
+function acarDicter(){
+  const Reco = window.SpeechRecognition || window.webkitSpeechRecognition; if(!Reco) return;
+  if(ACAR.reco){ const r = ACAR.reco; ACAR.reco = null; ACAR.interim = ''; try{ r.stop(); }catch(e){} acarMaj(); return; }
+  const r = ACAR.reco = new Reco(); r.lang = 'fr-FR'; r.continuous = true; r.interimResults = true;
+  r.onresult = e => { let inter = ''; for(let i = e.resultIndex; i < e.results.length; i++){ const t = e.results[i][0].transcript.trim(); if(e.results[i].isFinal){ if(t) acarLog('🎤 ' + t.charAt(0).toUpperCase() + t.slice(1)); } else inter += t + ' '; } ACAR.interim = inter.trim(); acarMaj(); };
+  r.onerror = e => { if(e.error === 'not-allowed' || e.error === 'service-not-allowed'){ ACAR.reco = null; alert('Micro refusé : autorise le micro pour le portail dans les réglages du navigateur.'); } else if(e.error === 'network'){ ACAR.reco = null; alert('La dictée a besoin du réseau.'); } acarMaj(); };
+  r.onend = () => { if(ACAR.reco === r){ try{ r.start(); }catch(e){} } };   // relance tant qu'on n'a pas recoupé le micro
+  try{ r.start(); }catch(e){} acarMaj();
+}
 function acarMetro(){
   if(ACAR.metro){ clearInterval(ACAR.metro); ACAR.metro = null; }
   else { acarBip(1000, .04); ACAR.metro = setInterval(() => acarBip(1000, .04), 545); }   // 110 / min
@@ -937,6 +952,7 @@ function acarMetro(){
 }
 function acarFin(){
   if(!confirm('Terminer et effacer cet arrêt ?')) return;
+  if(ACAR.reco){ const r = ACAR.reco; ACAR.reco = null; try{ r.stop(); }catch(e){} }
   if(ACAR.metro){ clearInterval(ACAR.metro); ACAR.metro = null; }
   try{ ACAR.lock && ACAR.lock.release(); }catch(e){} ACAR.lock = null; ACAR.t0 = 0; vueAcar($('#contenu'));
 }
@@ -968,7 +984,7 @@ function acarMaj(){
       <button style="--c:var(--sarcelle)" class="${ACAR.metro ? 'on' : ''}" onclick="acarMetro()">Métronome<small>${ACAR.metro ? '110/min · arrêter' : '110 / min'}</small></button>
       <button style="--c:var(--vert)" onclick="acarRacs()">RACS<small>noter l'heure</small></button>
     </div>
-    <div class="acar-bloc"><h3>Journal</h3><div class="acar-journal">${ACAR.journal.map(e => `<div><b>${acarHm(e.t - ACAR.t0)}</b> · ${new Date(e.t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})} · ${esc(e.txt)}</div>`).join('')}</div></div>`;
+    <div class="acar-bloc"><div class="acar-jt"><h3>Journal</h3>${(window.SpeechRecognition||window.webkitSpeechRecognition) ? `<button class="acar-micro ${ACAR.reco ? 'ecoute' : ''}" aria-label="Dicter dans le journal" onclick="acarDicter()"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z"/></svg></button>` : ''}</div>${ACAR.reco ? `<div class="acar-dicte">${ACAR.interim ? esc(ACAR.interim) : 'Je t\'écoute… parle, chaque phrase est notée avec l\'heure'}</div>` : ''}<div class="acar-journal">${ACAR.journal.map(e => `<div><b>${acarHm(e.t - ACAR.t0)}</b> · ${new Date(e.t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})} · ${esc(e.txt)}</div>`).join('')}</div></div>`;
 }
 function acar4h4t(){
   const L = [['Hypoxie','H1'],['Thrombose coronaire / embolie','T1'],['Hypovolémie','H2'],['Tamponnade','T2'],['Hypo/hyperkaliémie, métabolique','H3'],['Toxiques (AL : intralipide)','T3'],['Hypothermie','H4'],['PneumoThorax compressif','T4']];
