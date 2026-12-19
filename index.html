@@ -272,7 +272,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-9';
+const VERSION = '2026-12-19-10';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -528,6 +528,8 @@ function bornesPoste(x){
   const src = x.decale ? x.sect.replace(/^\s*14h(?!\d)/i, '14h10') : horairesTexte(x);
   const t = [...src.matchAll(/(\d{1,2})h(\d{2})?/gi)].map(m => +m[1]*60 + (+m[2]||0));
   if(t.length < 2 || (!x.decale && /journée de/i.test(horairesTexte(x)))) return null;
+  // 10 min gagnées pour s'habiller : 11h30 → 20h42, 12h → 21h12 (fin de la feuille − 10) ; 14h → 14h10 (début + 10, fin 21h30)
+  if(x.decale && !/^\s*14h(?!\d)/i.test(x.sect)) t[1] -= 10;
   return { deb: t[0], fin: t[1] > t[0] ? t[1] : t[1] + 1440 };
 }
 function dureeTxt(m){ m = Math.max(0, Math.round(m)); const h = Math.floor(m/60), r = m%60; return h ? `${h} h ${String(r).padStart(2,'0')}` : `${r} min`; }
