@@ -544,7 +544,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-101';
+const VERSION = '2026-12-19-102';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -1509,7 +1509,7 @@ const GUIDE = [
 function vueGuide(C){
   barre('Mode d\'emploi', 'Comment fonctionne le portail', true);
   C.innerHTML = `<div class="ph-nav">${GUIDE.map((g, k) => `<button onclick="const e=document.getElementById('gd${k}');e.open=true;e.scrollIntoView({behavior:'smooth'})">${esc(g[2].split(' (')[0].split(' — ')[0])}</button>`).join('')}</div>`
-    + GUIDE.map(([c, i, t, h], k) => `<details class="ph-sec" id="gd${k}" style="--sc:var(${c})"${k ? '' : ' open'}><summary><span class="ic">${ico(i)}</span>${esc(t)}</summary><div class="ph-corps">${h}</div></details>`).join('')
+    + GUIDE.map(([c, i, t, h], k) => `<details class="ph-sec" id="gd${k}" style="--sc:var(${c})"><summary><span class="ic">${ico(i)}</span>${esc(t)}</summary><div class="ph-corps">${h}</div></details>`).join('')
     + `<div class="rub" style="margin-top:14px">Mises à jour automatiques</div>
     <div class="ph-table gd-table"><table><tr><td>Chaque matin 5h</td><td>Pages antibio / doses / médicaments si elles ont changé</td></tr><tr><td>Chaque matin 5h20</td><td>Nouvelles fiches ACAR de la SFAR</td></tr><tr><td>Chaque matin 5h35</td><td>Nouvelles recommandations SFAR</td></tr><tr><td>Chaque jour 9h</td><td>Veille de la RFE antibioprophylaxie</td></tr><tr><td>Le 1er du mois</td><td>Contrôle complet des fiches ACAR et des recommandations</td></tr><tr><td>À chaque nouvelle feuille</td><td>Lecture du planning de la semaine</td></tr></table></div>`;
 }
