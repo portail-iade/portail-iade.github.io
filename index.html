@@ -458,7 +458,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-58';
+const VERSION = '2026-12-19-59';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -704,12 +704,11 @@ async function vueAccueil(C){
     <div class="biblio">${carteLivre('livret')}${carteLivre('carnet')}</div>
     <h2>Outils</h2>
     <div class="liste-outils">
-      ${outil('--rouge','seringue','Médicaments d\'urgence','Guide pratique','#page/medicaments')}
       ${outil('--ambre','equipe','Bourse aux échanges','Céder ou reprendre un poste','#echanges')}
-      ${outil('--sarcelle','calc','Autonomie bouteille O2','Pour un transfert','#o2')}
       ${outil('--violet','doc','Protocoles','Procédures du service','#dossier/protocoles')}
-      ${outil('--bleu','cal','Feuilles de planning','Photos semaine, mois, année','#dossier/planning')}
       ${outil('--sarcelle','lien','Fiches pratiques','SFAR, Vidal…','#liens')}
+      ${outil('--bleu','cal','Feuilles de planning','Photos semaine, mois, année','#dossier/planning')}
+      ${outil('--sarcelle','calc','Autonomie bouteille O2','Pour un transfert','#o2')}
     </div>`;
   majHorloge();
   remplirHero();
