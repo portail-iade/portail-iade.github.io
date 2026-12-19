@@ -116,8 +116,8 @@ iframe.page{width:100%;border:0;border-radius:16px;background:var(--bg);height:c
 .puces{display:flex;flex-wrap:wrap;gap:7px}
 .pu{display:inline-flex;flex-direction:column;align-items:center;min-width:52px;padding:6px 10px;border-radius:12px;background:rgba(var(--sc),.16);border:1px solid rgba(var(--sc),.45);font-weight:800;font-size:16px;cursor:pointer}
 .pu small{font-weight:600;font-size:11px;color:var(--doux);margin-top:1px}
-.pu.as{background:rgba(0,206,209,.30);border:1px solid rgba(0,206,209,.8);color:#e0fcfc;font-weight:700}
-.pu.as small{color:#9ff0f1}
+.pu.as{background:#5ad8f5;border:1px solid #9cebff;color:#04303a;font-weight:800}
+.pu.as small{color:#0b4654;font-weight:700}
 .pu.jaune{box-shadow:inset 0 -4px 0 rgb(253,216,53)}
 .pu.pedia{box-shadow:inset 0 4px 0 rgb(66,165,245)}
 .pu.jaune.pedia{box-shadow:inset 0 4px 0 rgb(66,165,245),inset 0 -4px 0 rgb(253,216,53)}
@@ -272,7 +272,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-14';
+const VERSION = '2026-12-19-15';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -982,7 +982,7 @@ async function vuePlanning(C){
   } else {
     const barreJ = `<div class="jours">${jours.map(j=>{ const d=dloc(j); const moi=postesDuJour(p,j).some(x=>x.initiales===ini); return `<button class="${j===PL.jour?'on':''} ${j===auj?'auj':''} ${moi?'moi':''}" onclick="PL.jour='${j}';afficher()"><small>${JS[d.getDay()]}</small><b>${d.getDate()}</b></button>`; }).join('')}</div>`;
     const j = PL.jour, tous = postesDuJour(p,j);
-    const puce = x => { const s=[x.role==='AS'?'AS':'', x.role==='AS' && x.horaire ? String(x.horaire).split(/[-\/–]/)[0].trim() : x.horaire, x.debut, duree(x)].filter(Boolean).join(' · '); return `<span class="pu ${x.role==='AS'?'as':''} ${estLong(x)?'jaune':''} ${x.surlignage==='bleu'?'pedia':''} ${x.initiales===ini?'moi':''} ${x.initiales===PL.vu?'vu':''}" onclick="PL.vu=PL.vu==='${esc(x.initiales)}'?null:'${esc(x.initiales)}';afficher()">${esc(x.initiales)}${s?`<small>${esc(s)}</small>`:''}</span>`; };
+    const puce = x => { const s=[x.role==='AS'?'AS':'', x.role==='AS' && x.horaire ? String(x.horaire).split(/[-\/–]/)[0].trim() : x.horaire, x.debut].filter(Boolean).join(' · '); return `<span class="pu ${x.role==='AS'?'as':''} ${estLong(x)?'jaune':''} ${x.surlignage==='bleu'?'pedia':''} ${x.initiales===ini?'moi':''} ${x.initiales===PL.vu?'vu':''}" onclick="PL.vu=PL.vu==='${esc(x.initiales)}'?null:'${esc(x.initiales)}';afficher()">${esc(x.initiales)}${s?`<small>${esc(s)}</small>`:''}</span>`; };
     const mj=(p.mention_jour||[]).find(x=>x.date===j);
     let h = mj?`<div class="alerte-note">${esc(mj.texte)}</div>`:'';
     const dd = dloc(j), jj = String(dd.getDate()).padStart(2,'0')+'/'+String(dd.getMonth()+1).padStart(2,'0');
@@ -998,7 +998,7 @@ async function vuePlanning(C){
     const rep=(p.repos||[]).find(x=>x.date===j);
     if(rep&&rep.initiales.length) h += `<div class="sect" style="--sc:102,187,106"><h3>Repos <small>${rep.initiales.length} personnes</small></h3><div class="puces">${rep.initiales.map(i=>`<span class="pu ${i===ini?'moi':''}" style="font-size:14px;min-width:44px;padding:4px 8px">${esc(i)}</span>`).join('')}</div></div>`;
     if(!h) h = '<div class="vide">Rien de prévu ce jour-là.</div>';
-    const leg = `<div class="legende"><span><i style="background:rgba(154,165,177,.3);box-shadow:inset 0 -3px 0 rgb(253,216,53)"></i>jaune en bas = 9h22</span><span><i style="background:rgba(154,165,177,.3)"></i>sans couleur = 7h22</span><span><i style="background:rgba(154,165,177,.3);box-shadow:inset 0 3px 0 rgb(66,165,245)"></i>bleu en haut = pédiatrie</span><span><i style="background:rgba(0,206,209,.5);border:1px solid rgba(0,206,209,.85)"></i>turquoise = AS</span></div>`;
+    const leg = `<div class="legende"><span><i style="background:rgba(154,165,177,.3);box-shadow:inset 0 -3px 0 rgb(253,216,53)"></i>jaune en bas = 9h22</span><span><i style="background:rgba(154,165,177,.3)"></i>sans couleur = 7h22</span><span><i style="background:rgba(154,165,177,.3);box-shadow:inset 0 3px 0 rgb(66,165,245)"></i>bleu en haut = pédiatrie</span><span><i style="background:#5ad8f5;border:1px solid #9cebff"></i>bleu turquoise = AS</span></div>`;
     corps = barreJ + leg + h;
   }
   const orig = PL.images.length ? `<button class="bouton-plein" onclick="location.hash='#dossier/planning'">Voir la feuille d'origine (photo)</button>` : '';
