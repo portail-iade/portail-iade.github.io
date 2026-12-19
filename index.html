@@ -65,6 +65,8 @@ iframe.page{width:100%;border:0;border-radius:16px;background:var(--bg);height:c
 .charge{color:var(--doux);text-align:center;padding:40px 0}
 .bandeau-hl{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:8px 12px;border-radius:12px;background:rgba(var(--ambre),.12);border:1px solid rgba(var(--ambre),.45);color:rgb(var(--ambre));font-size:13.5px}
 .bandeau-hl .ico{width:17px;height:17px;flex:none}
+.bandeau-hl span{flex:1}
+.bt-reco{flex:none;border:0;border-radius:10px;padding:7px 11px;font:700 13.5px system-ui;background:rgb(var(--ambre));color:#1a1300;cursor:pointer}
 .biblio{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .livre{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;min-height:150px;padding:16px 14px 14px 22px;border-radius:20px;cursor:pointer;
   background:linear-gradient(160deg,rgba(var(--c),.22),rgba(var(--c),.05) 70%),var(--carte);border:1px solid rgba(var(--c),.45)}
@@ -264,7 +266,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-1';
+const VERSION = '2026-12-19-2';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -354,9 +356,11 @@ function signalerHorsLigne(t){
   horsLigneDepuis = horsLigneDepuis ? Math.min(horsLigneDepuis, t) : t;
   const b = $('#bandeau-hl'), d = new Date(horsLigneDepuis);
   const quand = d.toDateString() === new Date().toDateString() ? `d'aujourd'hui ${d.getHours()}h${String(d.getMinutes()).padStart(2,'0')}` : `du ${d.toLocaleDateString('fr-FR', { day:'numeric', month:'long' })}`;
-  b.innerHTML = `${ico('info')}<span>${navigator.onLine ? 'Reconnexion en cours' : 'Hors connexion'} · données ${quand}</span>`;
+  const reco = navigator.onLine && !(jeton && jetonValide(jeton));
+  b.innerHTML = `${ico('info')}<span>${navigator.onLine ? 'Session expirée' : 'Hors connexion'} · données ${quand}</span>` + (reco ? `<button class="bt-reco" onclick="connexionPleinePage()">Se reconnecter</button>` : '');
   b.classList.remove('cache');
 }
+const BT_RECO = `<button class="bouton-plein" onclick="connexionPleinePage()">Se reconnecter</button>`;
 let derniereDemande = 0;
 function demanderJeton(){
   if(!navigator.onLine || !window.google || !google.accounts || Date.now() - derniereDemande < 120000) return;
@@ -433,16 +437,16 @@ async function afficher(){
   const [vue, id, p3] = (location.hash.slice(1) || 'accueil').split('/');
   const C = $('#contenu');
   try{
-    if(vue === 'accueil') return vueAccueil(C);
-    if(vue === 'annuaire') return vueAnnuaire(C);
-    if(vue === 'page') return vuePage(C, id);
-    if(vue === 'dossier') return vueDossier(C, id);
-    if(vue === 'livre') return vueLivre(C, id, p3);
-    if(vue === 'planning') return vuePlanning(C, id);
-    if(vue === 'annonces') return vueAnnonces(C);
-    if(vue === 'liens') return vueLiens(C);
+    if(vue === 'accueil') return await vueAccueil(C);
+    if(vue === 'annuaire') return await vueAnnuaire(C);
+    if(vue === 'page') return await vuePage(C, id);
+    if(vue === 'dossier') return await vueDossier(C, id);
+    if(vue === 'livre') return await vueLivre(C, id, p3);
+    if(vue === 'planning') return await vuePlanning(C, id);
+    if(vue === 'annonces') return await vueAnnonces(C);
+    if(vue === 'liens') return await vueLiens(C);
     location.hash = 'accueil';
-  }catch(e){ C.innerHTML = `<div class="msg">Erreur : ${esc(e.message)}</div>`; }
+  }catch(e){ if(['refuse','session','connexion'].includes(e.message)) return; C.innerHTML = `<div class="msg">Erreur : ${esc(e.message)}</div>` + (navigator.onLine && !(jeton && jetonValide(jeton)) ? BT_RECO : ''); }
 }
 
 const TUILES = {
