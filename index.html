@@ -360,28 +360,27 @@ mark.ph{background:rgba(255,213,79,.35);color:inherit;border-radius:3px}
 .hero.moniteur .gros2{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:-.5px;text-shadow:0 0 10px rgba(255,255,255,.15)}
 .hero.moniteur .gros2 span{color:rgb(var(--hc));text-shadow:0 0 12px rgba(var(--hc),.55)}
 /* 3. tiroirs du chariot d'urgence */
-.tiroirs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 4px;padding:8px;border-radius:20px;background:linear-gradient(180deg,#2a3038,#1b1f25);border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 2px 0 rgba(255,255,255,.06)}
-.tiroir{position:relative;display:flex;align-items:center;gap:10px;min-height:70px;padding:12px 12px 16px;border-radius:12px;text-decoration:none;color:#111;cursor:pointer;border:0;text-align:left;font:inherit;
-  background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 40%),rgb(var(--c));box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),0 2px 6px rgba(0,0,0,.35)}
-.tiroir::after{content:'';position:absolute;left:30%;right:30%;bottom:7px;height:5px;border-radius:3px;background:rgba(0,0,0,.35);box-shadow:0 1px 0 rgba(255,255,255,.35)}
-.tiroir .ti{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.55)}
-.tiroir .ti .ico{width:21px;height:21px}
-.tiroir b{font-size:14.5px;line-height:1.15;font-weight:800}
+.tiroirs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 4px}
+.tiroir{position:relative;overflow:hidden;display:flex;align-items:center;gap:10px;min-height:66px;padding:12px;border-radius:14px;text-decoration:none;color:rgb(var(--c));cursor:pointer;text-align:left;font:inherit;
+  background:linear-gradient(180deg,#05080a,#0a1014);border:1px solid rgba(var(--c),.55);box-shadow:inset 0 0 18px rgba(var(--c),.10)}
+.tiroir::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);pointer-events:none}
+.tiroir .ti{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:rgba(var(--c),.12);border:1px solid rgba(var(--c),.35)}
+.tiroir .ti .ico{width:20px;height:20px;filter:drop-shadow(0 0 4px rgba(var(--c),.7))}
+.tiroir b{font-size:14.5px;line-height:1.15;font-weight:800;text-shadow:0 0 8px rgba(var(--c),.45)}
 /* 2. bouton Urgence au centre de la barre du bas */
 .nav-bas{grid-template-columns:repeat(5,1fr)}
 .nav-bas a.urg{position:relative;color:#ffb4b0}
-.nav-bas a.urg span{width:58px;height:58px;margin-top:-26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff6b6b,#c62828);color:#fff;border:4px solid #10131a;box-shadow:0 4px 16px rgba(229,57,53,.55)}
+.nav-bas a.urg span{width:58px;height:58px;margin-top:-26px;border-radius:50%;background:#0a0d11;color:#ff6b6b;border:2px solid rgba(255,107,107,.8);box-shadow:0 0 0 4px #10131a,0 0 16px rgba(255,107,107,.45)}
 .nav-bas a.urg span .ico{width:27px;height:27px}
-.nav-bas a.urg.on span{background:radial-gradient(circle at 35% 30%,#ff8a80,#e53935);color:#fff}
-.urg-gros{display:flex;align-items:center;gap:14px;width:100%;padding:18px;border-radius:20px;border:0;margin-bottom:10px;cursor:pointer;text-decoration:none;color:#fff;text-align:left;font:inherit;background:linear-gradient(135deg,rgba(var(--c),.95),rgba(var(--c),.55));box-shadow:0 4px 18px rgba(var(--c),.3)}
+.nav-bas a.urg.on span{background:rgba(255,107,107,.15);color:#ff8a80}
+.urg-gros{display:flex;align-items:center;gap:14px;width:100%;padding:18px;border-radius:18px;margin-bottom:10px;cursor:pointer;text-decoration:none;color:rgb(var(--c));text-align:left;font:inherit;background:linear-gradient(180deg,#05080a,#0a1014);border:1px solid rgba(var(--c),.6);box-shadow:inset 0 0 20px rgba(var(--c),.10)}
+.urg-gros small{color:#9fb0b8}
 .urg-gros .ico{width:30px;height:30px;flex:none}
 .urg-gros b{display:block;font-size:19px}
 .urg-gros small{display:block;opacity:.9;font-size:13.5px}
 .urg-num{display:flex;align-items:center;gap:10px;background:var(--carte);border:1px solid var(--ligne);border-left:4px solid rgb(var(--rouge));border-radius:14px;padding:10px 12px;margin-bottom:8px}
 .urg-num .n{flex:1;min-width:0;font-weight:700;font-size:15px}
 .urg-num a{flex:none;font:800 18px ui-monospace,Menlo,monospace;color:#ff8a80;text-decoration:none;padding:6px 10px;border-radius:10px;background:rgba(var(--rouge),.14)}
-/* 4. mode nuit rouge */
-html.nuit{filter:grayscale(1) sepia(1) saturate(6) hue-rotate(-50deg) brightness(.72)}
 </style>
 </head>
 <body>
@@ -424,7 +423,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-52';
+const VERSION = '2026-12-19-53';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -653,13 +652,13 @@ async function vueAccueil(C){
   const outil = (c, i, t, s, h) => `<button onclick="location.hash='${h}'"><span class="pi" style="--c:var(${c})">${ico(i)}</span><span class="tt"><b>${t}</b><small>${s}</small></span><span class="chev">${ico('chevron')}</span></button>`;
   const ann = d.annonces.slice(0,2).map(a => `<div class="annonce-mini"><span class="pi">${ico('annonce')}</span><div><b>${esc(a['Titre'])}</b><small>${esc(a['Date'])}${a['Auteur']?' · '+esc(a['Auteur']):''}</small>${a['Texte']?`<p>${esc(a['Texte'])}</p>`:''}</div></div>`).join('');
   C.innerHTML = `
-    <div class="entete"><div class="av">${esc(ini2)}</div><div class="tx"><b>Bonjour ${esc(moi.prenom)}</b><small>${date.charAt(0).toUpperCase()+date.slice(1)}</small></div><button class="rond" onclick="basculerNuit()" aria-label="Mode nuit rouge" title="Mode nuit rouge"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button><button class="rond" onclick="deconnecter()" aria-label="Se déconnecter">${ico('sortir')}</button></div>
+    <div class="entete"><div class="av">${esc(ini2)}</div><div class="tx"><b>Bonjour ${esc(moi.prenom)}</b><small>${date.charAt(0).toUpperCase()+date.slice(1)}</small></div><button class="rond" onclick="deconnecter()" aria-label="Se déconnecter">${ico('sortir')}</button></div>
     <div id="hero" class="hero moniteur" style="--hc:66,165,245" onclick="PL.mode='moi';localStorage.setItem('pl_mode','moi');location.hash='#planning'"><div class="lb">Mon planning</div><div class="gros">…</div></div>
     <div class="tiroirs">
-      <a class="tiroir" style="--c:0,166,81" href="#page/antibioprophylaxie"><span class="ti">${ico('bouclier')}</span><b>Antibio&shy;prophylaxie</b></a>
-      <a class="tiroir" style="--c:237,28,36" href="#acar"><span class="ti">${ico('coeur')}</span><b>Arrêt cardiaque</b></a>
-      <a class="tiroir" style="--c:195,155,242" href="https://sfar.org/espace-professionel-anesthesiste-reanimateur/outils-professionnels/boite-a-outils/aides-cognitives-en-anesthesie-reanimation/" target="_blank" rel="noopener"><span class="ti">${ico('livre')}</span><b>ACAR SFAR</b></a>
-      <a class="tiroir" style="--c:255,179,0" href="#page/doses"><span class="ti">${ico('calc')}</span><b>Calcul des doses</b></a>
+      <a class="tiroir" style="--c:105,240,174" href="#page/antibioprophylaxie"><span class="ti">${ico('bouclier')}</span><b>Antibio&shy;prophylaxie</b></a>
+      <a class="tiroir" style="--c:255,107,107" href="#acar"><span class="ti">${ico('coeur')}</span><b>Arrêt cardiaque</b></a>
+      <a class="tiroir" style="--c:125,249,255" href="https://sfar.org/espace-professionel-anesthesiste-reanimateur/outils-professionnels/boite-a-outils/aides-cognitives-en-anesthesie-reanimation/" target="_blank" rel="noopener"><span class="ti">${ico('livre')}</span><b>ACAR SFAR</b></a>
+      <a class="tiroir" style="--c:255,213,79" href="#page/doses"><span class="ti">${ico('calc')}</span><b>Calcul des doses</b></a>
     </div>
     <h2>Annonces</h2><div id="annonces-dyn"></div>${ann}${d.annonces.length>2?`<button class="bouton-plein" onclick="location.hash='#annonces'">Toutes les annonces</button>`:''}
     <h2>Bibliothèque</h2>
@@ -1268,8 +1267,7 @@ function phFiche(C, d, id){
 }
 
 // ===== Refonte « poste d'anesthésie » (19/12/2026) : horloge du bandeau, statut du jour, mode nuit, page Urgence =====
-if(localStorage.getItem('nuit') === '1') document.documentElement.classList.add('nuit');
-function basculerNuit(){ const on = document.documentElement.classList.toggle('nuit'); localStorage.setItem('nuit', on ? '1' : '0'); }
+localStorage.removeItem('nuit');   // mode nuit rouge retiré le 19/12/2026
 function majHorloge(){ const e = document.getElementById('scope-h'); if(e){ const n = new Date(); e.textContent = String(n.getHours()).padStart(2,'0') + ':' + String(n.getMinutes()).padStart(2,'0'); } }
 setInterval(majHorloge, 10000);
 function statutJour(txt, rgb){ const e = document.getElementById('scope-st'); if(e){ e.style.setProperty('--st', rgb); e.innerHTML = `<span>${esc(txt)}</span>`; } }
@@ -1278,10 +1276,10 @@ async function vueUrgence(C){
   barre('Urgence', 'Accès en un geste', true);
   const SFAR = 'https://sfar.org/espace-professionel-anesthesiste-reanimateur/outils-professionnels/boite-a-outils/aides-cognitives-en-anesthesie-reanimation/';
   C.innerHTML = `
-    <a class="urg-gros" style="--c:var(--rouge)" href="#acar">${ico('coeur')}<span><b>Arrêt cardiaque</b><small>Chronos, chocs, adrénaline, journal</small></span></a>
-    <a class="urg-gros" style="--c:var(--violet)" href="${SFAR}" target="_blank" rel="noopener">${ico('livre')}<span><b>Aides cognitives SFAR</b><small>Anaphylaxie, hyperthermie maligne, toxicité des AL, intubation difficile… (réseau)</small></span></a>
-    <a class="urg-gros" style="--c:var(--ambre)" href="#page/medicaments">${ico('seringue')}<span><b>Médicaments d'urgence</b><small>Guide pratique</small></span></a>
-    <a class="urg-gros" style="--c:var(--sarcelle)" href="#page/doses">${ico('calc')}<span><b>Calcul des doses</b><small>Au poids</small></span></a>
+    <a class="urg-gros" style="--c:255,107,107" href="#acar">${ico('coeur')}<span><b>Arrêt cardiaque</b><small>Chronos, chocs, adrénaline, journal</small></span></a>
+    <a class="urg-gros" style="--c:125,249,255" href="${SFAR}" target="_blank" rel="noopener">${ico('livre')}<span><b>Aides cognitives SFAR</b><small>Anaphylaxie, hyperthermie maligne, toxicité des AL, intubation difficile… (réseau)</small></span></a>
+    <a class="urg-gros" style="--c:255,213,79" href="#page/medicaments">${ico('seringue')}<span><b>Médicaments d'urgence</b><small>Guide pratique</small></span></a>
+    <a class="urg-gros" style="--c:105,240,174" href="#page/doses">${ico('calc')}<span><b>Calcul des doses</b><small>Au poids</small></span></a>
     <h2>Numéros d'urgence</h2><div id="urg-nums">${CHARGE}</div>`;
   try{
     const d = await api('annuaire');
