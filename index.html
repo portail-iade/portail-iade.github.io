@@ -372,7 +372,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-41';
+const VERSION = '2026-12-19-42';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -1363,7 +1363,7 @@ async function resumePlanning(){
 }
 
 // ---------- Annonces automatiques ----------
-const EPINGLE = { fin: '2027-03-01', titre: 'Une erreur dans le portail ?', texte: 'Si vous constatez une erreur, merci de la signaler à Laurent, Mathieu ou Olivier.' };
+const EPINGLE = null;   // annonce « Une erreur dans le portail ? » retirée le 19/12/2026 (ils savent qui appeler)
 
 function datesDeNote(n, annee){
   // « Le 21/12 », « Le 23 et 24/12 », « les 22, 23 et 24/12 » → ['AAAA-12-21', …]
@@ -1376,7 +1376,7 @@ async function remplirAnnonces(){
   const Z = document.getElementById('annonces-dyn'); if(!Z) return;
   const maintenant = new Date(), auj = iso(maintenant), avant17 = maintenant.getHours() < 17;
   let h = '';
-  if(auj <= EPINGLE.fin) h += `<div class="annonce-mini epingle"><span class="pi">${ico('info')}</span><div><b>${esc(EPINGLE.titre)}</b><p style="-webkit-line-clamp:unset">${esc(EPINGLE.texte)}</p></div></div>`;
+  if(EPINGLE && auj <= EPINGLE.fin) h += `<div class="annonce-mini epingle"><span class="pi">${ico('info')}</span><div><b>${esc(EPINGLE.titre)}</b><p style="-webkit-line-clamp:unset">${esc(EPINGLE.texte)}</p></div></div>`;
   Z.innerHTML = h;
   try{
     const d = await api('dossier', 'planning');
