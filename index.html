@@ -214,14 +214,19 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 @keyframes capno{0%{stroke-dashoffset:900;opacity:1}72%{stroke-dashoffset:0;opacity:1}90%{stroke-dashoffset:0;opacity:.15}100%{stroke-dashoffset:0;opacity:0}}
 .capno-cx .logo{position:absolute;left:50%;top:50%;width:72px;height:72px;margin:-36px 0 0 -36px;border-radius:22px;display:grid;place-items:center;font:800 26px system-ui;background:rgba(10,12,15,.92);border:1px solid rgba(38,198,218,.5);color:#26c6da;opacity:0;transform:scale(.6);animation:logo-in .6s 2.3s cubic-bezier(.2,1.4,.4,1) forwards}
 @keyframes logo-in{to{opacity:1;transform:scale(1)}}
-.seringue{margin-top:12px}
-.seringue svg{width:100%;height:auto;display:block}
+.hero-l{display:flex;align-items:center;gap:12px;margin-top:6px}
+.hero-t{flex:1;min-width:0}
+.hero .gros2{font-size:24px;font-weight:800;line-height:1.15}
+.hero .gros2 span{color:#fff}
+.hero .hr2{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:6px;font-size:15px;color:rgba(255,255,255,.85)}
+.hero .hr2 .pastille{margin-top:0}
+.seringue{flex:none;width:66px;display:flex;flex-direction:column;align-items:center}
+.seringue svg{width:34px;height:auto;display:block}
 .seringue .piston{transition:transform 1.2s ease}
-.seringue .liquide{transition:x 1.2s ease,width 1.2s ease}
+.seringue .liquide{transition:y 1.2s ease,height 1.2s ease}
 .seringue .goutte{animation:goutte 2.2s ease-in infinite}
-@keyframes goutte{0%{transform:translate(0,0);opacity:0}15%{opacity:1}70%{transform:translate(0,0);opacity:1}100%{transform:translate(0,14px);opacity:0}}
-.seringue .txt{display:flex;justify-content:space-between;font-size:13px;color:rgba(255,255,255,.75);margin-top:2px}
-.seringue .txt b{color:#fff;font-size:14px}
+@keyframes goutte{0%{transform:translate(0,0);opacity:0}15%{opacity:1}70%{transform:translate(0,0);opacity:1}100%{transform:translate(0,10px);opacity:0}}
+.seringue .etat{font-size:11.5px;line-height:1.2;text-align:center;margin-top:3px;color:#fff}
 .repos-auj{display:flex;align-items:center;gap:12px;margin:2px 0 12px;padding:9px 12px;border-radius:14px;background:linear-gradient(120deg,rgba(255,193,7,.22),rgba(255,138,101,.12));border:1px solid rgba(255,193,7,.5);font-weight:800;color:#fff3c4}
 .repos-auj svg{width:42px;height:42px;flex:none;overflow:visible}
 .repos-auj .rayons{animation:rayons 12s linear infinite;transform-origin:21px 21px}
@@ -372,7 +377,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-47';
+const VERSION = '2026-12-19-48';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -645,27 +650,27 @@ function bornesPoste(x){
 }
 function dureeTxt(m){ m = Math.max(0, Math.round(m)); const h = Math.floor(m/60), r = m%60; return h ? `${h} h ${String(r).padStart(2,'0')}` : `${r} min`; }
 function hm(m){ m %= 1440; return Math.floor(m/60) + 'h' + String(m%60).padStart(2,'0'); }
-function seringueHTML(b){
+function seringueHTML(b){   // seringue VERTICALE à gauche de la carte (19/12/2026)
   return `<div class="seringue" data-deb="${b.deb}" data-fin="${b.fin}" aria-hidden="true">
-    <svg viewBox="0 0 300 46">
-      <rect x="38" y="9" width="226" height="26" rx="6" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/>
-      <rect class="liquide" x="44" y="12" width="218" height="20" rx="3" fill="rgba(var(--hc),.75)"/>
-      ${Array.from({length:11},(_,i)=>`<line x1="${54+i*20}" y1="9" x2="${54+i*20}" y2="${i%5===0?19:15}" stroke="rgba(255,255,255,.45)" stroke-width="1"/>`).join('')}
-      <rect x="264" y="17" width="10" height="10" rx="2" fill="rgba(255,255,255,.55)"/>
-      <line x1="274" y1="22" x2="296" y2="22" stroke="rgba(255,255,255,.7)" stroke-width="2" stroke-linecap="round"/>
-      <circle class="goutte" cx="297" cy="25" r="2.6" fill="rgb(var(--hc))"/>
-      <g class="piston"><rect x="-196" y="19" width="236" height="6" rx="2" fill="rgba(255,255,255,.35)"/><rect x="-204" y="6" width="8" height="32" rx="3" fill="rgba(255,255,255,.6)"/><rect x="38" y="11" width="6" height="22" rx="2" fill="#e8edf3"/></g>
+    <svg viewBox="0 0 40 132">
+      <rect x="8" y="20" width="24" height="86" rx="5" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/>
+      <rect class="liquide" x="11" y="23" width="18" height="80" rx="3" fill="rgba(var(--hc),.8)"/>
+      ${Array.from({length:9},(_,i)=>`<line x1="8" y1="${31+i*9}" x2="${i%4===0?17:13}" y2="${31+i*9}" stroke="rgba(255,255,255,.45)" stroke-width="1"/>`).join('')}
+      <rect x="15" y="106" width="10" height="8" rx="2" fill="rgba(255,255,255,.55)"/>
+      <line x1="20" y1="114" x2="20" y2="127" stroke="rgba(255,255,255,.75)" stroke-width="2" stroke-linecap="round"/>
+      <circle class="goutte" cx="20" cy="129" r="2.4" fill="rgb(var(--hc))"/>
+      <g class="piston"><rect x="17" y="-62" width="6" height="84" rx="2" fill="rgba(255,255,255,.35)"/><rect x="8" y="-2" width="24" height="5" rx="2" fill="rgba(255,255,255,.6)"/><rect x="10" y="20" width="20" height="5" rx="2" fill="#e8edf3"/></g>
     </svg>
-    <div class="txt"><span>${hm(b.deb)}</span><b class="etat"></b><span>${hm(b.fin)}</span></div></div>`;
+    <b class="etat"></b></div>`;
 }
 function majSeringue(){
   const el = document.querySelector('.seringue'); if(!el) return;
   const deb = +el.dataset.deb, fin = +el.dataset.fin, n = new Date(), m = n.getHours()*60 + n.getMinutes();
   const p = Math.min(1, Math.max(0, (m - deb) / (fin - deb)));
-  el.querySelector('.piston').style.transform = `translateX(${p*218}px)`;
-  const liq = el.querySelector('.liquide'); liq.setAttribute('x', 44 + p*218); liq.setAttribute('width', Math.max(0, 218 - p*218));
+  el.querySelector('.piston').style.transform = `translateY(${p*80}px)`;
+  const liq = el.querySelector('.liquide'); liq.setAttribute('y', 23 + p*80); liq.setAttribute('height', Math.max(0, 80 - p*80));
   el.querySelector('.goutte').style.display = (p > 0 && p < 1) ? '' : 'none';
-  el.querySelector('.etat').textContent = m < deb ? 'Début dans ' + dureeTxt(deb - m) : m < fin ? 'Fin dans ' + dureeTxt(fin - m) : 'Poste terminé, bonne soirée';
+  el.querySelector('.etat').textContent = m < deb ? 'Début dans ' + dureeTxt(deb - m) : m < fin ? 'Fin dans ' + dureeTxt(fin - m) : 'Terminé';
 }
 setInterval(majSeringue, 60000);
 document.addEventListener('visibilitychange', () => { if(!document.hidden) majSeringue(); });
@@ -714,12 +719,13 @@ async function remplirHero(){
     H.style.setProperty('--hc', coul(x.sect));
     const bornes = prochain.j === auj ? bornesPoste(x) : null;
     H.innerHTML = (reposAuj ? reposAujHTML() : '') + `<div class="lb">${prochain.j===auj?'Mon poste aujourd\'hui':'Mon prochain poste'}</div>
-      <div class="gros">${esc(quand)}</div>
-      <div class="poste">${esc(prochain.tous.map(m=>m.decale?libDecale(m.sect):m.sect).join(' puis '))}</div>
-      <div class="hr">${esc(horairesTexte(x))}</div>
-      ${x.decale && !long ? '' : `<span class="pastille ${long?'':'court'}">${long?'9h22':'7h22'}</span>`}
-      ${bornes ? seringueHTML(bornes) : ''}
-      `;
+      <div class="hero-l">
+        ${bornes ? seringueHTML(bornes) : ''}
+        <div class="hero-t">
+          <div class="gros2">${esc(quand)} : <span>${esc(prochain.tous.map(m=>m.decale?libDecale(m.sect):m.sect).join(' puis '))}</span></div>
+          <div class="hr2">${horairesTexte(x) ? `<span>${esc(horairesTexte(x))}</span>` : ''}${x.decale && !long ? '' : `<span class="pastille ${long?'':'court'}">${long?'9h22':'7h22'}</span>`}</div>
+        </div>
+      </div>`;
     if(bornes) requestAnimationFrame(() => requestAnimationFrame(majSeringue));
   }catch(e){ H.innerHTML = '<div class="lb">Mon planning</div><div class="gros" style="font-size:22px">Ouvrir</div>'; }
 }
