@@ -542,7 +542,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-92';
+const VERSION = '2026-12-19-93';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -1501,6 +1501,7 @@ const GUIDE = [
   <p>Le site lui-même ne contient <b>aucune donnée</b> : tout est stocké dans un Google Drive dédié au portail et n'est envoyé qu'aux comptes autorisés. Aucune donnée patient, aucun nom d'établissement. Ce qui est gardé sur le téléphone (pour le mode hors réseau) reste sur le téléphone.</p>
   <p><b>Téléphone perdu ou volé ?</b> Prévenir tout de suite Laurent, Mathieu ou Olivier : ils coupent l'accès en mettant « non » dans la colonne <i>Actif</i> de la liste des accès. Le portail se ferme alors sur ce téléphone dès la connexion suivante. Pour retrouver l'accès sur un nouveau téléphone, demander à Laurent : il rétablit l'accès en coupant les anciennes connexions (remettre simplement « oui » rouvrirait aussi l'ancien téléphone).</p>
   <p><b>Changement de téléphone ?</b> Sur le nouveau, ouvrir le portail et se connecter avec <b>son compte Google habituel</b> : tout est retrouvé (seules les initiales sont à rechoisir dans « Planning »). L'ancien téléphone : s'il est réinitialisé avant d'être vendu ou donné, rien à faire ; sinon, effacer les données du portail dans Chrome (⋮ → Paramètres → Paramètres des sites → portail-iade.github.io → Effacer les données).</p>
+  <p><b>Données personnelles :</b> le portail contient le prénom, le nom, l'adresse mail et les initiales de chaque membre de l'équipe, le planning et les échanges de postes. Ces données servent uniquement au fonctionnement du portail, ne sont visibles que par l'équipe et ne sont jamais transmises à des tiers. Le journal des connexions est effacé au bout de 3 mois. Pour consulter, corriger ou supprimer ses données, ou quitter le portail : s'adresser à Laurent, Mathieu ou Olivier.</p>
   <p>Une erreur, une idée ? Le dire à <b>Laurent</b>, <b>Mathieu</b> ou <b>Olivier</b>.</p>`],
 ];
 function vueGuide(C){
