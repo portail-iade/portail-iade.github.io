@@ -272,7 +272,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-10';
+const VERSION = '2026-12-19-11';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -518,7 +518,7 @@ async function vueAccueil(C){
 function horairesTexte(x){
   if(!x) return '';
   if(x.decale) return '';   // horaire décalé : seul le début est affiché (dans le titre du poste)
-  if(x.horaire) return x.horaire.replace(/\s*\/\s*/,' → ');
+  if(x.horaire){ const h = x.horaire.replace(/\s*\/\s*/,' → '); return estLong(x) ? h.replace(/(\d{1,2})h(\d{2})?\s*$/i, (m,a,b) => { const t = +a*60 + (+b||0) - 10; return Math.floor(t/60) + 'h' + String(t%60).padStart(2,'0'); }) : h; }
   if(/sspi/i.test(x.sect)) return 'Journée de 9h22';
   return estLong(x) ? '7h30 → 16h42 ou 8h → 17h12' : '7h30 → 14h52 ou 8h → 15h22';
 }
@@ -530,6 +530,7 @@ function bornesPoste(x){
   if(t.length < 2 || (!x.decale && /journée de/i.test(horairesTexte(x)))) return null;
   // 10 min gagnées pour s'habiller : 11h30 → 20h42, 12h → 21h12 (fin de la feuille − 10) ; 14h → 14h10 (début + 10, fin 21h30)
   if(x.decale && !/^\s*14h(?!\d)/i.test(x.sect)) t[1] -= 10;
+  if(!x.decale && x.horaire && estLong(x)) t[1] -= 10;   // SSPI / journée 9h22 avec horaire : 9h → 18h12
   return { deb: t[0], fin: t[1] > t[0] ? t[1] : t[1] + 1440 };
 }
 function dureeTxt(m){ m = Math.max(0, Math.round(m)); const h = Math.floor(m/60), r = m%60; return h ? `${h} h ${String(r).padStart(2,'0')}` : `${r} min`; }
