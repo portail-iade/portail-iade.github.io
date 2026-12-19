@@ -299,6 +299,29 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .ph-bas button{padding:12px;border-radius:14px;border:1px solid var(--ligne);background:var(--carte);color:var(--txt);font-weight:700;cursor:pointer;font-size:14px}
 .ph-src{color:var(--doux);font-size:12.5px;text-align:center;margin:12px 0 4px}
 mark.ph{background:rgba(255,213,79,.35);color:inherit;border-radius:3px}
+/* Étiquettes de seringue : code couleur des familles thérapeutiques (19/12/2026) */
+.etq{display:inline-block;padding:3px 10px;border-radius:7px;font-weight:800;color:#111;background:#fff;border:1px solid rgba(0,0,0,.25);line-height:1.25}
+.etq.hyp{background:#ffe600}
+.etq.bzd{background:#f7941d}
+.etq.anticho{background:#00a651}
+.etq.curnd{background:#ed1c24}
+.etq.curd{background:linear-gradient(#000 0 42%,#ed1c24 42%);color:#fff;text-shadow:0 1px 2px #000}
+.etq.opi{background:#5b9bd5}
+.etq.vaso{background:linear-gradient(#000 0 42%,#c39bf2 42%);color:#fff;text-shadow:0 1px 2px #000}
+.etq.sympa{background:#c39bf2}
+.etq.antiem{background:#f9c08f}
+.etq.al{background:#a7a9ac}
+.etq.autre{background:#fff}
+.etq.antibzd,.etq.anticur,.etq.antiopi,.etq.antihta{border:4px solid transparent;padding:1px 8px}
+.etq.antibzd{background:linear-gradient(#fff,#fff) padding-box,repeating-linear-gradient(-45deg,#f7941d 0 4px,#fff 4px 8px) border-box}
+.etq.anticur{background:linear-gradient(#fff,#fff) padding-box,repeating-linear-gradient(-45deg,#ed1c24 0 4px,#fff 4px 8px) border-box}
+.etq.antiopi{background:linear-gradient(#fff,#fff) padding-box,repeating-linear-gradient(-45deg,#5b9bd5 0 4px,#fff 4px 8px) border-box}
+.etq.antihta{background:linear-gradient(#fff,#fff) padding-box,repeating-linear-gradient(-45deg,#c39bf2 0 4px,#fff 4px 8px) border-box}
+.ph-carte .etq{font-size:15px;max-width:100%}
+.ph-tete h1 .etq{font-size:26px;padding:4px 12px}
+.ph-tete h1 .etq.antibzd,.ph-tete h1 .etq.anticur,.ph-tete h1 .etq.antiopi,.ph-tete h1 .etq.antihta{padding:0 10px}
+.acar-btns .etq{font-size:17px}
+.ph-code{margin:0 0 10px;font-size:12.5px;color:var(--doux)}
 </style>
 </head>
 <body>
@@ -340,7 +363,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-33';
+const VERSION = '2026-12-19-34';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -1020,9 +1043,9 @@ function acarMaj(){
     ${acarConseil()}
     <div class="acar-btns">
       <button style="--c:var(--ambre)" onclick="acarChoc()">⚡ Choc délivré<small>${ACAR.chocs} choc${ACAR.chocs > 1 ? 's' : ''}</small></button>
-      <button style="--c:var(--rouge)" onclick="acarAdre()">Adrénaline 1 mg<small>${ACAR.adreN ? `Total ${ACAR.adreN} mg<br>Dernière il y a ${acarHm(n - ACAR.adre)}` : 'pas encore'}</small></button>
+      <button style="--c:var(--rouge)" onclick="acarAdre()">${etq('adrenaline','Adrénaline')} 1 mg<small>${ACAR.adreN ? `Total ${ACAR.adreN} mg<br>Dernière il y a ${acarHm(n - ACAR.adre)}` : 'pas encore'}</small></button>
       <button style="--c:var(--bleu)" onclick="acarCycle()">Analyse faite<small>relancer 2 min</small></button>
-      <button style="--c:var(--violet)" onclick="acarAmio()">Amiodarone<small>${ACAR.amio ? (ACAR.amio === 1 ? '300 mg fait' : '300 + 150 mg faits') : '300 puis 150 mg'}</small></button>
+      <button style="--c:var(--violet)" onclick="acarAmio()">${etq('amiodarone','Amiodarone')}<small>${ACAR.amio ? (ACAR.amio === 1 ? '300 mg fait' : '300 + 150 mg faits') : '300 puis 150 mg'}</small></button>
       <button style="--c:var(--sarcelle)" class="${ACAR.metro ? 'on' : ''}" onclick="acarMetro()">Métronome<small>${ACAR.metro ? '110/min · arrêter' : '110 / min'}</small></button>
       <button style="--c:var(--vert)" onclick="acarRacs()">RACS<small>noter l'heure</small></button>
     </div>
@@ -1057,6 +1080,19 @@ function vueAcar(C){
   acarMaj(); clearInterval(ACAR.timer); ACAR.timer = setInterval(acarMaj, 1000);
 }
 
+// code couleur des étiquettes de seringue (tableau de Laurent, 19/12/2026) — classement par médicament
+const ETQ = { hyp:'Hypnotiques', bzd:'Benzodiazépines hypnotiques', antibzd:'Antagoniste des benzodiazépines', anticho:'Anticholinergiques',
+  curnd:'Curarisants non dépolarisants', curd:'Curarisants dépolarisants', anticur:'Antagoniste des curarisants', opi:'Opioïdes',
+  antiopi:'Antagoniste des opiacés', vaso:'Vasopresseurs', sympa:'Sympathomimétiques', antihta:'Antihypertenseurs', antiem:'Antiémétiques',
+  al:'Anesthésiques locaux', autre:'Autres médicaments' };
+const ETQ_MED = { diprivan:'hyp', hypnomidate:'hyp', ketalar:'hyp', 'pentothal-nesdonal':'hyp', 'gamma-oh':'hyp',
+  hypnovel:'bzd', anexate:'antibzd', atropine:'anticho',
+  esmeron:'curnd', mivacron:'curnd', nimbex:'curnd', tracrium:'curnd', celocurine:'curd', bridion:'anticur', prostigmine:'anticur',
+  morphine:'opi', sufenta:'opi', rapifen:'opi', ultiva:'opi', nubain:'opi', 'contramal-topalgic':'opi', narcan:'antiopi',
+  adrenaline:'vaso', levophed:'vaso', ephedrine:'sympa', phenylephrine:'sympa', isuprel:'sympa',
+  eupressyl:'antihta', loxen:'antihta', catapressan:'antihta', droleptan:'antiem', zophren:'antiem',
+  baritekal:'al', carbocaine:'al', chirocaine:'al', clorotekal:'al', marcaine:'al', naropeine:'al', xylocaine:'al' };
+const etq = (id, txt) => { const c = ETQ_MED[id] || 'autre'; return `<span class="etq ${c}" title="${esc(ETQ[c])}">${esc(txt)}</span>`; };
 // ---------- Fiches pharmacologie : le livret présenté fiche par fiche (texte du PDF repris mot pour mot) (19/12/2026) ----------
 const PH = { data:null, fam:null };
 const PH_FICHIER = /^Fiches pharmacologie/i;
@@ -1109,7 +1145,7 @@ async function vuePharmaco(C, id){
       parTexte = q.length >= 3 ? l.filter(f => !parNom.includes(f) && sansAccent(JSON.stringify(f.sections)).includes(q)) : [];
       l = parNom;
     }
-    const carte = f => `<button class="ph-carte" style="--fc:${phCoul(f.famille)}" onclick="location.hash='#pharmaco/${f.id}'"><i></i><b>${esc(f.nom)}</b><small>${esc(f.dci || f.sous || '')}</small></button>`;
+    const carte = f => `<button class="ph-carte" style="--fc:${phCoul(f.famille)}" onclick="location.hash='#pharmaco/${f.id}'"><i></i><b>${etq(f.id, f.nom)}</b><small>${esc(f.dci || f.sous || '')}</small></button>`;
     $('#ph-res').innerHTML = (l.length ? `<div class="ph-liste">${l.map(carte).join('')}</div>` : '') +
       (parTexte.length ? `<div class="rub" style="margin-top:12px">Cité dans le texte</div><div class="ph-liste">${parTexte.map(carte).join('')}</div>` : '') +
       (!l.length && !parTexte.length ? '<div class="vide">Aucune fiche.</div>' : '');
@@ -1129,7 +1165,7 @@ function phFiche(C, d, id){
   barre(f.nom, f.dci || 'Pharmacologie', true);
   const secs = f.sections.filter(s => s.titre || s.blocs.length);
   C.innerHTML = `
-    <div class="ph-tete" style="--fc:${fc}"><span class="fam">${esc(f.famille)}</span><h1>${esc(f.titre || f.nom)}</h1>${f.sous ? `<div class="dci">${esc(f.sous)}</div>` : ''}</div>
+    <div class="ph-tete" style="--fc:${fc}"><span class="fam">${esc(f.famille)}</span><h1>${etq(f.id, f.titre || f.nom)}</h1><div class="ph-code" style="margin:6px 0 0">Étiquette : ${esc(ETQ[ETQ_MED[f.id] || 'autre'])}</div>${f.sous ? `<div class="dci">${esc(f.sous)}</div>` : ''}</div>
     <div class="ph-nav">${secs.map((s, k) => s.titre ? `<button onclick="const e=document.getElementById('ph-s${k}');e.open=true;e.scrollIntoView({behavior:'smooth'})">${esc(s.titre)}</button>` : '').join('')}</div>
     ${secs.map((s, k) => { const [sc, ic] = phRub(s.titre); const cle = /posolog|indicat|contre/i.test(sansAccent(s.titre));
       // regroupe les puces consécutives dans une seule liste
