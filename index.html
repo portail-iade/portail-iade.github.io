@@ -424,7 +424,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-50';
+const VERSION = '2026-12-19-51';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -651,10 +651,7 @@ async function vueAccueil(C){
   const outil = (c, i, t, s, h) => `<button onclick="location.hash='${h}'"><span class="pi" style="--c:var(${c})">${ico(i)}</span><span class="tt"><b>${t}</b><small>${s}</small></span><span class="chev">${ico('chevron')}</span></button>`;
   const ann = d.annonces.slice(0,2).map(a => `<div class="annonce-mini"><span class="pi">${ico('annonce')}</span><div><b>${esc(a['Titre'])}</b><small>${esc(a['Date'])}${a['Auteur']?' · '+esc(a['Auteur']):''}</small>${a['Texte']?`<p>${esc(a['Texte'])}</p>`:''}</div></div>`).join('');
   C.innerHTML = `
-    <div class="scope"><svg class="scope-capno" viewBox="0 0 320 34" preserveAspectRatio="none" aria-hidden="true"><path pathLength="400" d="${CAPNO_D}"/></svg>
-      <div class="scope-l"><b id="scope-h"></b><small>${esc(date)}</small></div>
-      <div class="scope-r"><small>Bonjour ${esc(moi.prenom)}</small><div class="scope-st" id="scope-st"><span>…</span></div></div>
-      <div class="scope-btns"><button onclick="basculerNuit()" aria-label="Mode nuit rouge" title="Mode nuit rouge"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button><button onclick="deconnecter()" aria-label="Se déconnecter" title="Se déconnecter">${ico('sortir')}</button></div></div>
+    <div class="entete"><div class="av">${esc(ini2)}</div><div class="tx"><b>Bonjour ${esc(moi.prenom)}</b><small>${date.charAt(0).toUpperCase()+date.slice(1)}</small></div><button class="rond" onclick="basculerNuit()" aria-label="Mode nuit rouge" title="Mode nuit rouge"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button><button class="rond" onclick="deconnecter()" aria-label="Se déconnecter">${ico('sortir')}</button></div>
     <div id="hero" class="hero moniteur" style="--hc:66,165,245" onclick="PL.mode='moi';localStorage.setItem('pl_mode','moi');location.hash='#planning'"><div class="lb">Mon planning</div><div class="gros">…</div></div>
     <div class="tiroirs">
       <a class="tiroir" style="--c:0,166,81" href="#page/antibioprophylaxie"><span class="ti">${ico('bouclier')}</span><b>Antibio&shy;prophylaxie</b></a>
