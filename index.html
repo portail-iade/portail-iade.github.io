@@ -122,8 +122,8 @@ iframe.page{width:100%;border:0;border-radius:16px;background:var(--bg);height:c
 .duo .pu{padding:5px 4px}
 .sect .pu{width:62px;min-width:0;box-sizing:border-box;padding-left:3px;padding-right:3px;text-align:center}
 .sect .pu small{white-space:nowrap}
-.sect .pu.rp{width:auto;min-width:40px;padding:3px 7px;font-size:14px;border-radius:10px}
-.sect .puces:has(.rp){gap:5px}
+.sect .pu.rp{width:auto;min-width:0;padding:5px 4px;font-size:16px;border-radius:12px}
+.sect .puces:has(.rp){display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
 .sect h3{margin:0 0 8px;font-size:14px;letter-spacing:.05em;text-transform:uppercase;color:rgb(var(--sc));display:flex;gap:8px;align-items:baseline}
 .sect h3 small{color:var(--doux);font-weight:600;text-transform:none;letter-spacing:0;font-size:12.5px}
 .puces{display:flex;flex-wrap:wrap;gap:7px}
@@ -612,7 +612,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-20-134';
+const VERSION = '2026-12-20-135';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
