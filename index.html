@@ -671,7 +671,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-20-144';
+const VERSION = '2026-12-20-145';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -1640,7 +1640,7 @@ const ADMIN = [
   <li><b>Le site lui-même</b> (présentation, nouvelles fonctions) est modifié par l'administrateur principal avec Claude ; une nouvelle version arrive seule sur les téléphones.</li>
   <li><b>Sauvegarde</b> : chaque nuit, tout le classeur (accès, annuaire, échanges, axes d'amélioration d'HM…) est copié hors de Google, chez l'administrateur principal ; le journal des connexions est limité à 3 mois.</li></ul>`],
  ['--violet', 'cal', 'Désidératas, astreintes et rôle cadre', `
-  <p>Onglets <b>Desiderata</b> et <b>Astreintes</b> du classeur (créés tout seuls). Chacun ne voit que les siens ; les admins et la <b>cadre</b> voient ceux de toute l'équipe (Planning → Moi → « Désidératas / Astreintes de l'équipe », avec export). Pour donner le rôle cadre : Gérer l'équipe → « Rôle cadre » sous son nom (elle doit d'abord être ajoutée comme collègue).</p><p><b>Gardes et nuits</b> : fichier « gardes-nuits.json » du dossier Planning, tenu par la maison de Laurent (mis à jour à chaque planning de la semaine ; un planning du mois est relevé à la main). Serveur v14 : seuls les admins et la cadre le lisent en entier, chacun ne reçoit que ses dates ; les initiales choisies ne peuvent être changées que par un admin ou la cadre (colonne Initiales de l'onglet Acces, à corriger à la main si besoin).</p>`],
+  <p>Onglets <b>Desiderata</b> et <b>Astreintes</b> du classeur (créés tout seuls). Chacun ne voit que les siens ; les admins et la <b>cadre</b> voient ceux de toute l'équipe (Planning → Moi → « Désidératas / Astreintes de l'équipe », avec export). Pour donner le rôle cadre : Gérer l'équipe → « Rôle cadre » sous son nom (elle doit d'abord être ajoutée comme collègue).</p><p><b>Gardes et nuits</b> : fichier « gardes-nuits.json » du dossier Planning, tenu par la maison de Laurent (mis à jour à chaque planning de la semaine ; un planning du mois est relevé à la main). Serveur v14 : seuls les admins et la cadre le lisent en entier, chacun ne reçoit que ses dates ; les initiales choisies ne peuvent être changées que par un admin ou la cadre (colonne Initiales de l'onglet Acces, à corriger à la main si besoin).</p><p><b>Flux pour l'application des anesthésistes</b> (serveur v16) : adresse du serveur + <code>?flux=planning&amp;cle=…</code> renvoie en lecture seule le planning de la semaine en cours et des suivantes (initiales seulement). La clé est la constante CLE_FLUX du code serveur : la changer (puis nouvelle version) coupe cet accès. Chaque lecture est notée dans le Journal.</p>`],
  ['--rouge', 'alerte', 'Axes d\'amélioration d\'HM', `
   <p>Les propositions de l'équipe sur <b>HM (Hôpital Manager)</b> sont dans l'onglet <b>HM</b> du classeur, visibles par tous dans le portail. Chacun peut retirer la sienne ; un admin peut retirer n'importe laquelle (bouton « Retirer » sous chaque proposition).</p>`],
  ['--sarcelle', 'boite', 'Comment fonctionne le portail (pour le modifier plus tard)', `
