@@ -584,7 +584,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-121';
+const VERSION = '2026-12-19-122';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -1505,6 +1505,12 @@ function ouvrirVidal(){
 
 // ---------- Administration (20/12/2026) : comment administrer le portail, réservé aux rôles « admin » ----------
 const ADMIN = [
+ ['--ambre', 'info', 'Questions à trancher ensemble', `
+  <p>Sujets mis de côté, à décider entre Laurent, Mathieu et Olivier. Une fois tranché, le dire à Laurent (qui le fait faire par Claude).</p>
+  <ul><li><b>Agenda automatique (abonnement)</b> (20/12/2026) : aujourd'hui, « Ajouter mes postes à mon agenda » demande 3 appuis à chaque nouveau planning. Possible : une adresse d'agenda personnelle, ajoutée <b>une seule fois</b> (depuis un ordinateur pour Google Agenda), puis les postes arrivent seuls. Contre : mise à jour du serveur, adresse secrète par personne (à garder pour soi), Google met jusqu'à quelques heures à se rafraîchir.</li>
+  <li><b>Relecture par un MAR</b> : pages Arrêt cardiaque, Antibioprophylaxie et Calcul des doses (aide-mémoire, mais une validation médicale les rendrait opposables).</li>
+  <li><b>Accord du cadre</b> : un mail de présentation est prêt (Laurent l'a). Qui l'envoie, et quand ? Proposer une démonstration de 5 minutes.</li>
+  <li><b>Notifications sur le téléphone</b> (bourse aux échanges, nouveau planning) : pour l'instant seulement des bandeaux dans le portail. De vraies notifications demanderaient un service Google en plus (Firebase).</li></ul>`],
  ['--rouge', 'equipe', 'Ajouter un collègue, couper un accès', `
   <p>Tout se fait ici, avec le bouton <b>« Gérer l'équipe »</b> en haut de cette page.</p>
   <ul><li><b>Ajouter</b> : son adresse <b>Gmail</b> (obligatoire pour « Se connecter avec Google »), son prénom et son nom. C'est immédiat. Puis lui envoyer le message de connexion (Android ou iPhone) : Laurent peut le demander à Claude, qui le prépare.</li>
