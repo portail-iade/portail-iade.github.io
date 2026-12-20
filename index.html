@@ -601,7 +601,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-20-126';
+const VERSION = '2026-12-20-127';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -1577,9 +1577,26 @@ const ADMIN = [
   <li>planning à la main : déposer la photo dans le dossier <b>Planning</b> (visible dans « Feuilles de planning », mais pas lue automatiquement).</li></ul>
   <p><b>Ce qui demande de toucher au code</b> (l'administrateur principal le fait faire par Claude, son assistant) :</p>
   <ul><li><b>Le site</b> : modifier index.html sur GitHub, et à chaque fois augmenter le numéro <b>VERSION</b> (dans index.html et version.txt) et celui de <b>sw.js</b>, sinon les téléphones gardent l'ancienne version.</li>
-  <li><b>Le serveur</b> : coller le nouveau code dans Code.gs, enregistrer, puis <b>Déployer → Gérer les déploiements → le déploiement actif → crayon ✏️ → Version : Nouvelle version → Déployer</b>. Ne <b>jamais</b> faire « Nouveau déploiement » : l'adresse du serveur changerait et plus aucun téléphone ne se connecterait.</li>
+  <li><b>Le serveur</b> (détail dans la rubrique suivante, « Mettre à jour le serveur ») : coller le nouveau code dans Code.gs, enregistrer, puis <b>Déployer → Gérer les déploiements → le déploiement actif → crayon ✏️ → Version : Nouvelle version → Déployer</b>. Ne <b>jamais</b> faire « Nouveau déploiement » : l'adresse du serveur changerait et plus aucun téléphone ne se connecterait.</li>
   <li>Le code complet et l'historique de chaque version sont gardés chez l'administrateur principal (et sur GitHub pour le site). Ne jamais laisser une copie du code serveur dans un Drive ou une messagerie : elle contient les clés.</li></ul>
-  <p><b>Les comptes</b> : compte Google du portail (validation en deux étapes, codes de secours sur papier chez l'administrateur principal), compte GitHub de l'administrateur principal. S'il n'est plus disponible : les données restent dans le Drive du compte du portail, et le site continue de fonctionner tel quel.</p>`],
+  <p><b>Les comptes</b> : compte Google du portail (validation en deux étapes, codes de secours sur papier chez l'administrateur principal), compte GitHub de l'administrateur principal. S'il n'est plus disponible : les données restent dans le Drive du compte du portail, et le site continue de fonctionner tel quel.</p>`], ['--ambre', 'doc', 'Mettre à jour le serveur (pas à pas)', `
+  <p>À faire quand l'administrateur principal (ou Claude) fournit un <b>nouveau code serveur</b>. Il arrive dans un Google Doc du Drive du portail, nommé « Code serveur vXX (à coller puis supprimer) ». Prévoir 5 minutes, <b>sur ordinateur</b>.</p>
+  <ol>
+  <li>Se connecter au <b>compte Google du portail</b> dans Chrome. Si plusieurs comptes Google sont ouverts, vérifier en haut à droite que c'est bien celui du portail, sinon l'éditeur affiche « Impossible d'ouvrir le fichier ».</li>
+  <li>Dans <b>Drive</b>, ouvrir le doc <b>« Code serveur vXX »</b>, tout sélectionner (<b>Ctrl+A</b>) puis copier (<b>Ctrl+C</b>).</li>
+  <li>Aller sur <b>script.google.com</b> → <b>Mes projets</b> → <b>« Portail IADE - serveur »</b>.</li>
+  <li>À gauche, cliquer sur <b>Code.gs</b>, cliquer dans le code, tout sélectionner (<b>Ctrl+A</b>) puis coller (<b>Ctrl+V</b>) : l'ancien code est remplacé.</li>
+  <li>Cliquer sur <b>💾 Enregistrer</b> (ou <b>Ctrl+S</b>).</li>
+  <li>En haut à droite : <b>Déployer → Gérer les déploiements</b>.</li>
+  <li>Dans la liste <b>« Actif »</b>, choisir le déploiement actif (il n'y en a qu'un), puis cliquer sur le <b>crayon ✏️</b>.</li>
+  <li><b>Version : « Nouvelle version »</b>. Description : le numéro (ex. <b>v12</b>).</li>
+  <li>Cliquer sur <b>Déployer</b>.</li>
+  <li>Si Google demande une autorisation : <b>Autoriser l'accès</b> → choisir le compte du portail → <b>Paramètres avancés</b> → <b>Accéder à Portail IADE (non sécurisé)</b> → <b>Autoriser</b>. C'est normal : c'est notre propre script.</li>
+  <li>Cliquer sur <b>OK</b>, puis ouvrir le portail sur un téléphone pour vérifier qu'il marche.</li>
+  <li><b>Mettre le Google Doc à la corbeille</b> (puis vider la corbeille) : il contient les clés secrètes.</li>
+  </ol>
+  <p><b>À ne jamais faire</b> : « <b>Nouveau déploiement</b> » (l'adresse du serveur changerait, plus aucun téléphone ne se connecterait) ; archiver le déploiement actif ; renommer le classeur, ses onglets ou ses colonnes.</p>
+  <p><b>Si quelque chose ne marche plus après la mise à jour</b> : Déployer → Gérer les déploiements → crayon ✏️ → dans <b>Version</b>, choisir le <b>numéro précédent</b> → Déployer. Le portail repart avec l'ancien code en une minute. Prévenir ensuite l'administrateur principal.</p>`],
 ];
 function vueAdmin(C){
   if(!moi || moi.role !== 'admin'){ location.hash = 'accueil'; return; }
