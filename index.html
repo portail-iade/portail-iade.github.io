@@ -539,6 +539,32 @@ mark.ph{background:rgba(255,213,79,.35);color:inherit;border-radius:3px}
 .ast-dur{text-align:center;font-size:17px;margin:4px 0 10px}
 .lien-x{background:none;border:0;color:rgb(var(--rouge));font-weight:700;cursor:pointer}
 .des-c button.on{background:rgba(var(--violet),.4);border-color:rgb(var(--violet))}
+.gvg{display:grid;grid-template-columns:54px repeat(var(--nc),1fr);gap:6px;align-items:center}
+.gvt{padding:2px 0 4px}
+.gvh{text-align:center;font-size:12px;font-weight:800;letter-spacing:.03em;color:var(--doux)}
+.gvh-G{color:#fff}.gvh-AJ{color:#3ddc84}.gvh-AN{color:#c59cff}.gvh-N{color:#b9e6a0}
+.gvl{background:var(--carte);border:1px solid var(--ligne);border-radius:14px;padding:6px 8px;margin-bottom:6px}
+.gvl.we{background:#1d2530}
+.gvl-moi{border-color:rgb(var(--sarcelle));box-shadow:0 0 0 1px rgb(var(--sarcelle)) inset}
+.gvl-auj .gvd b{color:rgb(var(--sarcelle))}
+.gvd{display:flex;flex-direction:column;align-items:center;line-height:1.1}.gvd small{font-size:12px;color:var(--doux)}.gvd b{font-size:20px}
+.gvc{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+.gv{min-width:58px;text-align:center;padding:7px 4px;border-radius:10px;font-weight:800;font-size:16px}
+.gv-G{background:#000;color:#fff;border:1px solid #555}
+.gv-AJ{border:2px solid #3ddc84;color:#3ddc84}
+.gv-AN{border:2px solid #a970ff;color:#c59cff}
+.gv-N{background:#dff3d4;color:#1b3a12}
+.gv.moi{outline:3px solid rgb(var(--sarcelle));outline-offset:1px}
+.gv-vide{color:var(--doux);font-weight:400}
+.gv-leg{display:flex;gap:14px;justify-content:center;font-size:13px;color:var(--doux);margin:2px 0 10px}
+.gv-leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.gb{display:grid;grid-template-columns:48px 1fr 30px;gap:8px;align-items:center;padding:5px 0}
+.gb b{font-size:15px}.gb>span{text-align:right;font-weight:800}
+.gb-moi b{color:rgb(var(--sarcelle))}
+.gb-barre{position:relative;display:flex;height:24px;background:var(--carte2);border-radius:8px;overflow:hidden}
+.gb-barre i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;font-weight:800;min-width:16px}
+.gb-barre em{position:absolute;top:0;bottom:0;width:2px;background:#fff;opacity:.8}
+.gb-G{background:#000;color:#fff;box-shadow:inset 0 0 0 1px #666}.gb-AJ{background:#2e9e5b;color:#fff}.gb-AN{background:#7d4bd1;color:#fff}.gb-N{background:#9fd68a;color:#1b3a12}
 .gn-p{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;align-items:center}
 .gn-p small{color:var(--doux);font-size:12px;margin-left:4px}
 .gn-c{display:grid;grid-auto-flow:column;grid-auto-columns:64px;text-align:center}
@@ -644,7 +670,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-20-138';
+const VERSION = '2026-12-20-139';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -1978,30 +2004,34 @@ async function vueGN(C, quoi){
   C.innerHTML = CHARGE;
   let a; try{ a = await chargerGN(); }catch(e){ C.innerHTML = `<div class="msg">${esc(e.message)}</div>`; return; }
   const ini = localStorage.getItem('pl_ini') || '', today = isoL(new Date()), J = a.jours || {};
-  const pi = l => (l || []).map(i => `<span class="pu ${i === ini ? 'moi' : ''}" style="width:auto;min-width:52px">${esc(i)}</span>`).join('');
   const seg = `<div class="seg"><button class="${GN.vue === 'venir' ? 'on' : ''}" onclick="GN.vue='venir';afficher()">À venir</button><button class="${GN.vue === 'cpt' ? 'on' : ''}" onclick="GN.vue='cpt';afficher()">Compteur</button></div>`;
   let h = '';
+  // couleurs de la feuille : garde = case noire, astreinte jour = cadre vert, astreinte nuit = cadre violet, nuit = vert pâle
+  const COLS = garde ? [['G', 'Garde'], ['AJ', 'Ast. Jour'], ['AN', 'Ast. Nuit']] : [['N', 'Nuit']];
+  const pv = (t, l) => (l || []).map(i => `<span class="gv gv-${t} ${i === ini ? 'moi' : ''}">${esc(i)}</span>`).join('') || '<span class="gv gv-vide">—</span>';
   if(GN.vue === 'venir'){
-    const dates = Object.keys(J).filter(k => k >= today && (garde ? J[k].G || J[k].AJ : J[k].N)).sort();
+    const dates = Object.keys(J).filter(k => k >= today && COLS.some(([t]) => J[k][t])).sort();
     let mois = '';
-    h = dates.map(k => { const v = J[k], m = k.slice(0, 7), [an, mo] = m.split('-').map(Number);
-      const t = (m !== mois ? (mois = m, `<div class="rub">${MOIS[mo - 1]} ${an}</div>`) : '');
-      return t + `<div class="cpt gn"><div class="cpt-l"><b>${esc(dCourt(k))}</b><span class="gn-p">${garde
-        ? (v.G ? `<small>Garde</small>${pi(v.G)}` : '') + (v.AJ ? `<small>Ast. Jour</small>${pi(v.AJ)}` : '') + (v.AN ? `<small>Ast. Nuit</small>${pi(v.AN)}` : '')
-        : pi(v.N)}</span></div></div>`; }).join('') || '<div class="vide">Rien dans les plannings reçus.</div>';
+    h = `<div class="gvg gvt" style="--nc:${COLS.length}"><span></span>${COLS.map(([t, n]) => `<span class="gvh gvh-${t}">${n}</span>`).join('')}</div>`
+      + dates.map(k => { const v = J[k], d = dloc(k), m = k.slice(0, 7), [an, mo] = m.split('-').map(Number), we = d.getDay() === 0 || d.getDay() === 6;
+        const t = (m !== mois ? (mois = m, `<div class="rub">${MOIS[mo - 1]} ${an}</div>`) : '');
+        const moiL = COLS.some(([c]) => (v[c] || []).includes(ini));
+        return t + `<div class="gvg gvl ${we ? 'we' : ''} ${moiL ? 'gvl-moi' : ''} ${k === today ? 'gvl-auj' : ''}" style="--nc:${COLS.length}"><span class="gvd"><small>${JS[d.getDay()]}</small><b>${d.getDate()}</b></span>${COLS.map(([c]) => `<span class="gvc">${pv(c, v[c])}</span>`).join('')}</div>`; }).join('')
+      || '<div class="vide">Rien dans les plannings reçus.</div>';
   } else {
     const ans = [...new Set(Object.keys(J).map(k => k.slice(0, 4)))].sort();
     if(!GN.an || !ans.includes(GN.an)) GN.an = ans.includes(today.slice(0, 4)) ? today.slice(0, 4) : ans[ans.length - 1];
-    const cols = garde ? [['G', 'Gardes'], ['AJ', 'Ast. J'], ['AN', 'Ast. N']] : [['N', 'Nuits']];
-    const c = {}; Object.keys(J).filter(k => k.startsWith(GN.an)).forEach(k => cols.forEach(([t]) => (J[k][t] || []).forEach(i => { c[i] = c[i] || {}; c[i][t] = (c[i][t] || 0) + 1; })));
-    const t0 = cols[0][0], noms = Object.keys(c).sort((x, y) => (c[y][t0] || 0) - (c[x][t0] || 0) || x.localeCompare(y));
+    const c = {}; Object.keys(J).filter(k => k.startsWith(GN.an)).forEach(k => COLS.forEach(([t]) => (J[k][t] || []).forEach(i => { c[i] = c[i] || {}; c[i][t] = (c[i][t] || 0) + 1; })));
+    const tot = i => COLS.reduce((s, [t]) => s + (c[i][t] || 0), 0), t0 = COLS[0][0];
+    const noms = Object.keys(c).sort((x, y) => (c[y][t0] || 0) - (c[x][t0] || 0) || tot(y) - tot(x) || x.localeCompare(y));
     const moy = noms.length ? noms.reduce((s, i) => s + (c[i][t0] || 0), 0) / noms.length : 0;
+    const max = Math.max(1, ...noms.map(tot));
     const ecart = n => Math.abs(n - moy) >= 2 && Math.abs(n - moy) > moy * .2;
     const sources = (a.sources || []).map(s => s.du).sort();
     h = (ans.length > 1 ? `<div class="seg">${ans.map(y => `<button class="${y === GN.an ? 'on' : ''}" onclick="GN.an='${y}';afficher()">${y}</button>`).join('')}</div>` : '')
-      + (noms.length ? `<div class="cpt"><div class="cpt-l"><b>Initiales</b><span class="gn-c">${cols.map(x => `<b>${x[1]}</b>`).join('')}</span></div>`
-      + noms.map(i => `<div class="cpt-l ${i === ini ? 'gn-moi' : ''}"><span>${esc(i)}</span><span class="gn-c">${cols.map(([t], k) => `<span class="${k === 0 && ecart(c[i][t] || 0) ? 'gn-ecart' : ''}">${c[i][t] || 0}</span>`).join('')}</span></div>`).join('')
-      + `</div><div class="calc-note">Moyenne : ${moy.toFixed(1).replace('.', ',')} ${garde ? 'garde' : 'nuit'}${moy >= 2 ? 's' : ''} par personne concernée. En orange : écart de plus de 20 % et d'au moins 2 avec la moyenne. Compté sur les plannings reçus${sources.length ? ' depuis le ' + esc(dCourt(sources[0])) : ''} ; seules les personnes qui ont eu au moins une ${garde ? 'garde ou astreinte' : 'nuit'} apparaissent.</div>`
+      + `<div class="gv-leg">${COLS.map(([t, n]) => `<span><i class="gb-${t}"></i>${n}</span>`).join('')}</div>`
+      + (noms.length ? `<div class="cpt">` + noms.map(i => `<div class="gb ${i === ini ? 'gb-moi' : ''}"><b>${esc(i)}</b><div class="gb-barre">${COLS.map(([t]) => c[i][t] ? `<i class="gb-${t}" style="width:${c[i][t] / max * 100}%">${c[i][t]}</i>` : '').join('')}<em style="left:${moy / max * 100}%"></em></div><span class="${ecart(c[i][t0] || 0) ? 'gn-ecart' : ''}">${c[i][t0] || 0}</span></div>`).join('')
+      + `</div><div class="calc-note">Trait blanc : moyenne (${moy.toFixed(1).replace('.', ',')} ${garde ? 'garde' : 'nuit'}${moy >= 2 ? 's' : ''} par personne). Chiffre à droite en orange : écart de plus de 20 % et d'au moins 2 avec la moyenne. Compté sur les plannings reçus${sources.length ? ' depuis le ' + esc(dCourt(sources[0])) : ''}.</div>`
       : '<div class="vide">Rien pour cette année.</div>');
   }
   C.innerHTML = seg + h;
