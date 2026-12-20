@@ -574,7 +574,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-117';
+const VERSION = '2026-12-19-118';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -743,17 +743,25 @@ window.addEventListener('message', e => { if(e.data && e.data.portail === 'retou
 $('#bt-retour').onclick = () => history.back();
 
 // initiales du planning (LDC, PAF…) choisies dans Mon planning ; à défaut prénom + nom (19/12/2026)
+// v11 (20/12/2026) : les initiales choisies sont gardées par le serveur (colonne « Initiales » d'Acces) → nouveau téléphone
+// déjà réglé, et la recherche comprend les prénoms (« que fait Mathieu le 26 »).
+function syncInitiales(){
+  if(!moi) return;
+  const l = localStorage.getItem('pl_ini');
+  if(!l && moi.initiales){ localStorage.setItem('pl_ini', moi.initiales); return; }
+  if(l && l !== moi.initiales && !sessionStorage.getItem('ini_env')){ sessionStorage.setItem('ini_env', '1'); apiAction('initiales', l).then(r => { if(r && r.ok) moi.initiales = l; }).catch(() => {}); }
+}
 function mesInitiales(){ return localStorage.getItem('pl_ini') || ((moi.prenom||'?')[0] + (moi.nom||'')[0]).toUpperCase(); }
 async function demarrer(){
   $('#ecran-connexion').classList.add('cache'); $('#appli').classList.remove('cache');
   // ouverture instantanée : identité gardée sur le téléphone si la session est valide ; le serveur revérifie derrière (19/12/2026)
   const g = lireGarde('accueil|');
   if(g && g.d && g.d.moi && jeton && jetonValide(jeton)){
-    moi = g.d.moi; $('#logo').textContent = mesInitiales(); afficher(); setTimeout(prechauffer, 4000); return;
+    moi = g.d.moi; syncInitiales(); $('#logo').textContent = mesInitiales(); afficher(); setTimeout(prechauffer, 4000); return;
   }
   $('#contenu').innerHTML = CHARGE;
   try{
-    const d = await api('accueil'); moi = d.moi;
+    const d = await api('accueil'); moi = d.moi; syncInitiales();
     $('#logo').textContent = mesInitiales();
     afficher();
     setTimeout(prechauffer, 4000);
@@ -829,7 +837,7 @@ async function vueAccueil(C){
   try{
     PL.liste = null; PL.data = {};
     const [d] = await Promise.all([api('accueil'), initListe()]);
-    if(d && d.moi) moi = d.moi;   // rôle à jour (ex. passage en admin)
+    if(d && d.moi){ moi = d.moi; sessionStorage.removeItem('ini_env'); syncInitiales(); }   // rôle à jour (ex. passage en admin)
     if((location.hash.slice(1) || 'accueil').split('/')[0] !== 'accueil') return;
     const A = document.getElementById('ann-stat'); if(A){ const h = annStatHTML(d); if(A.innerHTML !== h) A.innerHTML = h; }
     const H = document.getElementById('hero');
@@ -1632,7 +1640,7 @@ const GUIDE = [
   <p>La barre <b>« Rechercher dans tout le portail »</b> en haut de l'accueil cherche partout à la fois : <b>outils</b>, <b>annuaire</b> (numéros cliquables), <b>médicaments du livret</b>, <b>carnet magique</b>, <b>ACAR</b>, <b>recommandations SFAR</b> et <b>protocoles</b>. Le micro permet de dicter.</p>
   <ul><li>Les résultats sont rangés par rubrique (3 par rubrique, « Voir les … résultats » pour tout afficher). Un mot présent seulement dans le texte d'une fiche est signalé « cité dans le texte ».</li>
   <li>Elle marche <b>sans réseau</b> sur ce qui a déjà été ouvert sur le téléphone ; seuls les documents de la SFAR demandent du réseau pour s'ouvrir.</li>
-  <li><b>Planning</b> : « je fais quoi le 25 », « que fait CES le 26 décembre », « qui est de garde samedi », « demain », ou juste des initiales (« CES planning ») pour ses prochains jours.</li>
+  <li><b>Planning</b> : « je fais quoi le 25 », « que fait CES le 26 décembre », « qui est de garde samedi », « demain », ou juste des initiales (« CES planning ») pour ses prochains jours. Les <b>prénoms</b> marchent aussi (« que fait Mathieu lundi ») pour chaque collègue qui a choisi ses initiales dans le portail.</li>
   <li>Chaque page garde aussi sa propre recherche.</li></ul>`],
  ['--bleu', 'cal', 'Mon planning et le planning de l\'équipe', `
   <p>La feuille de planning de la semaine (photo ou PDF) est <b>lue automatiquement</b> et transformée en planning : postes, salles, horaires, gardes, astreintes, repos, remarques du bas de la feuille.</p>
@@ -1733,7 +1741,7 @@ const GS_MOIS = ['janvier','fevrier','mars','avril','mai','juin','juillet','aout
 const GS_JOURS = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
 const GS_MOTS_PL = /^(je|j|moi|mon|ma|mes|fais|fait|ferai|fera|travaille|travailles|bosse|suis|est|sera|serai|quoi|que|qu|qui|quel|quelle|ou|planning|poste|postes|garde|gardes|astreinte|astreintes|nuit|le|la|les|du|de|des|au|a|ce|cette|semaine|prochain|prochaine|aujourd|hui|demain|apres|annee)$/;
 function gsPlanning(brut, semaines){
-  const t = sansAccent(brut).replace(/['’]/g, ' ').replace(/[?!.,;]/g, ' ');
+  const t = sansAccent(brut).replace(/['’]/g, ' ').replace(/[?!.,;]/g, ' ').replace(/([a-z])-(?=[a-z])/g, '$1 ');
   let mots = t.split(/\s+/).filter(Boolean);
   // « c e s » dicté lettre par lettre → « ces »
   const m2 = []; for(const m of mots){ if(m.length === 1 && m2.length && /^[a-z]+$/.test(m2[m2.length - 1]) && m2[m2.length - 1].length < 4 && m2.__lettres){ m2[m2.length - 1] += m; } else { m2.push(m); m2.__lettres = m.length === 1; } }
@@ -1757,6 +1765,12 @@ function gsPlanning(brut, semaines){
   const toutes = new Set(); (semaines || []).forEach(p => toutesInitiales(p).forEach(i => toutes.add(i)));
   let ini = null;
   if(mots.some(x => /^(je|j|moi|mon|mes)$/.test(x))) ini = localStorage.getItem('pl_ini') || null;
+  // prénoms et noms appris au fil des connexions (chacun enregistre ses initiales en choisissant « Qui es-tu ? »)
+  if(!ini){ const N = gsNoms(); let best = null, sc = 0;
+    for(const x of N){ const pr = sansAccent(x.p).split(/[\s-]+/).filter(w => w.length > 2), no = sansAccent(x.n).split(/[\s-]+/).filter(w => w.length > 2);
+      const s = pr.filter(w => mots.includes(w)).length + 2 * no.filter(w => mots.includes(w)).length;
+      if(s > sc){ sc = s; best = x; } }
+    if(best){ ini = best.i; sansAccent(best.p + ' ' + best.n).split(/[\s-]+/).forEach(w => utilises.add(w)); } }
   const brutMots = brut.replace(/['’?!.,;]/g, ' ').split(/\s+/).filter(Boolean);
   const courants = /^(et|le|la|de|du|des|ces|un|ma|me|je|se|sa|ou|au|on|il|ce|en|ne|si|tu|te|est|ai|as|va|vu)$/;
   for(let k = 0; k < mots.length && !ini; k++){
@@ -1769,6 +1783,7 @@ function gsPlanning(brut, semaines){
   const reste = mots.filter(x => !utilises.has(x) && !GS_MOTS_PL.test(x) && !GS_MOIS.includes(x) && !GS_JOURS.includes(x) && !/^\d+(\/\d+)*$/.test(x) && x.toUpperCase() !== ini);
   return { date: date ? iso(date) : null, ini, reste };
 }
+function gsNoms(){ const g = lireGarde('accueil|'); return (g && g.d && g.d.noms) || []; }
 function gsLigneJour(p, j, ini){
   const mes = postesDuJour(p, j).filter(x => x.initiales === ini), mj = (p.mention_jour || []).find(x => x.date === j);
   const bp = mes.length && mes[0].decale ? bornesPoste(mes[0]) : null;
@@ -1782,7 +1797,8 @@ function gsResultatsPlanning(pl, semaines){
   const lien = (j, i) => `PL.idx=${i};PL.jour='${j}';PL.mode='${pl.ini ? 'moi' : 'jour'}';location.hash='#planning'`;
   const carte = (j, i, titre, sous, c) => `<button class="gs-it" style="--fc:${c}" onclick="${lien(j, i)}"><b>${esc(titre)}</b><small>${esc(sous)}</small></button>`;
   const trouver = j => { const i = semaines.findIndex(p => p && semaineJours(p).includes(j)); return i < 0 ? null : [semaines[i], i]; };
-  const qui = pl.ini ? (pl.ini === localStorage.getItem('pl_ini') ? 'Toi' : pl.ini) : '';
+  const nm = gsNoms().find(x => x.i === pl.ini);
+  const qui = pl.ini ? (pl.ini === localStorage.getItem('pl_ini') ? 'Toi' : nm ? `${nm.p} ${nm.n} (${pl.ini})`.replace(/\s+/g, ' ') : pl.ini) : '';
   const l = [];
   if(pl.date){
     const r = trouver(pl.date);
@@ -2543,7 +2559,7 @@ async function remplirAnnonces(Z0){
 
 function choisirInitiales(C, p){
   const l = toutesInitiales(p);
-  C.innerHTML = `<h1 style="font-size:22px">Qui es-tu ?</h1><div class="sous">Touche tes initiales telles qu'elles apparaissent sur le planning. Tu pourras les changer plus tard.</div><div class="puces">${l.map(i=>`<span class="pu" style="--sc:38,198,218;min-width:64px;padding:10px" onclick="localStorage.setItem('pl_ini','${esc(i)}');afficher()">${esc(i)}</span>`).join('')}</div>`;
+  C.innerHTML = `<h1 style="font-size:22px">Qui es-tu ?</h1><div class="sous">Touche tes initiales telles qu'elles apparaissent sur le planning. Tu pourras les changer plus tard.</div><div class="puces">${l.map(i=>`<span class="pu" style="--sc:38,198,218;min-width:64px;padding:10px" onclick="localStorage.setItem('pl_ini','${esc(i)}');sessionStorage.removeItem('ini_env');syncInitiales();afficher()">${esc(i)}</span>`).join('')}</div>`;
 }
 
 document.querySelectorAll('#nav-bas [data-i]').forEach(s => s.innerHTML = ico(s.dataset.i));
