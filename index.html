@@ -501,6 +501,7 @@ mark.ph{background:rgba(255,213,79,.35);color:inherit;border-radius:3px}
 .ech-alerte b{display:block;font-size:16px}
 .ech-alerte small{display:block;color:#ffe9b0;font-size:13.5px}
 .ech-alerte .ico{width:20px;height:20px;flex:none}
+#carte-bourse .bourse-nb{align-self:center;flex:none;min-width:28px;height:28px;padding:0 8px;border-radius:14px;display:grid;place-items:center;background:rgb(255,179,0);color:#1a1300;font:800 15px system-ui}
 #carte-bourse.bourse-clign{border:1px solid rgba(255,179,0,.75);animation:ech-clign 1.6s ease-in-out infinite}
 @keyframes ech-clign{0%,100%{box-shadow:0 0 0 0 rgba(255,179,0,.0);border-color:rgba(255,179,0,.75)}50%{box-shadow:0 0 16px 2px rgba(255,179,0,.45);border-color:rgba(255,213,79,1)}}
 @media (prefers-reduced-motion: reduce){.ech-alerte{animation:none}}
@@ -566,7 +567,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-109';
+const VERSION = '2026-12-19-110';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -1924,12 +1925,12 @@ async function vueEchangeNouveau(C){
     catch(e){ dialogue(e.message); b.disabled = false; b.textContent = 'Publier'; }
   };
 }
-function carteBourse(resume){   // carte « Bourse aux échanges » dans les Annonces, sous les remarques du planning (19/12/2026)
+function carteBourse(resume, nb){   // carte « Bourse aux échanges » dans les Annonces, sous les remarques du planning (19/12/2026)
   const z = document.getElementById('annonces-dyn'); if(!z) return;
   let d = document.getElementById('carte-bourse');
   if(!d){ d = document.createElement('div'); d.id = 'carte-bourse'; d.className = 'annonce-mini'; d.style.cursor = 'pointer'; d.onclick = () => location.hash = '#echanges'; z.appendChild(d); }
   d.classList.toggle('bourse-clign', !!resume);   // quelque chose à voir pour moi : la carte clignote aussi (20/12/2026)
-  d.innerHTML = `<span class="pi" style="background:rgba(255,179,0,.18);color:rgb(255,179,0)">${ico('equipe')}</span><div style="flex:1"><b>Bourse aux échanges</b><small>${esc(resume || 'Céder ou reprendre un poste')}</small></div><span style="color:var(--doux);align-self:center">${ico('chevron')}</span>`;
+  d.innerHTML = `<span class="pi" style="background:rgba(255,179,0,.18);color:rgb(255,179,0)">${ico('equipe')}</span><div style="flex:1"><b>Bourse aux échanges</b><small>${esc(resume || 'Céder ou reprendre un poste')}</small></div>${nb ? `<span class="bourse-nb" title="Annonces en cours">${nb}</span>` : ''}<span style="color:var(--doux);align-self:center">${ico('chevron')}</span>`;   // compteur des annonces en cours (20/12/2026)
 }
 async function annonceEchanges(){   // bandeau clignotant en haut de l'accueil s'il y a un échange ouvert d'un collègue (19/12/2026)
   carteBourse();
@@ -1938,11 +1939,12 @@ async function annonceEchanges(){   // bandeau clignotant en haut de l'accueil s
     const tout = (await api('echanges')).lignes.filter(e => e.statut === 'ouvert'), mm = String(moi.email).toLowerCase();
     const l = tout.filter(e => String(e.email).toLowerCase() !== mm && !(e.reponses || []).some(r => String(r.email).toLowerCase() === mm));
     const miennes = tout.filter(e => String(e.email).toLowerCase() === mm && (e.reponses || []).length);
+    carteBourse(undefined, tout.length);
     const z = document.getElementById('ech-alerte'); if(!z || (!l.length && !miennes.length)) return;
     const c = l.filter(e => e.type !== 'cherche').length, r = l.length - c, nr = miennes.reduce((a, e) => a + e.reponses.length, 0);
     const txt = [nr ? `${nr} réponse${nr > 1 ? 's' : ''} à ton annonce : à accepter` : '', c ? `${c} poste${c > 1 ? 's' : ''} à reprendre` : '', r ? `${r} collègue${r > 1 ? 's' : ''} cherche${r > 1 ? 'nt' : ''} un poste` : ''].filter(Boolean).join(' · ');
     z.innerHTML = `<span class="pt"></span><span class="tx"><b>Bourse aux échanges</b><small>${esc(txt)}</small></span>${ico('chevron')}`;
-    carteBourse(txt);
+    carteBourse(txt, tout.length);
     z.classList.remove('cache');
   }catch(e){}
 }
