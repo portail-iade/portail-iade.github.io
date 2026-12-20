@@ -122,6 +122,8 @@ iframe.page{width:100%;border:0;border-radius:16px;background:var(--bg);height:c
 .duo .pu{padding:5px 4px}
 .sect .pu{width:62px;min-width:0;box-sizing:border-box;padding-left:3px;padding-right:3px;text-align:center}
 .sect .pu small{white-space:nowrap}
+.sect .pu.rp{width:auto;min-width:40px;padding:3px 7px;font-size:14px;border-radius:10px}
+.sect .puces:has(.rp){gap:5px}
 .sect h3{margin:0 0 8px;font-size:14px;letter-spacing:.05em;text-transform:uppercase;color:rgb(var(--sc));display:flex;gap:8px;align-items:baseline}
 .sect h3 small{color:var(--doux);font-weight:600;text-transform:none;letter-spacing:0;font-size:12.5px}
 .puces{display:flex;flex-wrap:wrap;gap:7px}
@@ -610,7 +612,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-20-133';
+const VERSION = '2026-12-20-134';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -2618,7 +2620,7 @@ async function vuePlanning(C){
     h += lignes.map((x, i) => ({ ...x, i })).sort((a, b) => a.r - b.r || a.i - b.i).map(x => x.html).join('');
     if(autres.length) h += `<div class="sect" style="--sc:120,144,156"><h3>Nuit · gardes · astreintes</h3><div class="puces">${pucesDec(autres)}</div></div>`;
     const rep0=(p.repos||[]).find(x=>x.date===j), rep = rep0 && { ...rep0, initiales: rep0.initiales.filter(i => !tous.some(x => x.initiales === i)) };   // un échange accepté sort la personne des repos
-    if(rep&&rep.initiales.length) h += `<div class="sect" style="--sc:102,187,106"><h3>Repos <small>${rep.initiales.length} personnes</small></h3><div class="puces">${rep.initiales.map(i=>`<span class="pu ${i===ini?'moi':''}" style="font-size:14px;min-width:44px;padding:4px 8px">${esc(i)}</span>`).join('')}</div></div>`;
+    if(rep&&rep.initiales.length) h += `<div class="sect" style="--sc:102,187,106"><h3>Repos <small>${rep.initiales.length} personnes</small></h3><div class="puces">${rep.initiales.map(i=>`<span class="pu rp ${i===ini?'moi':''}">${esc(i)}</span>`).join('')}</div></div>`;
     if(!h) h = '<div class="vide">Rien de prévu ce jour-là.</div>';
     const leg = `<div class="legende"><span><i style="background:rgba(154,165,177,.3);box-shadow:inset 0 -3px 0 rgb(253,216,53)"></i>jaune en bas = 9h22</span><span><i style="background:rgba(154,165,177,.3)"></i>sans couleur = 7h22</span><span><i style="background:rgba(154,165,177,.3);box-shadow:inset 0 3px 0 rgb(66,165,245)"></i>bleu en haut = pédiatrie</span><span><i style="background:#5ad8f5;border:1px solid #9cebff"></i>bleu turquoise = AS</span></div>`;
     corps = barreJ + leg + h;
