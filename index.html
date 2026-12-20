@@ -517,6 +517,7 @@ mark.ph{background:rgba(255,213,79,.35);color:inherit;border-radius:3px}
 .cpt-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .cpt-g div{background:var(--carte2);border-radius:12px;padding:8px;text-align:center}
 .cpt-g small{display:block;color:var(--doux);font-size:12px}.cpt-g b{font-size:22px}
+.cpt-pris b{color:rgb(var(--sarcelle))}
 .cpt-att{font-size:13px;color:rgb(var(--ambre));text-align:center;margin:6px 0 4px}
 .cpt-l{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--ligne);font-size:15px}
 .cpt-l:first-child{border-top:0}.doux{color:var(--doux)}
@@ -670,7 +671,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-20-141';
+const VERSION = '2026-12-20-142';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -1601,7 +1602,8 @@ const ADMIN = [
   <ul><li><b>Agenda automatique (abonnement)</b> (20/12/2026) : aujourd'hui, « Ajouter mes postes à mon agenda » demande 3 appuis à chaque nouveau planning. Possible : une adresse d'agenda personnelle, ajoutée <b>une seule fois</b> (depuis un ordinateur pour Google Agenda), puis les postes arrivent seuls. Contre : mise à jour du serveur, adresse secrète par personne (à garder pour soi), Google met jusqu'à quelques heures à se rafraîchir.</li>
   <li><b>Relecture par un MAR</b> : pages Arrêt cardiaque, Antibioprophylaxie et Calcul des doses (aide-mémoire, mais une validation médicale les rendrait opposables).</li>
   <li><b>Accord du cadre</b> : un mail de présentation est prêt (l'administrateur principal l'a). Qui l'envoie, et quand ? Proposer une démonstration de 5 minutes.</li>
-  <li><b>Notifications sur le téléphone</b> (bourse aux échanges, nouveau planning) : pour l'instant seulement des bandeaux dans le portail. De vraies notifications demanderaient un service Google en plus (Firebase).</li></ul>`],
+  <li><b>Notifications sur le téléphone</b> (bourse aux échanges, nouveau planning) : pour l'instant seulement des bandeaux dans le portail. De vraies notifications demanderaient un service Google en plus (Firebase).</li>
+  <li><b>Date limite des CA</b> (à demander à la cadre ou à la DRH) : jusqu'à quand peut-on poser les CA d'une année ? Laurent pense que les CA 2027 peuvent être posés jusqu'à fin janvier 2028. Sur la feuille, « Car » = CA de l'année d'avant pas encore posés (reliquat), « CA » = CA de l'année.</li></ul>`],
  ['--rouge', 'equipe', 'Ajouter un collègue, couper un accès', `
   <p>Tout se fait ici, avec le bouton <b>« Gérer l'équipe »</b> en haut de cette page.</p>
   <ul><li><b>Ajouter</b> : son adresse <b>Gmail</b> (obligatoire pour « Se connecter avec Google »), son prénom et son nom. C'est immédiat. Puis lui envoyer le message de connexion (Android ou iPhone) : l'administrateur principal peut le demander à Claude, qui le prépare.</li>
@@ -1876,8 +1878,18 @@ async function vueMoi(){
   const tot = f => l.filter(f).reduce((s, x) => s + x.minutes, 0);
   const tm = tot(x => x.date.startsWith(m0)), ta = tot(x => x.date.startsWith(a0)), nm = l.filter(x => x.date.startsWith(m0)).length;
   const prochain = x => x ? `<b>${esc(dCourt(x.j))}</b> · ${esc(x.t)}` : '<span class="doux">pas dans les plannings reçus</span>';
+  // déjà pris / posés (20/12/2026) : d'après les plannings du mois ou de l'année reçus ; « Car » = CA de l'année d'avant non posés (reliquat)
+  let pris = { an: auj.getFullYear(), CA: 0, RFr: 0, CAN: 0, Car: 0 };
+  try{ const g = await chargerGN(), J = g.jours || {}, ks = Object.keys(J).filter(k => ['CA','Car','CAN','RFr'].some(t => (J[k][t] || []).includes(ini)));
+    const an = Math.min(auj.getFullYear() + 1, Math.max(auj.getFullYear(), ...ks.map(k => +k.slice(0, 4))));
+    pris.an = an;
+    ks.filter(k => +k.slice(0, 4) === an).forEach(k => ['CA','Car','CAN','RFr'].forEach(t => { if((J[k][t] || []).includes(ini)) pris[t]++; }));
+  }catch(e){}
   return `<div class="cpt">
       <div class="cpt-t">Mon compteur</div>
+      <div class="cpt-g cpt-pris">${[['CA ' + pris.an, 'pris', pris.CA], ['Fériés', 'pris', pris.RFr], ['CAN', 'posés', pris.CAN]].map(([t, v, n]) => `<div><small>${t} ${v}</small><b>${n}</b></div>`).join('')}</div>
+      ${pris.Car ? `<div class="cpt-att" style="color:var(--doux)">+ ${pris.Car} jour${pris.Car > 1 ? 's' : ''} de CA ${pris.an - 1} (reliquat) posé${pris.Car > 1 ? 's' : ''} en ${pris.an}</div>` : ''}
+      <div class="cpt-att" style="color:var(--doux);margin-bottom:10px">D'après les plannings du mois reçus</div>
       <div class="cpt-g">${['CA', 'Fériés', 'CAN'].map(t => `<div><small>${t} restants</small><b>—</b></div>`).join('')}</div>
       <div class="cpt-att">En attente de validation du nouveau logiciel de planning</div>
       <div class="cpt-l"><span>Astreintes (déplacements) · ${MOIS[auj.getMonth()]}</span><b>${dureeAst(tm)}${nm ? ` <small>(${nm})</small>` : ''}</b></div>
