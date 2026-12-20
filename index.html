@@ -574,7 +574,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-116';
+const VERSION = '2026-12-19-117';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -1632,6 +1632,7 @@ const GUIDE = [
   <p>La barre <b>« Rechercher dans tout le portail »</b> en haut de l'accueil cherche partout à la fois : <b>outils</b>, <b>annuaire</b> (numéros cliquables), <b>médicaments du livret</b>, <b>carnet magique</b>, <b>ACAR</b>, <b>recommandations SFAR</b> et <b>protocoles</b>. Le micro permet de dicter.</p>
   <ul><li>Les résultats sont rangés par rubrique (3 par rubrique, « Voir les … résultats » pour tout afficher). Un mot présent seulement dans le texte d'une fiche est signalé « cité dans le texte ».</li>
   <li>Elle marche <b>sans réseau</b> sur ce qui a déjà été ouvert sur le téléphone ; seuls les documents de la SFAR demandent du réseau pour s'ouvrir.</li>
+  <li><b>Planning</b> : « je fais quoi le 25 », « que fait CES le 26 décembre », « qui est de garde samedi », « demain », ou juste des initiales (« CES planning ») pour ses prochains jours.</li>
   <li>Chaque page garde aussi sa propre recherche.</li></ul>`],
  ['--bleu', 'cal', 'Mon planning et le planning de l\'équipe', `
   <p>La feuille de planning de la semaine (photo ou PDF) est <b>lue automatiquement</b> et transformée en planning : postes, salles, horaires, gardes, astreintes, repos, remarques du bas de la feuille.</p>
@@ -1725,16 +1726,95 @@ function gsCharger(rendre){
   p('acar', acCharger);
   p('recos', rcCharger);
   p('protocoles', () => api('dossier', 'protocoles'));
+  p('planning', async () => { await initListe(); return Promise.all(PL.liste.map((f, i) => chargerSemaine(i).catch(() => null))); });
+}
+// Planning dans la recherche (20/12/2026, Laurent) : « je fais quoi le 25 », « que fait CES le 26 décembre », « qui est de garde samedi »
+const GS_MOIS = ['janvier','fevrier','mars','avril','mai','juin','juillet','aout','septembre','octobre','novembre','decembre'];
+const GS_JOURS = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+const GS_MOTS_PL = /^(je|j|moi|mon|ma|mes|fais|fait|ferai|fera|travaille|travailles|bosse|suis|est|sera|serai|quoi|que|qu|qui|quel|quelle|ou|planning|poste|postes|garde|gardes|astreinte|astreintes|nuit|le|la|les|du|de|des|au|a|ce|cette|semaine|prochain|prochaine|aujourd|hui|demain|apres|annee)$/;
+function gsPlanning(brut, semaines){
+  const t = sansAccent(brut).replace(/['’]/g, ' ').replace(/[?!.,;]/g, ' ');
+  let mots = t.split(/\s+/).filter(Boolean);
+  // « c e s » dicté lettre par lettre → « ces »
+  const m2 = []; for(const m of mots){ if(m.length === 1 && m2.length && /^[a-z]+$/.test(m2[m2.length - 1]) && m2[m2.length - 1].length < 4 && m2.__lettres){ m2[m2.length - 1] += m; } else { m2.push(m); m2.__lettres = m.length === 1; } }
+  mots = m2;
+  const auj = new Date(); auj.setHours(12, 0, 0, 0);
+  let date = null, utilises = new Set();
+  const fixer = (j, mo, an) => { const d = new Date(an ?? auj.getFullYear(), mo, j, 12);
+    if(an == null && d < new Date(auj.getTime() - 60 * 864e5)) d.setFullYear(d.getFullYear() + 1); return d; };
+  let m;
+  if((m = t.match(/\b(\d{1,2})\s*\/\s*(\d{1,2})(?:\s*\/\s*(\d{2,4}))?\b/))){ date = fixer(+m[1], +m[2] - 1, m[3] ? (m[3].length == 2 ? 2000 + +m[3] : +m[3]) : null); utilises.add(m[1]); utilises.add(m[2]); }
+  else if((m = t.match(new RegExp('\\b(\\d{1,2})(?:er)?\\s+(' + GS_MOIS.join('|') + ')\\b')))){ date = fixer(+m[1], GS_MOIS.indexOf(m[2])); utilises.add(m[1]); utilises.add(m[2]); }
+  else if(/\bapres[\s-]*demain\b/.test(t)){ date = new Date(auj.getTime() + 2 * 864e5); }
+  else if(/\bdemain\b/.test(t)){ date = new Date(auj.getTime() + 864e5); }
+  else if(/\baujourd\b|\bce jour\b/.test(t)){ date = new Date(auj); }
+  else if((m = t.match(new RegExp('\\b(' + GS_JOURS.join('|') + ')\\b(?:\\s+(\\d{1,2}))?')))){
+    utilises.add(m[1]);
+    if(m[2]){ const j = +m[2]; date = new Date(auj); if(j < auj.getDate() - 7) date.setMonth(date.getMonth() + 1); date.setDate(j); utilises.add(m[2]); }
+    else { date = new Date(auj); while(date.getDay() !== GS_JOURS.indexOf(m[1])) date.setDate(date.getDate() + 1); } }
+  else if((m = t.match(/\b(?:le|du|au|pour)\s+(\d{1,2})(?:er)?\b/))){ const j = +m[1]; if(j >= 1 && j <= 31){ date = new Date(auj); if(j < auj.getDate() - 7) date.setMonth(date.getMonth() + 1); date.setDate(j); utilises.add(m[1]); } }
+  // personne : « je / moi / mon » = mes initiales ; sinon des initiales connues du planning
+  const toutes = new Set(); (semaines || []).forEach(p => toutesInitiales(p).forEach(i => toutes.add(i)));
+  let ini = null;
+  if(mots.some(x => /^(je|j|moi|mon|mes)$/.test(x))) ini = localStorage.getItem('pl_ini') || null;
+  const brutMots = brut.replace(/['’?!.,;]/g, ' ').split(/\s+/).filter(Boolean);
+  const courants = /^(et|le|la|de|du|des|ces|un|ma|me|je|se|sa|ou|au|on|il|ce|en|ne|si|tu|te|est|ai|as|va|vu)$/;
+  for(let k = 0; k < mots.length && !ini; k++){
+    const x = mots[k].toUpperCase(); if(!toutes.has(x)) continue;
+    const orig = brutMots.find(b => sansAccent(b) === mots[k]);
+    if(!courants.test(mots[k]) || (orig && orig === orig.toUpperCase() && orig.length > 1) || /^(fait|fera|travaille|pour|est)$/.test(mots[k - 1] || '')){ ini = x; utilises.add(mots[k]); }
+  }
+  const intention = !!date || (ini && mots.some(x => /^(fait|fais|fera|ferai|travaille|planning|poste|garde)$/.test(x)));
+  if(!intention) return null;
+  const reste = mots.filter(x => !utilises.has(x) && !GS_MOTS_PL.test(x) && !GS_MOIS.includes(x) && !GS_JOURS.includes(x) && !/^\d+(\/\d+)*$/.test(x) && x.toUpperCase() !== ini);
+  return { date: date ? iso(date) : null, ini, reste };
+}
+function gsLigneJour(p, j, ini){
+  const mes = postesDuJour(p, j).filter(x => x.initiales === ini), mj = (p.mention_jour || []).find(x => x.date === j);
+  const bp = mes.length && mes[0].decale ? bornesPoste(mes[0]) : null;
+  if(mes.length) return { t: mes.map(m => m.decale ? libDecale(m.sect) : m.sect).join(' puis '), d: [bp ? hm(bp.deb) + ' → ' + hm(bp.fin) : horairesTexte(mes[0]), mes[0].echange ? 'échange avec ' + mes[0].echange : ''].filter(Boolean).join(' · '), c: coul(mes[0].sect) };
+  if(enRepos(p, j, ini)) return { t: 'Repos', d: '', c: '102,187,106' };
+  if(mj) return { t: mj.texte, d: 'rien d\'autre sur la feuille', c: '255,179,0' };
+  return { t: 'Repos', d: '', c: '102,187,106' };
+}
+function gsResultatsPlanning(pl, semaines){
+  const nomJ = j => { const d = dloc(j); return d.toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' }).replace(/^./, c => c.toUpperCase()); };
+  const lien = (j, i) => `PL.idx=${i};PL.jour='${j}';PL.mode='${pl.ini ? 'moi' : 'jour'}';location.hash='#planning'`;
+  const carte = (j, i, titre, sous, c) => `<button class="gs-it" style="--fc:${c}" onclick="${lien(j, i)}"><b>${esc(titre)}</b><small>${esc(sous)}</small></button>`;
+  const trouver = j => { const i = semaines.findIndex(p => p && semaineJours(p).includes(j)); return i < 0 ? null : [semaines[i], i]; };
+  const qui = pl.ini ? (pl.ini === localStorage.getItem('pl_ini') ? 'Toi' : pl.ini) : '';
+  const l = [];
+  if(pl.date){
+    const r = trouver(pl.date);
+    if(!r) return [`<div class="gs-att">${esc(nomJ(pl.date))} : pas encore de planning publié pour ce jour.</div>`];
+    const [p, i] = r;
+    if(pl.ini){ const x = gsLigneJour(p, pl.date, pl.ini); l.push(carte(pl.date, i, `${qui} · ${nomJ(pl.date)} : ${x.t}`, x.d || 'Voir la semaine', x.c)); }
+    else {
+      const tous = postesDuJour(p, pl.date), mj = (p.mention_jour || []).find(x => x.date === pl.date);
+      const dec = tous.filter(x => x.decale).map(x => (x.decale ? libDecale(x.sect) : x.sect) + ' ' + x.initiales);
+      const n = new Set(tous.filter(x => !x.decale && x.role !== 'AS').map(x => x.initiales)).size;
+      l.push(carte(pl.date, i, nomJ(pl.date) + (mj ? ' · ' + mj.texte : ''), [dec.join(' · '), n ? n + ' IADE au bloc' : ''].filter(Boolean).join(' · ') || 'Voir l\'équipe ce jour-là', '66,165,245'));
+    }
+  } else if(pl.ini){   // personne sans date : ses 5 prochains jours
+    const auj = iso(new Date());
+    for(let i = 0; i < semaines.length && l.length < 5; i++){ const p = semaines[i]; if(!p) continue;
+      for(const j of semaineJours(p)){ if(j < auj || l.length >= 5) continue; const x = gsLigneJour(p, j, pl.ini); l.push({ j, h: carte(j, i, `${nomJ(j)} : ${x.t}`, (qui + (x.d ? ' · ' + x.d : '')), x.c) }); } }
+    return l.sort((a, b) => a.j.localeCompare(b.j)).map(x => x.h);
+  }
+  return l;
 }
 async function vueChercher(C){
   barre('Rechercher', 'Dans tout le portail', true);
   const Reco = window.SpeechRecognition || window.webkitSpeechRecognition;
-  C.innerHTML = `<div class="recherche"><input id="q-gs" type="search" placeholder="Médicament, numéro, fiche, recommandation…" autocomplete="off"${Reco ? ' class="avec-micro"' : ''}>${Reco ? '<button class="micro" id="micro-gs" aria-label="Recherche vocale"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z"/></svg></button>' : ''}</div><div id="gs-res"></div>`;
+  C.innerHTML = `<div class="recherche"><input id="q-gs" type="search" placeholder="Médicament, numéro, « je fais quoi le 25 »…" autocomplete="off"${Reco ? ' class="avec-micro"' : ''}>${Reco ? '<button class="micro" id="micro-gs" aria-label="Recherche vocale"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z"/></svg></button>' : ''}</div><div id="gs-res"></div>`;
   const I = $('#q-gs');
   const rendre = () => {
     const Z = document.getElementById('gs-res'); if(!Z || !document.getElementById('q-gs')) return;
-    const q = gsMots(I.value);
-    if(!q.length){ Z.innerHTML = '<div class="vide">Tape un mot (ou dicte au micro) : numéros, médicaments, carnet, ACAR, recommandations SFAR, protocoles et outils du portail.</div>'; return; }
+    let q = gsMots(I.value);
+    const pl = GS.src.planning ? gsPlanning(I.value, GS.src.planning) : null;
+    let hPl = '';
+    if(pl){ const l = gsResultatsPlanning(pl, GS.src.planning); if(l.length) hPl = `<div class="rub">Planning</div>${l.join('')}`; q = gsMots(pl.reste.join(' ')); if(!q.length){ Z.innerHTML = hPl || '<div class="vide">Rien trouvé dans le planning.</div>'; return; } }
+    if(!q.length){ Z.innerHTML = '<div class="vide">Tape un mot (ou dicte au micro) : numéros, médicaments, carnet, ACAR, recommandations SFAR, protocoles, outils du portail… et le planning : « je fais quoi le 25 », « que fait CES le 26 décembre », « qui est de garde samedi ».</div>'; return; }
     const it = (h, t, s, ex, c) => `<a class="gs-it" style="--fc:${c}" href="${h}"><b>${esc(t)}</b>${s ? `<small>${esc(s)}</small>` : ''}${ex ? `<span class="extrait">${ex}</span>` : ''}</a>`;
     const groupes = [];
     // Outils et pages du portail (+ texte des pages antibio, médicaments, doses gardées sur le téléphone)
@@ -1770,7 +1850,7 @@ async function vueChercher(C){
       const tout = GS.ouvert[titre], vis = tout ? l : l.slice(0, 3);
       h += `<div class="rub">${esc(titre)} <span class="gs-n">${l.length}</span></div>${vis.join('')}` + (l.length > 3 && !tout ? `<button class="gs-plus" data-g="${esc(titre)}">Voir les ${l.length} résultats</button>` : '');
     }
-    Z.innerHTML = h + (!n && !/gs-att/.test(h) ? '<div class="vide">Aucun résultat dans le portail.</div>' : '');
+    Z.innerHTML = hPl + h + (!n && !hPl && !/gs-att/.test(h) ? '<div class="vide">Aucun résultat dans le portail.</div>' : '');
     Z.querySelectorAll('.gs-plus').forEach(b => b.onclick = () => { GS.ouvert[b.dataset.g] = true; rendre(); });
     Z.querySelectorAll('button.gs-it[data-id]').forEach(b => b.onclick = () => ouvrirFichier(b.dataset.id, b));
   };
@@ -1787,7 +1867,7 @@ async function vueChercher(C){
       b.classList.add('ecoute'); I.value = ''; I.placeholder = 'Je vous écoute…'; rendre();
       r.onresult = e => { I.value = Array.from(e.results).map(x => x[0].transcript).join(' ').replace(/[.?!]$/, ''); GS.ouvert = {}; rendre(); };
       r.onerror = e => { if(e.error === 'not-allowed') dialogue('Autorise le micro pour ce site dans Chrome (cadenas à gauche de l\'adresse).'); };
-      r.onend = () => { b.classList.remove('ecoute'); I.placeholder = 'Médicament, numéro, fiche, recommandation…'; r = null; };
+      r.onend = () => { b.classList.remove('ecoute'); I.placeholder = 'Médicament, numéro, « je fais quoi le 25 »…'; r = null; };
       r.start();
     };
   }
