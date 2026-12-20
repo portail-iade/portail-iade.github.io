@@ -148,6 +148,8 @@ iframe.page{width:100%;border:0;border-radius:16px;background:var(--bg);height:c
 .mj .p b{display:block;font-size:16.5px}
 .mj .p span{color:var(--doux);font-size:13.5px}
 .mj.auj{border-color:rgba(var(--sarcelle),.7)}
+.pl-sep{color:var(--doux);font-size:12.5px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin:14px 4px 6px}
+.pl-sep:first-child{margin-top:4px}
 .mj .tag{flex:none;width:12px;align-self:stretch;border-radius:6px;background:rgb(var(--sc))}
 .alerte-note{background:rgba(var(--ambre),.1);border:1px solid rgba(var(--ambre),.4);border-radius:14px;padding:10px 12px;font-size:14px;margin-bottom:10px}
 .bouton-plein{width:100%;padding:14px;border-radius:16px;border:1px solid rgba(var(--sarcelle),.5);background:rgba(var(--sarcelle),.14);font-weight:700;cursor:pointer;margin-top:6px}
@@ -671,7 +673,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-20-145';
+const VERSION = '2026-12-20-146';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -2910,7 +2912,8 @@ async function vuePlanning(C, id){
   const seg = segPlanning();
   let corps = '';
   if(PL.mode==='moi'){
-    corps = jours.map(j => {
+    // toutes les semaines publiées à partir d'aujourd'hui, en un seul défilement, le prochain jour travaillé en haut (20/12/2026)
+    const carte = (p, j, ix) => {
       const d = dloc(j), mes = postesDuJour(p,j).filter(x=>x.initiales===ini), mj=(p.mention_jour||[]).find(x=>x.date===j);
       let titre, detail, sc;
       if(mes.length){
@@ -2928,8 +2931,24 @@ async function vuePlanning(C, id){
       } else if(enRepos(p,j,ini)){ titre='Repos'; detail=''; sc='102,187,106'; }
       else if(mj){ titre=mj.texte; detail=''; sc='255,179,0'; }
       else { titre='Repos'; detail=''; sc='102,187,106'; }   // rien sur sa ligne = repos (19/12/2026)
-      return `<div class="mj ${j===auj?'auj':''}" style="--sc:${sc}" onclick="PL.mode='jour';PL.jour='${j}';afficher()"><div class="tag"></div><div class="d"><small>${JS[d.getDay()]}</small><b>${d.getDate()}</b></div><div class="p"><b>${titre==='Repos'&&!mes.length?SOLEIL_MINI:''}${esc(titre)}</b><span>${esc(detail)}</span></div></div>`;
-    }).join('') + `<button class="bouton-plein" onclick="plAgenda()">📅 Ajouter mes postes à mon agenda</button>${!moi.initiales || estResp() ? `<button class="bouton-plein" onclick="localStorage.removeItem('pl_ini');afficher()">Initiales : ${esc(ini)} · changer</button>` : `<div class="calc-note" style="text-align:center">Initiales : ${esc(ini)} · pour les changer, demande à un administrateur</div>`}`;
+      return `<div class="mj ${j===auj?'auj':''}" style="--sc:${sc}" onclick="PL.mode='jour';PL.idx=${ix};PL.jour='${j}';afficher()"><div class="tag"></div><div class="d"><small>${JS[d.getDay()]}</small><b>${d.getDate()}</b></div><div class="p"><b>${titre==='Repos'&&!mes.length?SOLEIL_MINI:''}${esc(titre)}</b><span>${esc(detail)}</span></div></div>`;
+    };
+    const sems = PL.liste.map((f, i) => ({ i, m: f.nom.match(/(\d{4}-\d\d-\d\d)_(\d{4}-\d\d-\d\d)/) })).filter(o => o.m && o.m[2] >= auj).sort((x, y) => x.m[1].localeCompare(y.m[1]));
+    const ps = await Promise.all(sems.map(o => chargerSemaine(o.i).catch(() => null)));
+    const tout = [];
+    sems.forEach((o, k) => { const q = ps[k]; if(!q) return; plMarquerVu(PL.liste[o.i].id); semaineJours(q).filter(j => j >= auj).forEach(j => tout.push({ p: q, j, k, ix: o.i })); });
+    const travaille = x => postesDuJour(x.p, x.j).some(y => y.initiales === ini);
+    let d0 = tout.findIndex(travaille); if(d0 < 0) d0 = 0;
+    const vus = tout.slice(d0);
+    const moisC = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+    let kPrec = -1;
+    corps = (vus.length ? vus.map((x, n) => {
+      let h = '';
+      if(n === 0 && travaille(x)) h += '<div class="pl-sep">Prochain poste</div>';
+      else if(x.k !== kPrec || n === 1) h += `<div class="pl-sep">${esc(ps[x.k].titre || 'Semaine')}</div>`;
+      kPrec = x.k;
+      return h + carte(x.p, x.j, x.ix);
+    }).join('') : '<div class="vide">Aucun jour à venir sur les plannings publiés.</div>') + `<button class="bouton-plein" onclick="plAgenda()">📅 Ajouter mes postes à mon agenda</button>${!moi.initiales || estResp() ? `<button class="bouton-plein" onclick="localStorage.removeItem('pl_ini');afficher()">Initiales : ${esc(ini)} · changer</button>` : `<div class="calc-note" style="text-align:center">Initiales : ${esc(ini)} · pour les changer, demande à un administrateur</div>`}`;
   } else {
     const barreJ = `<div class="jours">${jours.map(j=>{ const d=dloc(j); const moi=postesDuJour(p,j).some(x=>x.initiales===ini); return `<button class="${j===PL.jour?'on':''} ${j===auj?'auj':''} ${moi?'moi':''}" onclick="PL.jour='${j}';afficher()"><small>${JS[d.getDay()]}</small><b>${d.getDate()}</b></button>`; }).join('')}</div>`;
     const j = PL.jour, tous = postesDuJour(p,j);
@@ -2975,7 +2994,7 @@ async function vuePlanning(C, id){
     corps = barreJ + leg + h;
   }
   const orig = PL.images.length ? `<button class="bouton-plein" onclick="location.hash='#dossier/planning'">Voir la feuille d'origine (photo)</button>` : '';
-  C.innerHTML = nav + seg + corps + orig;
+  C.innerHTML = (PL.mode === 'moi' ? '' : nav) + seg + corps + orig;
 }
 
 // ---------- Nouveau planning sur l'accueil + mes postes dans l'agenda du téléphone (20/12/2026) ----------
