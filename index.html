@@ -113,6 +113,11 @@ iframe.page{width:100%;border:0;border-radius:16px;background:var(--bg);height:c
 .jours button.moi::after{content:'';display:block;width:6px;height:6px;border-radius:3px;background:rgb(var(--ambre));margin:3px auto 0}
 .sect{background:var(--carte);border:1px solid var(--ligne);border-left:5px solid rgb(var(--sc));border-radius:16px;padding:11px 13px;margin-bottom:10px}
 .sect.vide{opacity:.45}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;align-items:stretch}
+.duo .sect{margin:0;min-width:0;padding:9px 10px}
+.duo .sect h3{flex-wrap:wrap;column-gap:6px;row-gap:0;font-size:13px}
+.duo .puces{gap:6px}
+.duo .pu{min-width:46px;padding:5px 8px}
 .sect h3{margin:0 0 8px;font-size:14px;letter-spacing:.05em;text-transform:uppercase;color:rgb(var(--sc));display:flex;gap:8px;align-items:baseline}
 .sect h3 small{color:var(--doux);font-weight:600;text-transform:none;letter-spacing:0;font-size:12.5px}
 .puces{display:flex;flex-wrap:wrap;gap:7px}
@@ -601,7 +606,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-20-127';
+const VERSION = '2026-12-20-128';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -2580,14 +2585,24 @@ async function vuePlanning(C){
     const dd = dloc(j), jj = String(dd.getDate()).padStart(2,'0')+'/'+String(dd.getMonth()+1).padStart(2,'0');
     (p.notes||[]).filter(n=>n.includes(jj)||n.includes(String(dd.getDate())+'/')).forEach(n=> h += `<div class="alerte-note">${esc(n)}</div>`);
     const blocs = {}; tous.filter(x=>!x.decale).forEach(x=>(blocs[x.sect]=blocs[x.sect]||[]).push(x));
+    // secteurs côte à côte sur une même ligne (20/12/2026) : ortho + sa SSPI, ORL + sa SSPI, cardio + interventionnel, RI + midline
+    const duo = n => /ortho/i.test(n) ? 'ortho' : /orl|oph/i.test(n) ? 'orl' : /cardio|interv/i.test(n) ? 'cardio' : /^\s*ri\b|midl/i.test(n) ? 'ri' : null;
+    const cases = [];
     for(const s of p.secteurs||[]){
       const l=(s.lignes||[]).find(x=>x.date===j); const tousS=blocs[s.nom]||[];
       // ortho et ORL/OPH : l'IADE de la colonne à horaire (9h/18h22, 8h/17h22…) est en SSPI → bloc « SSPI » juste dessous, comme la SSPI BOV sous le viscéral (19/12/2026)
       const aSspi = /ortho|orl|oph/i.test(s.nom), sspi = aSspi ? tousS.filter(x => x.role !== 'AS' && (x.horaire || x.sspi)) : [], ps = tousS.filter(x => !sspi.includes(x));
       if(!tousS.length && !(l&&l.note)) continue;
-      h += `<div class="sect" style="--sc:${coul(s.nom)}"><h3>${esc(s.nom)}${l&&l.salles?`<small>${esc(texteSalles(l.salles))}</small>`:''}</h3><div class="puces">${ps.map(puce).join('')||'<span class="nt">Personne</span>'}</div>${l&&l.note?`<div class="nt">${esc(l.note)}</div>`:''}</div>`;
-      if(sspi.length) h += `<div class="sect" style="--sc:${coul('SSPI')}"><h3>SSPI ${esc(s.nom.replace(/^\s*bloc\s*/i, ''))}</h3><div class="puces">${sspi.map(puce).join('')}</div></div>`;
+      cases.push({ g: duo(s.nom), html: `<div class="sect" style="--sc:${coul(s.nom)}"><h3>${esc(s.nom)}${l&&l.salles?`<small>${esc(texteSalles(l.salles))}</small>`:''}</h3><div class="puces">${ps.map(puce).join('')||'<span class="nt">Personne</span>'}</div>${l&&l.note?`<div class="nt">${esc(l.note)}</div>`:''}</div>` });
+      if(sspi.length) cases.push({ g: duo(s.nom), html: `<div class="sect" style="--sc:${coul('SSPI')}"><h3>SSPI ${esc(s.nom.replace(/^\s*bloc\s*/i, ''))}</h3><div class="puces">${sspi.map(puce).join('')}</div></div>` });
     }
+    const vus = new Set();
+    cases.forEach(c => {
+      if(!c.g){ h += c.html; return; }
+      if(vus.has(c.g)) return; vus.add(c.g);
+      const g = cases.filter(x => x.g === c.g);
+      h += g.length > 1 ? `<div class="duo">${g.map(x => x.html).join('')}</div>` : c.html;
+    });
     const dec = tous.filter(x=>x.decale);
     if(dec.length) h += `<div class="sect" style="--sc:77,208,225"><h3>Horaires décalés · gardes</h3><div class="puces">${dec.map(x=>`<span class="pu ${estLong(x)?'jaune':''} ${x.initiales===ini?'moi':''} ${x.initiales===PL.vu?'vu':''}" style="--sc:${coul(x.sect)}" onclick="PL.vu=PL.vu==='${esc(x.initiales)}'?null:'${esc(x.initiales)}';afficher()">${esc(x.initiales)}<small>${esc(libDecale(x.sect))}</small></span>`).join('')}</div></div>`;
     const rep0=(p.repos||[]).find(x=>x.date===j), rep = rep0 && { ...rep0, initiales: rep0.initiales.filter(i => !tous.some(x => x.initiales === i)) };   // un échange accepté sort la personne des repos
