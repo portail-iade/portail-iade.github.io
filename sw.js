@@ -1,11 +1,11 @@
 // Portail IADE : garde l'appli sur le téléphone pour qu'elle s'ouvre même sans réseau.
 // Les données (annuaire, planning…) ne passent PAS ici : elles sont gardées par l'appli et effacées à la déconnexion.
-const V = 'portail-coque-2026-12-20-53';
+const V = 'portail-coque-2026-12-20-54';
 const COQUE = ['./', './manifest.json', './icone2.svg', './icone2-192.png', './icone2-512.png',
   './raccourci-antibio.png', './raccourci-planning.png', './raccourci-annuaire.png', './raccourci-doses.png',
   './pdfjs/pdf.min.mjs', './pdfjs/pdf.worker.min.mjs'];
 
-self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(COQUE)).then(() => self.skipWaiting())); });
+self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(COQUE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
@@ -13,7 +13,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
   if(req.method !== 'GET' || url.origin !== location.origin) return;   // Google (connexion, données) : jamais intercepté
-  if(url.pathname.endsWith('/version.txt')) return;                    // toujours en direct
+  if(url.pathname.endsWith('/version.txt') || url.pathname.endsWith('/manifest.json')) return;   // toujours en direct (nom de l'appli, 20/12/2026)
   const page = req.mode === 'navigate' || url.pathname === '/' || url.pathname.endsWith('/index.html');
   if(page){
     // la page : réseau d'abord (mises à jour), copie gardée si le réseau ne répond pas en 4 s
