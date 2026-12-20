@@ -114,6 +114,7 @@ iframe.page{width:100%;border:0;border-radius:16px;background:var(--bg);height:c
 .sect{background:var(--carte);border:1px solid var(--ligne);border-left:5px solid rgb(var(--sc));border-radius:16px;padding:11px 13px;margin-bottom:10px}
 .sect.vide{opacity:.45}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;align-items:stretch}
+.duo.q13{grid-template-columns:1fr 3fr}
 .duo .sect{margin:0;min-width:0;padding:9px 10px}
 .duo .sect h3{flex-wrap:wrap;column-gap:6px;row-gap:0;font-size:13px}
 .duo .puces{gap:6px}
@@ -606,7 +607,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-20-129';
+const VERSION = '2026-12-20-130';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -2467,7 +2468,7 @@ async function vueLiens(C){
 }
 
 // ---------- Planning de l'équipe (lu automatiquement sur la feuille du planning) ----------
-const COUL = [[/visc/i,'229,57,53'],[/sspi/i,'149,117,205'],[/ortho/i,'102,187,106'],[/orl|oph/i,'253,216,53'],[/endo/i,'30,136,229'],
+const COUL = [[/visc|sspi\s*bov/i,'229,57,53'],[/sspi/i,'149,117,205'],[/ortho/i,'102,187,106'],[/orl|oph/i,'253,216,53'],[/endo/i,'30,136,229'],
   [/^ri|midl/i,'100,181,246'],[/mater/i,'244,143,177'],[/cardio/i,'255,179,0'],[/interv/i,'251,140,0'],[/nuit/i,'120,144,156'],
   [/astreinte/i,'239,83,80'],[/garde/i,'38,198,218'],[/11h|12h|14h/i,'77,208,225'],[/repos/i,'102,187,106']];
 const coul = n => (COUL.find(c => c[0].test(n)) || [0,'154,165,177'])[1];
@@ -2594,7 +2595,7 @@ async function vuePlanning(C){
       const aSspi = /ortho|orl|oph/i.test(s.nom), sspi = aSspi ? tousS.filter(x => x.role !== 'AS' && (x.horaire || x.sspi)) : [], ps = tousS.filter(x => !sspi.includes(x));
       if(!tousS.length && !(l&&l.note) && !/midl|interv/i.test(s.nom)) continue;   // midline et interventionnel : toujours affichés, vides si personne
       cases.push({ g: duo(s.nom), html: `<div class="sect" style="--sc:${coul(s.nom)}"><h3>${esc(s.nom)}${l&&l.salles?`<small>${esc(texteSalles(l.salles))}</small>`:''}</h3><div class="puces">${ps.map(puce).join('')||'<span class="nt">Personne</span>'}</div>${l&&l.note?`<div class="nt">${esc(l.note)}</div>`:''}</div>` });
-      if(sspi.length) cases.push({ g: duo(s.nom), html: `<div class="sect" style="--sc:${coul('SSPI')}"><h3>SSPI ${esc(s.nom.replace(/^\s*bloc\s*/i, ''))}</h3><div class="puces">${sspi.map(puce).join('')}</div></div>` });
+      if(sspi.length) cases.push({ g: duo(s.nom), html: `<div class="sect" style="--sc:${coul(s.nom)}"><h3>SSPI ${esc(s.nom.replace(/^\s*bloc\s*/i, ''))}</h3><div class="puces">${sspi.map(puce).join('')}</div></div>` });
     }
     // horaires de soir (11h30, 12h, 14h10) à droite de la mater ; nuit, gardes et astreintes sur une ligne à part plus bas
     const pucesDec = l => l.map(x=>`<span class="pu ${estLong(x)?'jaune':''} ${x.initiales===ini?'moi':''} ${x.initiales===PL.vu?'vu':''}" style="--sc:${coul(x.sect)}" onclick="PL.vu=PL.vu==='${esc(x.initiales)}'?null:'${esc(x.initiales)}';afficher()">${esc(x.initiales)}<small>${esc(libDecale(x.sect))}</small></span>`).join('');
@@ -2605,7 +2606,7 @@ async function vuePlanning(C){
       if(!c.g){ h += c.html; return; }
       if(vus.has(c.g)) return; vus.add(c.g);
       const g = cases.filter(x => x.g === c.g);
-      h += g.length > 1 ? `<div class="duo">${g.map(x => x.html).join('')}</div>` : c.html;
+      h += g.length > 1 ? `<div class="duo ${c.g === 'mater' ? 'q13' : ''}">${g.map(x => x.html).join('')}</div>` : c.html;
     });
     if(autres.length) h += `<div class="sect" style="--sc:120,144,156"><h3>Nuit · gardes · astreintes</h3><div class="puces">${pucesDec(autres)}</div></div>`;
     const rep0=(p.repos||[]).find(x=>x.date===j), rep = rep0 && { ...rep0, initiales: rep0.initiales.filter(i => !tous.some(x => x.initiales === i)) };   // un échange accepté sort la personne des repos
