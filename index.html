@@ -172,6 +172,8 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .gs-n{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:rgba(var(--sarcelle),.18);color:var(--txt);font-size:11px;text-align:center;margin-left:4px}
 .gs-plus{display:block;width:100%;margin:0 0 6px;padding:9px;border-radius:12px;border:1px dashed var(--ligne);background:none;color:rgb(var(--sarcelle));font:inherit;font-size:14px;cursor:pointer}
 .gs-att{color:var(--doux);font-size:13px;padding:4px 6px 8px}
+.loupe-acc{flex:none;width:46px;height:46px;border-radius:16px;border:1px solid rgba(var(--sarcelle),.45);background:rgba(var(--sarcelle),.14);color:rgb(var(--sarcelle));display:grid;place-items:center;cursor:pointer;padding:0}
+.loupe-acc .ico{width:24px;height:24px}
 .cherche .ico{width:21px;height:21px;color:rgb(var(--sarcelle))}
 .hero{position:relative;overflow:hidden;border-radius:24px;padding:18px 18px 14px;background:linear-gradient(145deg,rgba(var(--hc),.42),rgba(var(--hc),.10) 60%,rgba(24,28,34,1));border:1px solid rgba(var(--hc),.55);cursor:pointer}
 .hero .lb{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.75);font-weight:700}
@@ -574,7 +576,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-118';
+const VERSION = '2026-12-19-119';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -864,8 +866,7 @@ async function accueilRendu(C, garde){
   const ligneOutil = (c, i, t, sous, h) => `<button class="livre" style="--c:var(${c})" onclick="location.hash='${h}'"><span class="dos"></span><span class="pi">${ico(i)}</span><span class="tx"><b>${t}</b><small>${sous}</small></span></button>`;
   const outil = (c, i, t, s, h) => `<button class="tuile" style="--c:var(${c})" onclick="location.hash='${h}'"><span class="pi">${ico(i)}</span><span class="tx"><b>${t}</b><small>${s}</small></span></button>`;
   C.innerHTML = `
-    <div class="entete"><div class="av">${esc(ini2)}</div><div class="tx"><b>Bonjour ${esc(moi.prenom)}</b><small>${date.charAt(0).toUpperCase()+date.slice(1)}</small></div></div>
-    <div class="cherche-l"><button class="cherche" onclick="window.__focusQ=true;location.hash='#chercher'">${ico('loupe')}<span id="cherche-txt">Rechercher dans tout le portail…</span></button>${(window.SpeechRecognition || window.webkitSpeechRecognition) ? `<button class="micro-acc" onclick="dicterAccueil(this)" aria-label="Recherche vocale"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z"/></svg></button>` : ''}</div>
+    <div class="entete"><div class="av">${esc(ini2)}</div><div class="tx"><b>Bonjour ${esc(moi.prenom)}</b><small>${date.charAt(0).toUpperCase()+date.slice(1)}</small></div><button class="loupe-acc" onclick="window.__focusQ=true;location.hash='#chercher'" aria-label="Rechercher dans tout le portail">${ico('loupe')}</button></div>
     <a id="ech-alerte" class="ech-alerte cache" href="#echanges"></a>
     <div id="hero" class="hero" style="--hc:66,165,245" onclick="PL.mode='moi';localStorage.setItem('pl_mode','moi');location.hash='#planning'"><div class="lb">Mon planning</div><div class="gros">…</div></div>
     <div class="rapides2">
@@ -1637,7 +1638,7 @@ const GUIDE = [
   <p>On reste connecté <b>30 jours</b>, prolongés à chaque ouverture. Sans réseau, le portail affiche la dernière version gardée sur le téléphone (bandeau jaune avec l'heure des données).</p>
   <p>En cas de souci (écran bloqué, vieille version) : fermer et rouvrir l'appli. Pour repartir de zéro : Chrome → ⋮ → Paramètres → Paramètres des sites → portail-iade.github.io → Effacer les données.</p>`],
  ['--sarcelle', 'loupe', 'Rechercher dans tout le portail', `
-  <p>La barre <b>« Rechercher dans tout le portail »</b> en haut de l'accueil cherche partout à la fois : <b>outils</b>, <b>annuaire</b> (numéros cliquables), <b>médicaments du livret</b>, <b>carnet magique</b>, <b>ACAR</b>, <b>recommandations SFAR</b> et <b>protocoles</b>. Le micro permet de dicter.</p>
+  <p>La <b>loupe</b> en haut à droite de l'accueil cherche partout à la fois : <b>outils</b>, <b>annuaire</b> (numéros cliquables), <b>médicaments du livret</b>, <b>carnet magique</b>, <b>ACAR</b>, <b>recommandations SFAR</b> et <b>protocoles</b>. Le micro permet de dicter.</p>
   <ul><li>Les résultats sont rangés par rubrique (3 par rubrique, « Voir les … résultats » pour tout afficher). Un mot présent seulement dans le texte d'une fiche est signalé « cité dans le texte ».</li>
   <li>Elle marche <b>sans réseau</b> sur ce qui a déjà été ouvert sur le téléphone ; seuls les documents de la SFAR demandent du réseau pour s'ouvrir.</li>
   <li><b>Planning</b> : « je fais quoi le 25 », « que fait CES le 26 décembre », « qui est de garde samedi », « demain », ou juste des initiales (« CES planning ») pour ses prochains jours. Les <b>prénoms</b> marchent aussi (« que fait Mathieu lundi ») pour chaque collègue qui a choisi ses initiales dans le portail.</li>
