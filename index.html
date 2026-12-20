@@ -114,6 +114,7 @@ iframe.page{width:100%;border:0;border-radius:16px;background:var(--bg);height:c
 .sect{background:var(--carte);border:1px solid var(--ligne);border-left:5px solid rgb(var(--sc));border-radius:16px;padding:11px 13px;margin-bottom:10px}
 .sect.vide{opacity:.45}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;align-items:stretch}
+.sect .puces:empty{min-height:30px}
 .duo.q13{grid-template-columns:1fr 3fr}
 .duo .sect{margin:0;min-width:0;padding:9px 10px}
 .duo .sect h3{flex-wrap:wrap;column-gap:6px;row-gap:0;font-size:13px}
@@ -607,7 +608,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-20-130';
+const VERSION = '2026-12-20-131';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -2594,13 +2595,13 @@ async function vuePlanning(C){
       // ortho et ORL/OPH : l'IADE de la colonne à horaire (9h/18h22, 8h/17h22…) est en SSPI → bloc « SSPI » juste dessous, comme la SSPI BOV sous le viscéral (19/12/2026)
       const aSspi = /ortho|orl|oph/i.test(s.nom), sspi = aSspi ? tousS.filter(x => x.role !== 'AS' && (x.horaire || x.sspi)) : [], ps = tousS.filter(x => !sspi.includes(x));
       if(!tousS.length && !(l&&l.note) && !/midl|interv/i.test(s.nom)) continue;   // midline et interventionnel : toujours affichés, vides si personne
-      cases.push({ g: duo(s.nom), html: `<div class="sect" style="--sc:${coul(s.nom)}"><h3>${esc(s.nom)}${l&&l.salles?`<small>${esc(texteSalles(l.salles))}</small>`:''}</h3><div class="puces">${ps.map(puce).join('')||'<span class="nt">Personne</span>'}</div>${l&&l.note?`<div class="nt">${esc(l.note)}</div>`:''}</div>` });
+      cases.push({ g: duo(s.nom), html: `<div class="sect" style="--sc:${coul(s.nom)}"><h3>${esc(s.nom)}${l&&l.salles?`<small>${esc(texteSalles(l.salles))}</small>`:''}</h3><div class="puces">${ps.map(puce).join('')}</div>${l&&l.note?`<div class="nt">${esc(l.note)}</div>`:''}</div>` });
       if(sspi.length) cases.push({ g: duo(s.nom), html: `<div class="sect" style="--sc:${coul(s.nom)}"><h3>SSPI ${esc(s.nom.replace(/^\s*bloc\s*/i, ''))}</h3><div class="puces">${sspi.map(puce).join('')}</div></div>` });
     }
     // horaires de soir (11h30, 12h, 14h10) à droite de la mater ; nuit, gardes et astreintes sur une ligne à part plus bas
-    const pucesDec = l => l.map(x=>`<span class="pu ${estLong(x)?'jaune':''} ${x.initiales===ini?'moi':''} ${x.initiales===PL.vu?'vu':''}" style="--sc:${coul(x.sect)}" onclick="PL.vu=PL.vu==='${esc(x.initiales)}'?null:'${esc(x.initiales)}';afficher()">${esc(x.initiales)}<small>${esc(libDecale(x.sect))}</small></span>`).join('');
+    const pucesDec = l => l.map(x=>`<span class="pu ${estLong(x)?'jaune':''} ${x.initiales===ini?'moi':''} ${x.initiales===PL.vu?'vu':''}" style="--sc:${coul(x.sect)}" onclick="PL.vu=PL.vu==='${esc(x.initiales)}'?null:'${esc(x.initiales)}';afficher()">${esc(x.initiales)}<small>${esc(libDecale(x.sect).replace(/^\s*astreinte\s*(nuit|jour)?/i, (m, q) => 'Ast.' + (q ? ' ' + q.charAt(0).toUpperCase() + q.slice(1).toLowerCase() : '')))}</small></span>`).join('');
     const decT = tous.filter(x=>x.decale), soir = decT.filter(x => /^\s*\d{1,2}h/i.test(x.sect)), autres = decT.filter(x => !soir.includes(x));
-    if(soir.length || cases.some(c => c.g === 'mater')) cases.push({ g: 'mater', html: `<div class="sect" style="--sc:77,208,225"><h3>Horaires de soir</h3><div class="puces">${pucesDec(soir)||'<span class="nt">Personne</span>'}</div></div>` });
+    if(soir.length || cases.some(c => c.g === 'mater')) cases.push({ g: 'mater', html: `<div class="sect" style="--sc:77,208,225"><h3>Horaires de soir</h3><div class="puces">${pucesDec(soir)}</div></div>` });
     const vus = new Set();
     cases.forEach(c => {
       if(!c.g){ h += c.html; return; }
