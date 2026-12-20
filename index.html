@@ -514,6 +514,14 @@ mark.ph{background:rgba(255,213,79,.35);color:inherit;border-radius:3px}
 #carte-bourse.bourse-clign{border:1px solid rgba(255,179,0,.75);animation:ech-clign 1.6s ease-in-out infinite}
 @keyframes ech-clign{0%,100%{box-shadow:0 0 0 0 rgba(255,179,0,.0);border-color:rgba(255,179,0,.75)}50%{box-shadow:0 0 16px 2px rgba(255,179,0,.45);border-color:rgba(255,213,79,1)}}
 @media (prefers-reduced-motion: reduce){.ech-alerte{animation:none}}
+.pl-neuf{display:flex;align-items:center;gap:12px;margin:4px 0 12px;padding:12px 14px;border-radius:18px;text-decoration:none;color:#fff;background:linear-gradient(135deg,rgba(66,165,245,.30),rgba(66,165,245,.08));border:1px solid rgba(66,165,245,.75)}
+.pl-neuf .pt{flex:none;width:12px;height:12px;border-radius:50%;background:rgb(66,165,245);box-shadow:0 0 10px rgb(66,165,245)}
+.pl-neuf .tx{flex:1;min-width:0}.pl-neuf b{display:block;font-size:16px}.pl-neuf small{display:block;color:#cfe6ff;font-size:13.5px}.pl-neuf .ico{width:20px;height:20px;flex:none}
+.ag-dlg{max-height:80vh;overflow:auto}.ag-l{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.ag-it{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--carte2);border:1px solid var(--ligne);color:var(--txt);text-decoration:none;text-align:left}
+.ag-it span:first-child{flex:1;min-width:0}.ag-it b{display:block;font-size:14.5px}.ag-it small{color:var(--doux);font-size:12.5px}
+.ag-plus{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:rgba(66,165,245,.25);color:#fff;font:800 20px system-ui}
+.ag-aide{font-size:13px;color:var(--doux);text-align:left}
 /* Bibliothèque compacte + Outils en tuiles (19/12/2026) */
 .livre{min-height:0;flex-direction:row;align-items:center;gap:12px;padding:14px 12px 14px 20px;background:linear-gradient(135deg,rgba(var(--c),.24),rgba(var(--c),.06) 70%,var(--carte))}
 .livre .pi{margin:0;flex:none;width:40px;height:40px}
@@ -576,7 +584,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-119';
+const VERSION = '2026-12-19-120';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -847,7 +855,7 @@ async function vueAccueil(C){
       if(T.innerHTML !== H.innerHTML){ H.innerHTML = T.innerHTML; if(H.querySelector('.seringue')) requestAnimationFrame(() => requestAnimationFrame(majSeringue)); }
       H.style.cssText = T.style.cssText; }
     const Z = document.getElementById('annonces-dyn'); if(Z){ const T = document.createElement('div'); await remplirAnnonces(T); if(T.innerHTML !== Z.innerHTML) Z.innerHTML = T.innerHTML; }
-    annonceEchanges();
+    annonceEchanges(); majPlNeuf();
   }catch(e){}
 }
 function annStatHTML(d){
@@ -867,7 +875,7 @@ async function accueilRendu(C, garde){
   const outil = (c, i, t, s, h) => `<button class="tuile" style="--c:var(${c})" onclick="location.hash='${h}'"><span class="pi">${ico(i)}</span><span class="tx"><b>${t}</b><small>${s}</small></span></button>`;
   C.innerHTML = `
     <div class="entete"><div class="av">${esc(ini2)}</div><div class="tx"><b>Bonjour ${esc(moi.prenom)}</b><small>${date.charAt(0).toUpperCase()+date.slice(1)}</small></div><button class="loupe-acc" onclick="window.__focusQ=true;location.hash='#chercher'" aria-label="Rechercher dans tout le portail">${ico('loupe')}</button></div>
-    <a id="ech-alerte" class="ech-alerte cache" href="#echanges"></a>
+    <a id="ech-alerte" class="ech-alerte cache" href="#echanges"></a><div id="pl-neuf"></div>
     <div id="hero" class="hero" style="--hc:66,165,245" onclick="PL.mode='moi';localStorage.setItem('pl_mode','moi');location.hash='#planning'"><div class="lb">Mon planning</div><div class="gros">…</div></div>
     <div class="rapides2">
       <button onclick="location.hash='#page/antibioprophylaxie'" style="--c:var(--vert)"><span class="rd">${ico('bouclier')}</span><span class="tx"><b>Antibio&shy;prophylaxie</b><small>Par chirurgie</small></span></button>
@@ -891,7 +899,7 @@ async function accueilRendu(C, garde){
       <span style="--c:var(--bleu)">${ico('equipe')}<b>Gardes et astreintes</b></span>
     </div>
     <a href="#guide" style="display:flex;align-items:center;justify-content:center;gap:6px;margin:18px 0 6px;color:var(--doux);font-size:13.5px;text-decoration:none">${ico('info','gd-i')}<span>Mode d'emploi du portail</span></a>`;
-  majHorloge();
+  majHorloge(); majPlNeuf();
   const pH = remplirHero(), pA = remplirAnnonces();
   if(garde) await Promise.all([pH, pA]); else pA.then(annonceEchanges);
 }
@@ -1647,6 +1655,8 @@ const GUIDE = [
   <p>La feuille de planning de la semaine (photo ou PDF) est <b>lue automatiquement</b> et transformée en planning : postes, salles, horaires, gardes, astreintes, repos, remarques du bas de la feuille.</p>
   <ul><li>L'accueil montre <b>ton prochain poste</b> ; « Planning » montre ta semaine ou toute l'équipe jour par jour.</li>
   <li>Horaires affichés : fin de journée <b>− 10 min</b> pour l'habillage (9h22 / 7h22), horaires décalés tels que sur la feuille (14h = 14h10).</li>
+  <li>Quand la feuille d'une <b>semaine suivante</b> arrive, un bandeau bleu <b>« Nouveau planning »</b> apparaît sur l'accueil jusqu'à ce que tu l'ouvres.</li>
+  <li><b>Ajouter mes postes à mon agenda</b> (en bas de « Ma semaine ») : un poste à la fois vers Google Agenda, ou « Tout ajouter » d'un coup (iPhone, Outlook, Samsung). Gardes, nuits et astreintes sont ajoutées sur la journée entière.</li>
   <li>Les photos d'origine restent consultables dans <b>Outils → Feuilles de planning</b>. <b>En cas de doute, la feuille affichée au bloc fait foi.</b></li></ul>
   <p><b>Heures de début utilisées</b> (journée de 7h22 : 7h30 → 14h52 ou 8h → 15h22 ; journée de 9h22 en case jaune : fin − 10 min) :</p>
   <ul><li><b>Viscéral :</b> 2 IADE ou moins → 7h30 ; sinon 7h30 ou 8h.</li>
@@ -2410,6 +2420,7 @@ async function vuePlanning(C){
   }
   if(!PL.liste.length){ C.innerHTML = '<div class="vide">Aucun planning lu pour le moment.<br>Il apparaîtra ici dès le prochain planning reçu.</div>' + (PL.images.length?'<button class="bouton-plein" onclick="location.hash=\'#dossier/planning\'">Voir les plannings (photos)</button>':''); return; }
   const p = await chargerSemaine(PL.idx);
+  plMarquerVu(PL.liste[PL.idx].id);
   const jours = semaineJours(p), auj = iso(new Date());
   if(!PL.jour || !jours.includes(PL.jour)) PL.jour = jours.includes(auj) ? auj : jours[0];
   let ini = localStorage.getItem('pl_ini') || '';
@@ -2437,7 +2448,7 @@ async function vuePlanning(C){
       else if(mj){ titre=mj.texte; detail=''; sc='255,179,0'; }
       else { titre='Repos'; detail=''; sc='102,187,106'; }   // rien sur sa ligne = repos (19/12/2026)
       return `<div class="mj ${j===auj?'auj':''}" style="--sc:${sc}" onclick="PL.mode='jour';PL.jour='${j}';afficher()"><div class="tag"></div><div class="d"><small>${JS[d.getDay()]}</small><b>${d.getDate()}</b></div><div class="p"><b>${titre==='Repos'&&!mes.length?SOLEIL_MINI:''}${esc(titre)}</b><span>${esc(detail)}</span></div></div>`;
-    }).join('') + `<button class="bouton-plein" onclick="localStorage.removeItem('pl_ini');afficher()">Initiales : ${esc(ini)} · changer</button>`;
+    }).join('') + `<button class="bouton-plein" onclick="plAgenda()">📅 Ajouter mes postes à mon agenda</button><button class="bouton-plein" onclick="localStorage.removeItem('pl_ini');afficher()">Initiales : ${esc(ini)} · changer</button>`;
   } else {
     const barreJ = `<div class="jours">${jours.map(j=>{ const d=dloc(j); const moi=postesDuJour(p,j).some(x=>x.initiales===ini); return `<button class="${j===PL.jour?'on':''} ${j===auj?'auj':''} ${moi?'moi':''}" onclick="PL.jour='${j}';afficher()"><small>${JS[d.getDay()]}</small><b>${d.getDate()}</b></button>`; }).join('')}</div>`;
     const j = PL.jour, tous = postesDuJour(p,j);
@@ -2466,6 +2477,74 @@ async function vuePlanning(C){
   }
   const orig = PL.images.length ? `<button class="bouton-plein" onclick="location.hash='#dossier/planning'">Voir la feuille d'origine (photo)</button>` : '';
   C.innerHTML = nav + seg + corps + orig;
+}
+
+// ---------- Nouveau planning sur l'accueil + mes postes dans l'agenda du téléphone (20/12/2026, Laurent) ----------
+function plVus(){ try{ return JSON.parse(localStorage.getItem('pl_vus') || '[]'); }catch(e){ return []; } }
+function plMarquerVu(id){ const v = plVus(); if(!v.includes(id)){ v.push(id); localStorage.setItem('pl_vus', JSON.stringify(v.slice(-30))); } }
+async function majPlNeuf(){
+  try{
+    await initListe();
+    const z = document.getElementById('pl-neuf'); if(!z) return;
+    const auj = iso(new Date()), vus = plVus();
+    const f = (PL.liste || []).map((x, i) => ({ x, i, m: x.nom.match(/(\d{4}-\d\d-\d\d)_(\d{4}-\d\d-\d\d)/) }))
+      .filter(o => o.m && o.m[1] > auj && !vus.includes(o.x.id)).sort((a, b) => a.m[1].localeCompare(b.m[1]))[0];
+    if(!f){ z.innerHTML = ''; return; }
+    const c = s => s.slice(8, 10) + '/' + s.slice(5, 7);
+    z.innerHTML = `<a class="pl-neuf" href="#planning" onclick="PL.idx=${f.i};PL.jour=null;PL.mode='moi'"><span class="pt"></span><span class="tx"><b>Nouveau planning</b><small>Semaine du ${c(f.m[1])} au ${c(f.m[2])}</small></span>${ico('chevron')}</a>`;
+  }catch(e){}
+}
+// début/fin d'un poste en minutes (null = journée entière : garde, nuit, astreinte…)
+function plBornes(x){
+  if(x.decale){ if(/^(garde|nuit|astreinte)/i.test(x.sect)) return null; const b = bornesPoste(x); return b ? { d: b.deb, f: b.fin, txt: '' } : null; }
+  const h = horairesTexte(x), m = h.match(/(\d{1,2})h(\d{0,2})\s*→\s*(\d{1,2})h(\d{0,2})/);
+  if(!m) return null;
+  return { d: +m[1]*60 + (+m[2]||0), f: +m[3]*60 + (+m[4]||0), txt: /ou/.test(h) ? 'Horaire possible : ' + h : '' };
+}
+function plEvenements(ini){
+  const auj = iso(new Date()), l = [];
+  (PL.liste || []).forEach((f, i) => { const p = PL.data[f.id]; if(!p) return;
+    for(const j of semaineJours(p)){ if(j < auj) continue;
+      const mes = postesDuJour(p, j).filter(x => x.initiales === ini); if(!mes.length) continue;
+      const x = mes[0], b = plBornes(x);
+      l.push({ j, titre: 'IADE · ' + mes.map(m => m.decale ? (/^(garde|nuit|astreinte)/i.test(m.sect) ? m.sect : 'Horaire ' + libDecale(m.sect)) : m.sect).join(' puis '),
+               b, note: [b && b.txt, x.surlignage === 'bleu' ? 'Pédiatrie' : '', x.echange ? 'Échange avec ' + x.echange : '', 'Portail IADE : en cas de doute, la feuille affichée au bloc fait foi.'].filter(Boolean).join('\n') }); } });
+  return l.sort((a, b) => a.j.localeCompare(b.j));
+}
+const plDt = (j, min) => { const d = dloc(j); d.setHours(0, 0, 0, 0); d.setMinutes(min); const z = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}T${z(d.getHours())}${z(d.getMinutes())}00`; };
+const plJour = (j, n) => { const d = dloc(j); d.setDate(d.getDate() + (n || 0)); return iso(d).replace(/-/g, ''); };
+function plLienGoogle(e){
+  const dates = e.b ? plDt(e.j, e.b.d) + '/' + plDt(e.j, e.b.f) : plJour(e.j) + '/' + plJour(e.j, 1);
+  return 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: e.titre, dates, ctz: 'Europe/Paris', details: e.note });
+}
+function plIcs(l, ini){
+  const e = s => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+  const maint = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Portail IADE//Planning//FR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+    ...l.flatMap(x => ['BEGIN:VEVENT', `UID:${x.j}-${ini}@portail-iade.github.io`, 'DTSTAMP:' + maint,
+      ...(x.b ? ['DTSTART:' + plDt(x.j, x.b.d), 'DTEND:' + plDt(x.j, x.b.f)] : ['DTSTART;VALUE=DATE:' + plJour(x.j), 'DTEND;VALUE=DATE:' + plJour(x.j, 1)]),
+      'SUMMARY:' + e(x.titre), 'DESCRIPTION:' + e(x.note), 'END:VEVENT']), 'END:VCALENDAR'].join('\r\n');
+}
+async function plAgenda(){
+  const ini = localStorage.getItem('pl_ini'); if(!ini) return;
+  await Promise.all((PL.liste || []).map((f, i) => chargerSemaine(i).catch(() => null)));
+  const l = plEvenements(ini);
+  const v = document.createElement('div'); v.className = 'dlg-fond';
+  const h = x => x.b ? hm(x.b.d) + ' → ' + hm(x.b.f) : 'journée';
+  v.innerHTML = `<div class="dlg ag-dlg" role="dialog" aria-modal="true"><p><b>Ajouter mes postes à mon agenda</b></p>
+    ${l.length ? `<div class="ag-l">${l.map((x, k) => { const d = dloc(x.j); return `<a class="ag-it" href="${esc(plLienGoogle(x))}" target="_blank" rel="noopener"><span><b>${JS[d.getDay()]} ${d.getDate()}/${d.getMonth()+1} · ${esc(x.titre.replace(/^IADE · /, ''))}</b><small>${esc(h(x))}</small></span><span class="ag-plus">+</span></a>`; }).join('')}</div>
+    <p class="ag-aide">Touche un poste pour l'ajouter à Google Agenda (un par un).<br>iPhone, Outlook, Samsung : « Tout ajouter » d'un coup.</p>` : '<p>Aucun poste à venir sur les plannings publiés.</p>'}
+    <div class="dlg-bt">${l.length ? '<button class="non" id="ag-ics">Tout ajouter (fichier)</button>' : ''}<button class="oui">Fermer</button></div></div>`;
+  v.querySelector('.oui').onclick = () => v.remove();
+  v.onclick = e => { if(e.target === v) v.remove(); };
+  const b = v.querySelector('#ag-ics');
+  if(b) b.onclick = async () => {
+    const f = new File([plIcs(l, ini)], 'planning-' + ini + '.ics', { type: 'text/calendar' });
+    try{ if(navigator.canShare && navigator.canShare({ files: [f] })){ await navigator.share({ files: [f], title: 'Mon planning' }); return; } }catch(e){ if(e.name === 'AbortError') return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
+  };
+  document.body.appendChild(v);
 }
 
 async function initListe(){
