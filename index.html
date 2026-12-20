@@ -511,6 +511,11 @@ mark.ph{background:rgba(255,213,79,.35);color:inherit;border-radius:3px}
 @keyframes hm-pulse{0%,100%{box-shadow:0 0 0 0 rgba(var(--rouge),.6)}50%{box-shadow:0 0 0 10px rgba(var(--rouge),0)}}
 .hm-live{min-height:0;color:var(--doux);font-style:italic;font-size:14.5px;margin:-2px 0 6px}
 .hm-live:empty{display:none}
+.hm-cap{width:100%;margin-top:8px;padding:12px;border-radius:14px;border:1px dashed var(--ligne);background:none;color:var(--txt);font:700 15px system-ui;cursor:pointer}
+.hm-apercu{position:relative;margin-top:8px}
+.hm-apercu img{display:block;max-width:100%;max-height:260px;border-radius:12px;border:1px solid var(--ligne)}
+.hm-apercu .rond{position:absolute;top:6px;right:6px}
+.ech .hm-voir{margin-top:8px;padding:8px 12px;border-radius:12px;border:1px solid var(--ligne);background:var(--carte2);color:var(--txt);font:700 14px system-ui;cursor:pointer}
 .hm-aide{margin-top:4px;color:var(--doux);font-size:13px;text-align:right}
 .ech-seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .ech-seg button{padding:12px;border-radius:12px;border:1px solid var(--ligne);background:var(--carte2);color:var(--txt);font:700 15px system-ui;cursor:pointer}
@@ -596,7 +601,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-20-125';
+const VERSION = '2026-12-20-126';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -1584,7 +1589,7 @@ function vueAdmin(C){
 }
 
 // ---------- Axes d'amélioration d'HM (Hôpital Manager) — serveur v10, 20/12/2026 ----------
-const HMV = { form:false, reco:null, ecoute:false, sect:[] };
+const HMV = { form:false, reco:null, ecoute:false, sect:[], img:null };
 const HM_SECT = ['Bloc', 'SSPI', 'Salle de naissance', 'Cardiologie', 'Endoscopie', 'Pédiatrie', 'Tous secteurs'];
 // Texte stocké : « [Bloc · SSPI] le texte » → secteurs affichés en étiquettes
 const hmSep = t => { const m = String(t).match(/^\[([^\]]{1,120})\]\s*([\s\S]*)$/); return m ? { s: m[1].split(' · '), t: m[2] } : { s: [], t: String(t) }; };
@@ -1604,27 +1609,48 @@ async function vueHM(C){
       ${Reco ? `<button id="hm-mic" class="hm-mic"><span class="rond">🎤</span><span>Toucher pour dicter</span></button>
       <div id="hm-live" class="hm-live"></div>` : ''}
       <textarea id="hm-t" maxlength="1500" style="min-height:140px" placeholder="Ex. : L'induction est obligatoire en SSPI ortho alors qu'il n'y en a pas. Il faudrait pouvoir la passer."></textarea>
+      <input type="file" id="hm-f" accept="image/*" hidden>
+      <div id="hm-img">${HMV.img ? `<div class="hm-apercu"><img alt="" src="${HMV.img}"><button class="rond" id="hm-img-x" aria-label="Retirer la capture">✕</button></div>` : `<button class="hm-cap" id="hm-cap">📷 Joindre une capture d'écran d'HM</button>`}</div>
       <div class="hm-aide">${Reco ? 'En dictant, dis « virgule », « point » ou « à la ligne ». ' : ''}<span id="hm-nb">0</span>/1500</div>
       <div class="ech-seg" style="margin-top:8px"><button id="hm-annule">Annuler</button><button id="hm-ok" class="on">Envoyer</button></div></div>`
     : `<button class="bouton-plein" style="margin:0 0 12px" id="hm-ouvre">+ Proposer une amélioration d'HM</button>`)
-    + (admin && l.length && !HMV.form ? `<button class="bouton-plein" style="margin:0 0 12px;background:var(--carte2)" onclick="hmCopier()">📋 Copier la liste pour le mail au cadre</button>` : '')
+    + (admin && l.length && !HMV.form ? `<button class="bouton-plein" style="margin:0 0 12px;background:var(--carte2)" onclick="hmCopier()">📤 Exporter la liste des desiderata HM</button>` : '')
     + (l.length ? l.map(x => { const d = hmSep(x.texte); return `<div class="ech" style="--ec:239,83,80">
       ${d.s.length ? `<div class="h">${d.s.map(s => `<span class="tag">${esc(s)}</span>`).join('')}</div>` : ''}
       <div class="p" style="white-space:pre-wrap">${esc(d.t)}</div>
+      ${x.image ? `<button class="hm-voir fichier" data-id="${esc(x.image)}" data-type="image/jpeg">🖼 Voir la capture d'écran</button>` : ''}
       <div class="n">${esc(x.auteur || '')} · ${dfr(x.date)}</div>
       ${String(x.email).toLowerCase() === mm || admin ? `<div class="a"><button style="background:none;flex:none;padding:6px 12px" onclick="hmRetirer('${esc(x.id)}')">Retirer</button></div>` : ''}</div>`; }).join('')
       : '<div class="vide">Aucune proposition pour le moment.<br>Sois le premier à proposer une amélioration d\'HM.</div>')
     + `<div class="calc-note" style="margin-top:12px">Les axes d'amélioration d'HM sont visibles par toute l'équipe, avec le nom et la date, pour être remontés ensemble.</div>`;
-  if(!HMV.form){ $('#hm-ouvre').onclick = () => { HMV.form = true; HMV.sect = []; vueHM(C).then(() => $('#hm-t') && $('#hm-t').focus()); }; return; }
+  C.querySelectorAll('.hm-voir').forEach(b => b.onclick = () => ouvrirFichier(b.dataset.id, b));
+  if(!HMV.form){ $('#hm-ouvre').onclick = () => { HMV.form = true; HMV.sect = []; HMV.img = null; vueHM(C).then(() => $('#hm-t') && $('#hm-t').focus()); }; return; }
   const t = $('#hm-t'), nb = $('#hm-nb'), compte = () => nb.textContent = t.value.length;
   t.oninput = compte;
+  // Capture d'écran : réduite à 1400 px de haut au plus, en JPEG (≈ 150-300 Ko)
+  const zoneImg = () => {
+    $('#hm-img').innerHTML = HMV.img ? `<div class="hm-apercu"><img alt="" src="${HMV.img}"><button class="rond" id="hm-img-x" aria-label="Retirer la capture">✕</button></div>` : `<button class="hm-cap" id="hm-cap">📷 Joindre une capture d'écran d'HM</button>`;
+    const c = $('#hm-cap'); if(c) c.onclick = () => $('#hm-f').click();
+    const x = $('#hm-img-x'); if(x) x.onclick = () => { HMV.img = null; zoneImg(); };
+  };
+  zoneImg();
+  $('#hm-f').onchange = async e => {
+    const f = e.target.files[0]; e.target.value = ''; if(!f) return;
+    try{
+      const bmp = await createImageBitmap(f);
+      const k = Math.min(1, 1400 / Math.max(bmp.width, bmp.height));
+      const cv = document.createElement('canvas'); cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
+      cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
+      HMV.img = cv.toDataURL('image/jpeg', .8); zoneImg();
+    }catch(err){ dialogue('Image illisible.'); }
+  };
   C.querySelectorAll('.hm-sect button').forEach(b => b.onclick = () => {
     const s = b.dataset.s, i = HMV.sect.indexOf(s);
     if(i >= 0) HMV.sect.splice(i, 1); else HMV.sect.push(s);
     b.classList.toggle('on', i < 0);
   });
   const stop = () => { HMV.ecoute = false; if(HMV.reco) HMV.reco.stop(); };
-  $('#hm-annule').onclick = () => { stop(); HMV.form = false; vueHM(C); };
+  $('#hm-annule').onclick = () => { stop(); HMV.form = false; HMV.img = null; vueHM(C); };
   const mic = $('#hm-mic'), live = $('#hm-live');
   // Dictée : texte entendu affiché en direct, commandes de ponctuation, relance automatique si Chrome coupe après un silence
   const ponct = x => x.replace(/(^|\s+)virgule(?=\s|$)\s*/gi, ', ').replace(/(^|\s+)point d'interrogation(?=\s|$)\s*/gi, ' ? ')
@@ -1655,16 +1681,18 @@ async function vueHM(C){
     let texte = t.value.trim(); if(texte.length < 3) return dialogue('Écris ou dicte ton amélioration d\'HM.');
     if(HMV.sect.length) texte = '[' + HM_SECT.filter(s => HMV.sect.includes(s)).join(' · ') + '] ' + texte;
     const b = $('#hm-ok'); b.disabled = true; b.textContent = 'Envoi…';
-    try{ await apiAction('hm_ajout', JSON.stringify({ texte })); delete cacheMem['hm|']; HMV.form = false; HMV.sect = []; vueHM(C); }
+    try{ await apiAction('hm_ajout', JSON.stringify(HMV.img ? { texte, image: HMV.img } : { texte })); Object.keys(cacheMem).forEach(k => { if(k.startsWith('hm_ajout|')) delete cacheMem[k]; }); delete cacheMem['hm|']; HMV.form = false; HMV.sect = []; HMV.img = null; vueHM(C); }
     catch(e){ dialogue(e.message); b.disabled = false; b.textContent = 'Envoyer'; }
   };
 }
 async function hmCopier(){
   const l = HMV.liste || [];
-  const txt = 'Axes d\'amélioration d\'HM proposés par l\'équipe IADE (' + new Date().toLocaleDateString('fr-FR') + ')\n\n'
-    + l.map((x, i) => { const d = hmSep(x.texte); return `${i + 1}. ${d.s.length ? d.s.join(', ') + ' : ' : ''}${d.t}`; }).join('\n\n');
-  try{ await navigator.clipboard.writeText(txt); dialogue(`Liste copiée (${l.length}). Colle-la dans ton mail au cadre.`); }
-  catch(e){ dialogue('Copie impossible sur cet appareil.'); }
+  const titre = 'Desiderata HM de l\'équipe IADE (' + new Date().toLocaleDateString('fr-FR') + ')';
+  const txt = titre + '\n\n'
+    + l.map((x, i) => { const d = hmSep(x.texte); return `${i + 1}. ${d.s.length ? d.s.join(', ') + ' : ' : ''}${d.t}${x.image ? ' (capture d\'écran dans le portail)' : ''}`; }).join('\n\n');
+  if(navigator.share){ try{ await navigator.share({ title: titre, text: txt }); return; }catch(e){ if(e.name === 'AbortError') return; } }
+  try{ await navigator.clipboard.writeText(txt); dialogue(`Liste copiée (${l.length}). Tu peux la coller où tu veux.`); }
+  catch(e){ dialogue('Export impossible sur cet appareil.'); }
 }
 async function hmRetirer(id){
   if(!(await dialogue('Retirer cette amélioration d\'HM ?', true))) return;
@@ -1771,7 +1799,7 @@ const GUIDE = [
   <li><b>Chacun utilise son propre compte</b> : le portail ne contient aucun identifiant, seulement le lien. Si tu es déjà connecté à Vidal sur ton téléphone, tu arrives sur ton compte.</li>
   <li><b>Pas de compte Vidal ?</b> Il faut en créer un, il est <b>gratuit pour les professionnels de santé</b> (sur vidal.fr → « Se connecter » → « Créer un compte »). Si vous n'y arrivez pas, vous pouvez vous rapprocher d'un <b>administrateur du portail</b>.</li></ul>`],
  ['--rouge', 'alerte', 'Axes d\'amélioration d\'HM', `
-  <p>Un souci ou une idée pour <b>HM (Hôpital Manager)</b> ? Outils → <b>Axes d'amélioration d'HM</b> → <b>« Proposer une amélioration d'HM »</b>, en l'écrivant ou au <b>micro</b> (le texte entendu s'affiche en direct ; dis « virgule », « point » ou « à la ligne »). Choisis le ou les <b>secteurs</b> concernés. Toutes les propositions sont visibles par l'équipe, avec le nom et la date, pour les faire remonter ensemble. Tu peux retirer la tienne. Les administrateurs ont un bouton <b>« Copier la liste pour le mail au cadre »</b>.</p>`],
+  <p>Un souci ou une idée pour <b>HM (Hôpital Manager)</b> ? Outils → <b>Axes d'amélioration d'HM</b> → <b>« Proposer une amélioration d'HM »</b>, en l'écrivant ou au <b>micro</b> (le texte entendu s'affiche en direct ; dis « virgule », « point » ou « à la ligne »). Choisis le ou les <b>secteurs</b> concernés. Toutes les propositions sont visibles par l'équipe, avec le nom et la date, pour les faire remonter ensemble. Tu peux retirer la tienne. Tu peux <b>joindre une capture d'écran d'HM</b> (📷). Les administrateurs ont un bouton <b>« Exporter la liste des desiderata HM »</b> (mail, Signal, copie…).</p>`],
  ['--violet', 'doc', 'Protocoles, feuilles de planning, bouteille d\'O2', `
   <ul><li><b>Protocoles :</b> documents du service déposés dans le portail (dont le dossier « En cours » : protocole Midline).</li>
   <li><b>Feuilles de planning :</b> les photos de la semaine, du mois et de l'année.</li>
