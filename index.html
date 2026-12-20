@@ -567,7 +567,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-111';
+const VERSION = '2026-12-19-112';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -576,6 +576,7 @@ fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.t
 }).catch(() => {});
 
 const IC = {
+  cle:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/>',
   info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5h.01"/>',
   alerte:'<path d="M12 3.5L2.5 20h19z"/><path d="M12 10v4.5M12 17.5h.01"/>',
   note:'<path d="M5 3.5h14v17l-7-4-7 4z"/>',
@@ -784,6 +785,7 @@ async function afficher(){
     if(vue === 'sfar') return await vueSfar(C, id);
     if(vue === 'recos') return await vueRecos(C, id);
     if(vue === 'guide') return vueGuide(C);
+    if(vue === 'admin') return vueAdmin(C);
     location.hash = 'accueil';
   }catch(e){ if(['refuse','session','connexion'].includes(e.message)) return; C.innerHTML = `<div class="msg">Erreur : ${esc(e.message)}</div>` + (navigator.onLine && !(jeton && jetonValide(jeton)) ? BT_RECO : ''); }
 }
@@ -815,6 +817,7 @@ async function vueAccueil(C){
   try{
     PL.liste = null; PL.data = {};
     const [d] = await Promise.all([api('accueil'), initListe()]);
+    if(d && d.moi) moi = d.moi;   // rôle à jour (ex. passage en admin)
     if((location.hash.slice(1) || 'accueil').split('/')[0] !== 'accueil') return;
     const A = document.getElementById('ann-stat'); if(A){ const h = annStatHTML(d); if(A.innerHTML !== h) A.innerHTML = h; }
     const H = document.getElementById('hero');
@@ -857,6 +860,7 @@ async function accueilRendu(C, garde){
       ${ligneOutil('--bleu','cal','Feuilles de planning','Photos semaine, mois, année','#dossier/planning')}
       ${ligneOutil('--ambre','calc','Calcul des doses','Selon le poids du patient','#page/doses')}
       ${ligneOutil('--sarcelle','calc','Autonomie bouteille O2','Pour un transfert','#o2')}
+      ${moi && moi.role === 'admin' ? ligneOutil('--rouge','cle','Administration','Réservé à Laurent, Mathieu et Olivier','#admin') : ''}
     </div>
     <h2>À venir</h2>
     <div class="bientot">
@@ -1466,6 +1470,51 @@ function ouvrirVidal(){
   if(!/Android/i.test(navigator.userAgent)) return true;
   location.href = 'intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.mobicrea.vidal;S.browser_fallback_url=' + encodeURIComponent('https://www.vidal.fr/') + ';end';
   return false;
+}
+
+// ---------- Administration (20/12/2026) : comment administrer le portail, réservé aux rôles « admin » ----------
+const ADMIN = [
+ ['--rouge', 'equipe', 'Ajouter un collègue, couper un accès', `
+  <p>Tout se fait dans le classeur <b>« Portail IADE - données »</b>, onglet <b>Acces</b> (compte portail.iade@gmail.com, ou partagé avec toi en modification).</p>
+  <ul><li><b>Ajouter</b> : une nouvelle ligne avec <b>Email</b> (son adresse <b>Gmail</b>, obligatoire pour « Se connecter avec Google »), <b>Prénom</b>, <b>Nom</b>, <b>Rôle</b> = <i>iade</i> (ou <i>admin</i>), <b>Actif</b> = <i>oui</i>. C'est immédiat.</li>
+  <li>Puis lui envoyer le message de connexion (Android ou iPhone) : Laurent peut le demander à Claude, qui le prépare.</li>
+  <li><b>Couper un accès</b> (départ, téléphone perdu) : mettre <b>Actif</b> = <i>non</i>. Effet à la connexion suivante.</li>
+  <li><b>Rétablir</b> après un téléphone perdu : demander à Laurent (il faut aussi couper les anciennes connexions ; remettre simplement « oui » rouvrirait l'ancien téléphone).</li>
+  <li><b>Rôle admin</b> : voit cette page « Administration ». Aujourd'hui : Laurent, Mathieu, Olivier.</li></ul>
+  <p><a href="https://docs.google.com/spreadsheets/d/1iKEYxDfdBeuFUFwamAXIJm9Dkv7ehXzuABODGGHStK8/edit" target="_blank" rel="noopener">Ouvrir le classeur</a></p>`],
+ ['--sarcelle', 'cal', 'Annuaire', `
+  <p>Onglet <b>Annuaire</b> du classeur : colonnes <b>Rubrique</b>, <b>Nom</b>, <b>Numéro</b>, <b>Note</b>.</p>
+  <ul><li>Plusieurs numéros : les séparer par « / » (ex. <i>83295 / 83320</i>).</li>
+  <li>Supprimer un numéro : supprimer la ligne entière (clic droit → Supprimer la ligne), sans laisser de ligne vide au milieu.</li>
+  <li>Les téléphones voient le changement à la réouverture du portail.</li>
+  <li>Rappel : aucun numéro de portable personnel sans l'accord de la personne.</li></ul>`],
+ ['--ambre', 'note', 'Annonces', `
+  <p>Onglet <b>Annonces</b> : colonnes <b>Date</b>, <b>Titre</b>, <b>Texte</b>, <b>Auteur</b>. Les 2 dernières lignes s'affichent sur l'accueil, les autres dans « Toutes les annonces ».</p>
+  <p>Les <b>remarques du bas de la feuille de planning</b> et les <b>Midline / VVP à poser</b> (demandées sur Signal, effacées à 17h) s'affichent toutes seules : rien à faire.</p>`],
+ ['--bleu', 'cal', 'Planning', `
+  <ul><li>Le planning est <b>lu automatiquement</b> dès que la photo de la feuille de la semaine arrive sur le groupe Signal de l'équipe (ou que Laurent l'envoie).</li>
+  <li>Une erreur de lecture (initiales, case jaune…) : la signaler à Laurent, qui la fait corriger.</li>
+  <li>Les règles d'horaires (7h30 / 8h, SSPI, maternité…) sont dans le Mode d'emploi.</li></ul>`],
+ ['--ambre', 'equipe', 'Bourse aux échanges', `
+  <p>Onglet <b>Echanges</b>. Pour retirer une annonce erronée : mettre <b>Statut</b> = <i>retiré</i>. Un échange accepté (statut <i>accepté</i>) modifie le planning affiché des deux personnes. La validation par le cadre reste nécessaire pour les gardes et astreintes.</p>`],
+ ['--violet', 'doc', 'Protocoles et documents', `
+  <p>Déposer le PDF (ou le document Google) dans le dossier Drive <b>Protocoles</b> du compte portail : il apparaît dans <b>Outils → Protocoles</b>. Pour le retirer, le supprimer du dossier.</p>
+  <p><a href="https://drive.google.com/drive/folders/13AsP8eN4ZCUq9tnWyinYFspnvH9jzULo" target="_blank" rel="noopener">Ouvrir le dossier Protocoles</a></p>`],
+ ['--vert', 'bouclier', 'Pages antibioprophylaxie, doses, médicaments', `
+  <p>Elles ne se modifient pas dans le classeur : Laurent les fait corriger par Claude (relecture des doses), puis elles sont publiées dans le portail le lendemain à 5h. Une veille vérifie chaque jour la RFE antibioprophylaxie.</p>`],
+ ['--violet', 'livre', 'Fiches ACAR, recommandations SFAR, pharmaco, carnet', `
+  <p><b>Automatique</b> : nouvelles fiches ACAR (5h20) et recommandations SFAR (5h35) ajoutées chaque matin. Pharmacologie et Carnet magique : mis à jour sur demande à Laurent.</p>`],
+ ['--rouge', 'info', 'En cas de problème', `
+  <ul><li><b>Plus personne ne peut se connecter</b> : regarder la boîte mail portail.iade@gmail.com (message de Google, par ex. « projet suspendu ») et prévenir Laurent.</li>
+  <li><b>Une personne ne peut pas se connecter</b> : vérifier son adresse Gmail exacte et « Actif = oui » dans l'onglet Acces.</li>
+  <li><b>Le site lui-même</b> (présentation, nouvelles fonctions) est modifié par Laurent avec Claude ; une nouvelle version arrive seule sur les téléphones.</li>
+  <li><b>Bientôt</b> : une page « Gérer l'équipe » pour ajouter ou couper un accès directement ici, sans passer par le classeur.</li></ul>`],
+];
+function vueAdmin(C){
+  if(!moi || moi.role !== 'admin'){ location.hash = 'accueil'; return; }
+  barre('Administration', 'Réservé aux administrateurs', true);
+  C.innerHTML = `<div class="ph-nav">${ADMIN.map((g, k) => `<button onclick="const e=document.getElementById('ad${k}');e.open=true;e.scrollIntoView({behavior:'smooth'})">${esc(g[2].split(',')[0])}</button>`).join('')}</div>`
+    + ADMIN.map(([c, i, t, h], k) => `<details class="ph-sec" id="ad${k}" style="--sc:var(${c})"><summary><span class="ic">${ico(i)}</span>${esc(t)}</summary><div class="ph-corps">${h}</div></details>`).join('');
 }
 
 // ---------- Mode d'emploi du portail (19/12/2026) : comment ça marche, d'où viennent les données, quand c'est mis à jour ----------
