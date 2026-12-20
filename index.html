@@ -670,7 +670,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-20-139';
+const VERSION = '2026-12-20-140';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -2122,7 +2122,7 @@ const GUIDE = [
   <li><b>Maternité, cardio, interventionnel :</b> 7h30. <b>RI et Midline :</b> 8h.</li>
   <li>Dans « L'équipe », la SSPI ortho et la SSPI ORL ont leur propre bloc sous leur salle, comme la SSPI BOV sous le viscéral ; les pastilles ne montrent que l'heure de début.</li></ul>`],
  ['--violet', 'cal', 'Désidératas, astreintes et mon compteur', `
-  <p><b>Planning → onglet « Moi »</b> (ou Outils → Désidératas et astreintes).</p>
+  <p><b>Planning → onglet « Mon suivi »</b> (ou Outils → Désidératas et astreintes).</p>
   <ul><li><b>Mon compteur</b> : CA, fériés et CAN restants (en attente du nouveau logiciel de planning), heures de déplacement en astreinte du mois et de l'année, prochaine astreinte et prochaine garde d'après les plannings reçus.</li>
   <li><b>Mes astreintes</b> : toucher le jour du déplacement (aujourd'hui ou un jour passé), noter l'heure de début et de fin. Si la fin est le lendemain (23h → 2h12), la durée est calculée toute seule. Plusieurs déplacements possibles le même jour.</li>
   <li><b>Mes désidératas</b> : agenda sur 12 mois ; toucher un jour et choisir RH, CA, férié, soir, garde, endoscopie… avec une note si besoin.</li></ul>
@@ -2871,7 +2871,7 @@ function chargerSemaine(i){ return chargerFichierSemaine(PL.liste[i]); }
 
 function segPlanning(){
   const b = (m, t) => `<button class="${PL.mode===m?'on':''}" onclick="PL.mode='${m}';localStorage.setItem('pl_mode','${m}');afficher()">${t}</button>`;
-  return `<div class="seg">${b('moi','Ma semaine')}${b('jour','L\'équipe')}${b('compte','Moi')}</div>`;
+  return `<div class="seg">${b('moi','Ma semaine')}${b('jour','L\'équipe')}${b('compte','Mon suivi')}</div>`;
 }
 async function vuePlanning(C, id){
   if(id === 'moi'){ PL.mode = 'compte'; localStorage.setItem('pl_mode', 'compte'); history.replaceState(null, '', '#planning'); }
