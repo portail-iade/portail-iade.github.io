@@ -606,7 +606,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-20-128';
+const VERSION = '2026-12-20-129';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -2586,16 +2586,20 @@ async function vuePlanning(C){
     (p.notes||[]).filter(n=>n.includes(jj)||n.includes(String(dd.getDate())+'/')).forEach(n=> h += `<div class="alerte-note">${esc(n)}</div>`);
     const blocs = {}; tous.filter(x=>!x.decale).forEach(x=>(blocs[x.sect]=blocs[x.sect]||[]).push(x));
     // secteurs côte à côte sur une même ligne (20/12/2026) : ortho + sa SSPI, ORL + sa SSPI, cardio + interventionnel, RI + midline
-    const duo = n => /ortho/i.test(n) ? 'ortho' : /orl|oph/i.test(n) ? 'orl' : /cardio|interv/i.test(n) ? 'cardio' : /^\s*ri\b|midl/i.test(n) ? 'ri' : null;
+    const duo = n => /ortho/i.test(n) ? 'ortho' : /orl|oph/i.test(n) ? 'orl' : /cardio|interv/i.test(n) ? 'cardio' : /^\s*ri\b|midl/i.test(n) ? 'ri' : /mater/i.test(n) ? 'mater' : null;
     const cases = [];
     for(const s of p.secteurs||[]){
       const l=(s.lignes||[]).find(x=>x.date===j); const tousS=blocs[s.nom]||[];
       // ortho et ORL/OPH : l'IADE de la colonne à horaire (9h/18h22, 8h/17h22…) est en SSPI → bloc « SSPI » juste dessous, comme la SSPI BOV sous le viscéral (19/12/2026)
       const aSspi = /ortho|orl|oph/i.test(s.nom), sspi = aSspi ? tousS.filter(x => x.role !== 'AS' && (x.horaire || x.sspi)) : [], ps = tousS.filter(x => !sspi.includes(x));
-      if(!tousS.length && !(l&&l.note)) continue;
+      if(!tousS.length && !(l&&l.note) && !/midl|interv/i.test(s.nom)) continue;   // midline et interventionnel : toujours affichés, vides si personne
       cases.push({ g: duo(s.nom), html: `<div class="sect" style="--sc:${coul(s.nom)}"><h3>${esc(s.nom)}${l&&l.salles?`<small>${esc(texteSalles(l.salles))}</small>`:''}</h3><div class="puces">${ps.map(puce).join('')||'<span class="nt">Personne</span>'}</div>${l&&l.note?`<div class="nt">${esc(l.note)}</div>`:''}</div>` });
       if(sspi.length) cases.push({ g: duo(s.nom), html: `<div class="sect" style="--sc:${coul('SSPI')}"><h3>SSPI ${esc(s.nom.replace(/^\s*bloc\s*/i, ''))}</h3><div class="puces">${sspi.map(puce).join('')}</div></div>` });
     }
+    // horaires de soir (11h30, 12h, 14h10) à droite de la mater ; nuit, gardes et astreintes sur une ligne à part plus bas
+    const pucesDec = l => l.map(x=>`<span class="pu ${estLong(x)?'jaune':''} ${x.initiales===ini?'moi':''} ${x.initiales===PL.vu?'vu':''}" style="--sc:${coul(x.sect)}" onclick="PL.vu=PL.vu==='${esc(x.initiales)}'?null:'${esc(x.initiales)}';afficher()">${esc(x.initiales)}<small>${esc(libDecale(x.sect))}</small></span>`).join('');
+    const decT = tous.filter(x=>x.decale), soir = decT.filter(x => /^\s*\d{1,2}h/i.test(x.sect)), autres = decT.filter(x => !soir.includes(x));
+    if(soir.length || cases.some(c => c.g === 'mater')) cases.push({ g: 'mater', html: `<div class="sect" style="--sc:77,208,225"><h3>Horaires de soir</h3><div class="puces">${pucesDec(soir)||'<span class="nt">Personne</span>'}</div></div>` });
     const vus = new Set();
     cases.forEach(c => {
       if(!c.g){ h += c.html; return; }
@@ -2603,8 +2607,7 @@ async function vuePlanning(C){
       const g = cases.filter(x => x.g === c.g);
       h += g.length > 1 ? `<div class="duo">${g.map(x => x.html).join('')}</div>` : c.html;
     });
-    const dec = tous.filter(x=>x.decale);
-    if(dec.length) h += `<div class="sect" style="--sc:77,208,225"><h3>Horaires décalés · gardes</h3><div class="puces">${dec.map(x=>`<span class="pu ${estLong(x)?'jaune':''} ${x.initiales===ini?'moi':''} ${x.initiales===PL.vu?'vu':''}" style="--sc:${coul(x.sect)}" onclick="PL.vu=PL.vu==='${esc(x.initiales)}'?null:'${esc(x.initiales)}';afficher()">${esc(x.initiales)}<small>${esc(libDecale(x.sect))}</small></span>`).join('')}</div></div>`;
+    if(autres.length) h += `<div class="sect" style="--sc:120,144,156"><h3>Nuit · gardes · astreintes</h3><div class="puces">${pucesDec(autres)}</div></div>`;
     const rep0=(p.repos||[]).find(x=>x.date===j), rep = rep0 && { ...rep0, initiales: rep0.initiales.filter(i => !tous.some(x => x.initiales === i)) };   // un échange accepté sort la personne des repos
     if(rep&&rep.initiales.length) h += `<div class="sect" style="--sc:102,187,106"><h3>Repos <small>${rep.initiales.length} personnes</small></h3><div class="puces">${rep.initiales.map(i=>`<span class="pu ${i===ini?'moi':''}" style="font-size:14px;min-width:44px;padding:4px 8px">${esc(i)}</span>`).join('')}</div></div>`;
     if(!h) h = '<div class="vide">Rien de prévu ce jour-là.</div>';
