@@ -584,7 +584,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-122';
+const VERSION = '2026-12-19-123';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -1548,6 +1548,21 @@ const ADMIN = [
   <li><b>Sauvegarde</b> : chaque nuit, tout le classeur (accès, annuaire, échanges, axes d'amélioration d'HM…) est copié hors de Google, chez Laurent ; le journal des connexions est limité à 3 mois.</li></ul>`],
  ['--rouge', 'alerte', 'Axes d\'amélioration d\'HM', `
   <p>Les propositions de l'équipe sur <b>HM (Hôpital Manager)</b> sont dans l'onglet <b>HM</b> du classeur, visibles par tous dans le portail. Chacun peut retirer la sienne ; un admin peut retirer n'importe laquelle (bouton « Retirer » sous chaque proposition).</p>`],
+ ['--sarcelle', 'boite', 'Comment fonctionne le portail (pour le modifier plus tard)', `
+  <p><b>Trois morceaux</b>, séparés exprès pour qu'aucune donnée ne soit publique :</p>
+  <ul><li><b>Le site</b> (portail-iade.github.io) : un seul fichier <b>index.html</b> hébergé gratuitement sur GitHub Pages, sur le compte GitHub de Laurent. Il ne contient <b>aucune donnée</b> : seulement l'apparence et les calculs (planning, recherche, doses…). Les téléphones le gardent en mémoire pour marcher sans réseau.</li>
+  <li><b>Le serveur</b> : le projet Google Apps Script <b>« Portail IADE - serveur »</b>, dans le Drive du compte du portail. À chaque demande, il vérifie le compte Google de la personne dans l'onglet <b>Acces</b>, puis renvoie les données. Il contient les 2 clés secrètes : CLE_DEPOT (envois automatiques de la maison) et CLE_SESSION (connexions de 30 jours ; la changer déconnecte tout le monde).</li>
+  <li><b>Les données</b>, dans le Drive du compte du portail : le classeur <b>« Portail IADE - données »</b> (onglets Acces, Annuaire, Annonces, Liens, Echanges, HM, Journal) et les dossiers <b>Pages</b>, <b>Protocoles</b>, <b>Planning</b> et <b>ACAR SFAR</b>.</li></ul>
+  <p><b>Les automatismes tournent chez Laurent</b> (sa maison connectée) : lecture des feuilles de planning reçues sur Signal, pages antibio / médicaments / doses (5h), fiches ACAR (5h20), recommandations SFAR (5h35), sauvegarde de tout le portail hors de Google (3h15, 30 jours gardés). Si la maison est arrêtée, le portail <b>continue de marcher</b>, mais sans nouveau planning ni mise à jour automatique.</p>
+  <p><b>Ce qu'un admin change sans programmer</b> :</p>
+  <ul><li>accès : bouton « Gérer l'équipe » ; numéros, annonces, liens : directement dans le classeur (une ligne = une entrée ; ne pas renommer les colonnes ni les onglets) ;</li>
+  <li>protocoles : déposer le PDF dans le dossier Drive <b>Protocoles</b> → visible dans le portail ; le retirer du dossier le fait disparaître ;</li>
+  <li>planning à la main : déposer la photo dans le dossier <b>Planning</b> (visible dans « Feuilles de planning », mais pas lue automatiquement).</li></ul>
+  <p><b>Ce qui demande de toucher au code</b> (Laurent le fait faire par Claude, son assistant) :</p>
+  <ul><li><b>Le site</b> : modifier index.html sur GitHub, et à chaque fois augmenter le numéro <b>VERSION</b> (dans index.html et version.txt) et celui de <b>sw.js</b>, sinon les téléphones gardent l'ancienne version.</li>
+  <li><b>Le serveur</b> : coller le nouveau code dans Code.gs, enregistrer, puis <b>Déployer → Gérer les déploiements → le déploiement actif → crayon ✏️ → Version : Nouvelle version → Déployer</b>. Ne <b>jamais</b> faire « Nouveau déploiement » : l'adresse du serveur changerait et plus aucun téléphone ne se connecterait.</li>
+  <li>Le code complet et l'historique de chaque version sont gardés chez Laurent (et sur GitHub pour le site). Ne jamais laisser une copie du code serveur dans un Drive ou une messagerie : elle contient les clés.</li></ul>
+  <p><b>Les comptes</b> : compte Google du portail (validation en deux étapes, codes de secours sur papier chez Laurent), compte GitHub de Laurent. Si Laurent n'est plus disponible : les données restent dans le Drive du compte du portail, et le site continue de fonctionner tel quel.</p>`],
 ];
 function vueAdmin(C){
   if(!moi || moi.role !== 'admin'){ location.hash = 'accueil'; return; }
