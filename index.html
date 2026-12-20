@@ -10,7 +10,7 @@
 <link rel="icon" href="icone2.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icone2-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="IADE">
+<meta name="apple-mobile-web-app-title" content="Portail">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
 :root{--bg:#0a0c0f;--carte:#181c22;--carte2:#20252d;--ligne:rgba(255,255,255,.08);--txt:#eef1f6;--doux:#9aa5b1;
@@ -671,7 +671,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-20-142';
+const VERSION = '2026-12-20-143';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
