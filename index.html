@@ -567,7 +567,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-114';
+const VERSION = '2026-12-19-115';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -647,7 +647,7 @@ function deconnecter(msg, garderDonnees){
 // ---------- Appels au serveur (Google Apps Script) ----------
 const cacheMem = {};
 // ---------- Hors connexion : chaque réponse est gardée sur le téléphone et resservie sans réseau ----------
-const GARDES = { accueil:1, annuaire:1, annonces:1, liens:1, dossier:1, fichier:1, echanges:1 };   // les pages ont leur propre cache (page_…)
+const GARDES = { accueil:1, annuaire:1, annonces:1, liens:1, dossier:1, fichier:1, echanges:1, hm:1 };   // les pages ont leur propre cache (page_…)
 function lireGarde(cle){ try{ return JSON.parse(localStorage.getItem('api_' + cle) || 'null'); }catch(e){ return null; } }
 function garder(action, cle, d){
   if(!GARDES[action]) return;
@@ -687,6 +687,8 @@ function api(action, id){   // un seul appel en vol par clé (19/12/2026)
   if(!enVol[cle]) enVol[cle] = apiReseau(action, id, cle).finally(() => delete enVol[cle]);
   return enVol[cle];
 }
+// actions qui modifient (ajout, retrait…) : jamais servies par le cache de 5 min
+function apiAction(action, id){ delete cacheMem[action + '|' + (id || '')]; return api(action, id); }
 async function apiReseau(action, id, cle){
   const g = lireGarde(cle);
   const sansReseau = () => new Error(navigator.onLine ? 'le serveur ne répond pas, réessaie dans un instant' : 'pas de réseau, et ce contenu n\'a pas encore été ouvert sur ce téléphone');
@@ -786,6 +788,8 @@ async function afficher(){
     if(vue === 'recos') return await vueRecos(C, id);
     if(vue === 'guide') return vueGuide(C);
     if(vue === 'admin') return vueAdmin(C);
+    if(vue === 'equipe') return await vueEquipe(C);
+    if(vue === 'hm') return await vueHM(C);
     location.hash = 'accueil';
   }catch(e){ if(['refuse','session','connexion'].includes(e.message)) return; C.innerHTML = `<div class="msg">Erreur : ${esc(e.message)}</div>` + (navigator.onLine && !(jeton && jetonValide(jeton)) ? BT_RECO : ''); }
 }
@@ -860,13 +864,13 @@ async function accueilRendu(C, garde){
       ${ligneOutil('--bleu','cal','Feuilles de planning','Photos semaine, mois, année','#dossier/planning')}
       ${ligneOutil('--ambre','calc','Calcul des doses','Selon le poids du patient','#page/doses')}
       ${ligneOutil('--sarcelle','calc','Autonomie bouteille O2','Pour un transfert','#o2')}
+      ${ligneOutil('--rouge','alerte','Axes d\'amélioration d\'HM','Proposer une amélioration d\'HM (Hôpital Manager)','#hm')}
       ${moi && moi.role === 'admin' ? ligneOutil('--rouge','cle','Administration','Réservé à Laurent, Mathieu et Olivier','#admin') : ''}
     </div>
     <h2>À venir</h2>
     <div class="bientot">
       <span style="--c:var(--vert)">${ico('cal')}<b>Vacances 2028</b></span>
       <span style="--c:var(--bleu)">${ico('equipe')}<b>Gardes et astreintes</b></span>
-      <span style="--c:var(--rouge)">${ico('alerte')}<b>Axes d'amélioration d'HM</b></span>
     </div>
     <a href="#guide" style="display:flex;align-items:center;justify-content:center;gap:6px;margin:18px 0 6px;color:var(--doux);font-size:13.5px;text-decoration:none">${ico('info','gd-i')}<span>Mode d'emploi du portail</span></a>`;
   majHorloge();
@@ -1476,12 +1480,12 @@ function ouvrirVidal(){
 // ---------- Administration (20/12/2026) : comment administrer le portail, réservé aux rôles « admin » ----------
 const ADMIN = [
  ['--rouge', 'equipe', 'Ajouter un collègue, couper un accès', `
-  <p>Tout se fait dans le classeur <b>« Portail IADE - données »</b>, onglet <b>Acces</b> (compte portail.iade@gmail.com, ou partagé avec toi en modification).</p>
-  <ul><li><b>Ajouter</b> : une nouvelle ligne avec <b>Email</b> (son adresse <b>Gmail</b>, obligatoire pour « Se connecter avec Google »), <b>Prénom</b>, <b>Nom</b>, <b>Rôle</b> = <i>iade</i> (ou <i>admin</i>), <b>Actif</b> = <i>oui</i>. C'est immédiat.</li>
-  <li>Puis lui envoyer le message de connexion (Android ou iPhone) : Laurent peut le demander à Claude, qui le prépare.</li>
-  <li><b>Couper un accès</b> (départ, téléphone perdu) : mettre <b>Actif</b> = <i>non</i>. Effet à la connexion suivante.</li>
-  <li><b>Rétablir</b> après un téléphone perdu : demander à Laurent (il faut aussi couper les anciennes connexions ; remettre simplement « oui » rouvrirait l'ancien téléphone).</li>
-  <li><b>Rôle admin</b> : voit cette page « Administration ». Aujourd'hui : Laurent, Mathieu, Olivier.</li></ul>
+  <p>Tout se fait ici, avec le bouton <b>« Gérer l'équipe »</b> en haut de cette page.</p>
+  <ul><li><b>Ajouter</b> : son adresse <b>Gmail</b> (obligatoire pour « Se connecter avec Google »), son prénom et son nom. C'est immédiat. Puis lui envoyer le message de connexion (Android ou iPhone) : Laurent peut le demander à Claude, qui le prépare.</li>
+  <li><b>Couper l'accès</b> (départ, téléphone perdu ou volé) : le portail se ferme sur tous ses téléphones à l'ouverture suivante.</li>
+  <li><b>Rétablir</b> : il ou elle se reconnecte avec Google sur son (nouveau) téléphone ; l'ancien téléphone reste fermé.</li>
+  <li><b>Déconnecter ses téléphones</b> sans retirer l'accès : en cas de doute (téléphone prêté, oublié).</li>
+  <li><b>Rôle admin</b> (voir cette page) : se change dans le classeur, onglet <b>Acces</b>, colonne <b>Rôle</b> = <i>admin</i>. Aujourd'hui : Laurent, Mathieu, Olivier.</li></ul>
   <p><a href="https://docs.google.com/spreadsheets/d/1iKEYxDfdBeuFUFwamAXIJm9Dkv7ehXzuABODGGHStK8/edit" target="_blank" rel="noopener">Ouvrir le classeur</a></p>`],
  ['--sarcelle', 'cal', 'Annuaire', `
   <p>Onglet <b>Annuaire</b> du classeur : colonnes <b>Rubrique</b>, <b>Nom</b>, <b>Numéro</b>, <b>Note</b>.</p>
@@ -1509,13 +1513,101 @@ const ADMIN = [
   <ul><li><b>Plus personne ne peut se connecter</b> : regarder la boîte mail portail.iade@gmail.com (message de Google, par ex. « projet suspendu ») et prévenir Laurent.</li>
   <li><b>Une personne ne peut pas se connecter</b> : vérifier son adresse Gmail exacte et « Actif = oui » dans l'onglet Acces.</li>
   <li><b>Le site lui-même</b> (présentation, nouvelles fonctions) est modifié par Laurent avec Claude ; une nouvelle version arrive seule sur les téléphones.</li>
-  <li><b>Bientôt</b> : une page « Gérer l'équipe » pour ajouter ou couper un accès directement ici, sans passer par le classeur.</li></ul>`],
+  <li><b>Sauvegarde</b> : chaque nuit, tout le classeur (accès, annuaire, échanges, axes d'amélioration d'HM…) est copié hors de Google, chez Laurent ; le journal des connexions est limité à 3 mois.</li></ul>`],
+ ['--rouge', 'alerte', 'Axes d\'amélioration d\'HM', `
+  <p>Les propositions de l'équipe sur <b>HM (Hôpital Manager)</b> sont dans l'onglet <b>HM</b> du classeur, visibles par tous dans le portail. Chacun peut retirer la sienne ; un admin peut retirer n'importe laquelle (bouton « Retirer » sous chaque proposition).</p>`],
 ];
 function vueAdmin(C){
   if(!moi || moi.role !== 'admin'){ location.hash = 'accueil'; return; }
   barre('Administration', 'Réservé aux administrateurs', true);
-  C.innerHTML = `<div class="ph-nav">${ADMIN.map((g, k) => `<button onclick="const e=document.getElementById('ad${k}');e.open=true;e.scrollIntoView({behavior:'smooth'})">${esc(g[2].split(',')[0])}</button>`).join('')}</div>`
+  C.innerHTML = `<button class="bouton-plein" style="margin:0 0 12px" onclick="location.hash='#equipe'">Gérer l'équipe : ajouter, couper un accès</button><div class="ph-nav">${ADMIN.map((g, k) => `<button onclick="const e=document.getElementById('ad${k}');e.open=true;e.scrollIntoView({behavior:'smooth'})">${esc(g[2].split(',')[0])}</button>`).join('')}</div>`
     + ADMIN.map(([c, i, t, h], k) => `<details class="ph-sec" id="ad${k}" style="--sc:var(${c})"><summary><span class="ic">${ico(i)}</span>${esc(t)}</summary><div class="ph-corps">${h}</div></details>`).join('');
+}
+
+// ---------- Axes d'amélioration d'HM (Hôpital Manager) — serveur v10, 20/12/2026 ----------
+const HMV = { form:false, reco:null };
+async function vueHM(C){
+  barre('Axes d\'amélioration d\'HM', 'Hôpital Manager : ce qui pourrait être mieux', true);
+  C.innerHTML = CHARGE;
+  let l;
+  try{ l = (await api('hm')).lignes; }catch(e){ C.innerHTML = `<div class="msg">${esc(e.message)}</div>`; return; }
+  const mm = String(moi.email).toLowerCase(), admin = moi.role === 'admin';
+  const Reco = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const dfr = t => { const m = String(t).match(/^(\d{4})-(\d\d)-(\d\d)/); return m ? `${m[3]}/${m[2]}/${m[1]}` : esc(t); };
+  C.innerHTML = (HMV.form ? `<div class="calc-bloc"><label>Mon amélioration d'HM</label>
+      <textarea id="hm-t" maxlength="1500" style="min-height:120px" placeholder="Ce qui ne va pas dans HM, ce qui pourrait être mieux…"></textarea>
+      ${Reco ? `<button class="bouton-plein" id="hm-mic" style="margin-top:8px">🎤 Dicter au micro</button>` : ''}
+      <div class="ech-seg" style="margin-top:8px"><button id="hm-annule">Annuler</button><button id="hm-ok" class="on">Envoyer</button></div></div>`
+    : `<button class="bouton-plein" style="margin:0 0 12px" id="hm-ouvre">+ Proposer une amélioration d'HM</button>`)
+    + (l.length ? l.map(x => `<div class="ech" style="--ec:239,83,80"><div class="p" style="margin:0;white-space:pre-wrap">${esc(x.texte)}</div>
+      <div class="n">${esc(x.auteur || '')} · ${dfr(x.date)}</div>
+      ${String(x.email).toLowerCase() === mm || admin ? `<div class="a"><button style="background:none;flex:none;padding:6px 12px" onclick="hmRetirer('${esc(x.id)}')">Retirer</button></div>` : ''}</div>`).join('')
+      : '<div class="vide">Aucune proposition pour le moment.<br>Sois le premier à proposer une amélioration d\'HM.</div>')
+    + `<div class="calc-note" style="margin-top:12px">Les axes d'amélioration d'HM sont visibles par toute l'équipe, avec le nom et la date, pour être remontés ensemble.</div>`;
+  if(!HMV.form){ $('#hm-ouvre').onclick = () => { HMV.form = true; vueHM(C).then(() => $('#hm-t') && $('#hm-t').focus()); }; return; }
+  $('#hm-annule').onclick = () => { if(HMV.reco) HMV.reco.stop(); HMV.form = false; vueHM(C); };
+  const mic = $('#hm-mic');
+  if(mic) mic.onclick = () => {
+    if(HMV.reco){ HMV.reco.stop(); return; }
+    const r = HMV.reco = new Reco(); r.lang = 'fr-FR'; r.continuous = true; r.interimResults = false;
+    const t = $('#hm-t'); mic.textContent = '⏹ J\'écoute… toucher pour arrêter';
+    r.onresult = e => { for(let i = e.resultIndex; i < e.results.length; i++) if(e.results[i].isFinal){ const x = e.results[i][0].transcript.trim(); t.value = (t.value ? t.value.replace(/\s*$/, ' ') : '') + x.charAt(0).toUpperCase() + x.slice(1) + '.'; } };
+    r.onerror = e => { if(e.error === 'not-allowed') dialogue('Autorise le micro pour ce site dans Chrome (cadenas à gauche de l\'adresse).'); };
+    r.onend = () => { HMV.reco = null; mic.textContent = '🎤 Dicter au micro'; };
+    r.start();
+  };
+  $('#hm-ok').onclick = async () => {
+    if(HMV.reco) HMV.reco.stop();
+    const texte = $('#hm-t').value.trim(); if(texte.length < 3) return dialogue('Écris ou dicte ton amélioration d\'HM.');
+    const b = $('#hm-ok'); b.disabled = true; b.textContent = 'Envoi…';
+    try{ await apiAction('hm_ajout', JSON.stringify({ texte })); delete cacheMem['hm|']; HMV.form = false; vueHM(C); }
+    catch(e){ dialogue(e.message); b.disabled = false; b.textContent = 'Envoyer'; }
+  };
+}
+async function hmRetirer(id){
+  if(!(await dialogue('Retirer cette amélioration d\'HM ?', true))) return;
+  try{ await apiAction('hm_retirer', id); delete cacheMem['hm|']; vueHM($('#contenu')); }catch(e){ dialogue(e.message); }
+}
+
+// ---------- Gérer l'équipe (administrateurs) — serveur v10, 20/12/2026 ----------
+async function vueEquipe(C){
+  if(!moi || moi.role !== 'admin'){ location.hash = 'accueil'; return; }
+  barre('Gérer l\'équipe', 'Accès au portail', true);
+  C.innerHTML = CHARGE;
+  let l;
+  try{ delete cacheMem['equipe|']; l = (await api('equipe')).lignes; }catch(e){ C.innerHTML = `<div class="msg">${esc(e.message)}</div>`; return; }
+  l.sort((a, b) => (b.actif - a.actif) || String(a.nom).localeCompare(String(b.nom)));
+  const dfr = t => { const m = String(t).match(/^(\d{4})-(\d\d)-(\d\d)(?:[ T](\d\d:\d\d))?/); return m ? `${m[3]}/${m[2]}/${m[1]}${m[4] ? ' ' + m[4] : ''}` : ''; };
+  const mm = String(moi.email).toLowerCase();
+  const actifs = l.filter(x => x.actif).length;
+  C.innerHTML = `<div class="calc-bloc"><label>Ajouter un collègue</label>
+      <input id="eq-mail" type="email" placeholder="adresse Gmail" autocomplete="off" style="font-size:17px;margin-bottom:8px">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input id="eq-pre" type="text" placeholder="Prénom" style="font-size:17px"><input id="eq-nom" type="text" placeholder="Nom" style="font-size:17px"></div>
+      <button class="bouton-plein" id="eq-ok" style="margin-top:10px">Ajouter</button></div>
+    <div class="rub">${actifs} personne${actifs > 1 ? 's' : ''} avec accès</div>`
+    + l.map(x => { const ec = !x.actif ? '154,165,177' : x.role === 'admin' ? '239,83,80' : '38,198,218', moiM = x.email === mm;
+      return `<div class="ech" style="--ec:${ec}${x.actif ? '' : ';opacity:.7'}"><div class="h"><b>${esc((x.prenom + ' ' + x.nom).trim() || x.email)}</b>${x.role === 'admin' ? '<span class="tag">admin</span>' : ''}${x.actif ? '' : '<span class="tag">accès coupé</span>'}</div>
+        <div class="n">${esc(x.email)}</div>
+        <div class="n">${x.derniere ? 'Dernière utilisation : ' + dfr(x.derniere) : 'Jamais connecté(e)'}${x.coupe ? ' · téléphones déconnectés le ' + dfr(x.coupe) : ''}</div>
+        ${moiM ? '' : `<div class="a">${x.actif
+          ? `<button onclick="eqAction('${esc(x.email)}','couper')">Couper l'accès</button><button style="background:none" onclick="eqAction('${esc(x.email)}','deconnecter')">Déconnecter ses téléphones</button>`
+          : `<button onclick="eqAction('${esc(x.email)}','retablir')">Rétablir l'accès</button>`}</div>`}</div>`; }).join('')
+    + `<div class="calc-note" style="margin-top:12px"><b>Couper l'accès</b> (départ, téléphone perdu ou volé) : le portail se ferme sur tous ses téléphones à leur ouverture suivante. <b>Rétablir</b> : il ou elle se reconnecte avec Google ; un ancien téléphone reste fermé. <b>Déconnecter ses téléphones</b> : l'accès est gardé, mais il faut se reconnecter avec Google.</div>`;
+  $('#eq-ok').onclick = async () => {
+    const email = $('#eq-mail').value.trim().toLowerCase();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return dialogue('Adresse mail invalide.');
+    if(!/@(gmail|googlemail)\.com$/.test(email) && !(await dialogue('Ce n\'est pas une adresse Gmail : la connexion ne marchera que si c\'est un compte Google. Ajouter quand même ?', true))) return;
+    const b = $('#eq-ok'); b.disabled = true; b.textContent = 'Ajout…';
+    try{ const r = await apiAction('equipe_ajout', JSON.stringify({ email, prenom: $('#eq-pre').value, nom: $('#eq-nom').value }));
+      await dialogue(r.deja ? 'Cette personne était déjà dans la liste : son accès est rétabli.' : 'Ajouté(e). Envoie-lui maintenant l\'adresse portail-iade.github.io : se connecter avec Google, puis ajouter le portail à l\'écran d\'accueil.');
+      vueEquipe(C); }
+    catch(e){ dialogue(e.message); b.disabled = false; b.textContent = 'Ajouter'; }
+  };
+}
+async function eqAction(email, quoi){
+  const q = { couper: `Couper l'accès de ${email} ?\n\nLe portail se fermera sur tous ses téléphones.`, retablir: `Rétablir l'accès de ${email} ?\n\nIl ou elle devra se reconnecter avec Google ; un ancien téléphone reste fermé.`, deconnecter: `Déconnecter les téléphones de ${email} ?\n\nL'accès est gardé, il faudra se reconnecter avec Google.` }[quoi];
+  if(!(await dialogue(q, true))) return;
+  try{ await apiAction('equipe_acces', JSON.stringify({ email, quoi })); vueEquipe($('#contenu')); }catch(e){ dialogue(e.message); }
 }
 
 // ---------- Mode d'emploi du portail (19/12/2026) : comment ça marche, d'où viennent les données, quand c'est mis à jour ----------
@@ -1568,13 +1660,15 @@ const GUIDE = [
   <ul><li>Le raccourci <b>Vidal</b> de l'accueil ouvre l'appli <b>VIDAL Mobile</b> si elle est installée (Android), sinon le site <b>vidal.fr</b>.</li>
   <li><b>Chacun utilise son propre compte</b> : le portail ne contient aucun identifiant, seulement le lien. Si tu es déjà connecté à Vidal sur ton téléphone, tu arrives sur ton compte.</li>
   <li><b>Pas de compte Vidal ?</b> Il faut en créer un, il est <b>gratuit pour les professionnels de santé</b> (sur vidal.fr → « Se connecter » → « Créer un compte »). Si vous n'y arrivez pas, vous pouvez vous rapprocher de <b>Laurent</b>, <b>Mathieu</b> ou <b>Olivier</b>.</li></ul>`],
+ ['--rouge', 'alerte', 'Axes d\'amélioration d\'HM', `
+  <p>Un souci ou une idée pour <b>HM (Hôpital Manager)</b> ? Outils → <b>Axes d'amélioration d'HM</b> → <b>« Proposer une amélioration d'HM »</b>, en l'écrivant ou au <b>micro</b>. Toutes les propositions sont visibles par l'équipe, avec le nom et la date, pour les faire remonter ensemble. Tu peux retirer la tienne.</p>`],
  ['--violet', 'doc', 'Protocoles, feuilles de planning, bouteille d\'O2', `
   <ul><li><b>Protocoles :</b> documents du service déposés dans le portail (dont le dossier « En cours » : protocole Midline).</li>
   <li><b>Feuilles de planning :</b> les photos de la semaine, du mois et de l'année.</li>
   <li><b>Autonomie bouteille O2 :</b> durée restante selon le volume, la pression et le débit, pour un transfert.</li></ul>`],
  ['--rouge', 'info', 'Confidentialité et sécurité', `
   <p>Le site lui-même ne contient <b>aucune donnée</b> : tout est stocké dans un Google Drive dédié au portail et n'est envoyé qu'aux comptes autorisés. Aucune donnée patient, aucun nom d'établissement. Ce qui est gardé sur le téléphone (pour le mode hors réseau) reste sur le téléphone.</p>
-  <p><b>Téléphone perdu ou volé ?</b> Prévenir tout de suite Laurent, Mathieu ou Olivier : ils coupent l'accès en mettant « non » dans la colonne <i>Actif</i> de la liste des accès. Le portail se ferme alors sur ce téléphone dès la connexion suivante. Pour retrouver l'accès sur un nouveau téléphone, demander à Laurent : il rétablit l'accès en coupant les anciennes connexions (remettre simplement « oui » rouvrirait aussi l'ancien téléphone).</p>
+  <p><b>Téléphone perdu ou volé ?</b> Prévenir tout de suite Laurent, Mathieu ou Olivier : ils coupent l'accès depuis le portail, et il se ferme sur ce téléphone dès son ouverture suivante. Ils peuvent ensuite rétablir l'accès : il suffit de se reconnecter avec Google sur le nouveau téléphone, l'ancien reste fermé.</p>
   <p><b>Changement de téléphone ?</b> Sur le nouveau, ouvrir le portail et se connecter avec <b>son compte Google habituel</b> : tout est retrouvé (seules les initiales sont à rechoisir dans « Planning »). L'ancien téléphone : s'il est réinitialisé avant d'être vendu ou donné, rien à faire ; sinon, effacer les données du portail dans Chrome (⋮ → Paramètres → Paramètres des sites → portail-iade.github.io → Effacer les données).</p>
   <p><b>Données personnelles :</b> le portail contient le prénom, le nom, l'adresse mail et les initiales de chaque membre de l'équipe, le planning et les échanges de postes. Ces données servent uniquement au fonctionnement du portail, ne sont visibles que par l'équipe et ne sont jamais transmises à des tiers. Le journal des connexions est effacé au bout de 3 mois. Pour consulter, corriger ou supprimer ses données, ou quitter le portail : s'adresser à Laurent, Mathieu ou Olivier.</p>
   <p>Une erreur, une idée ? Le dire à <b>Laurent</b>, <b>Mathieu</b> ou <b>Olivier</b>.</p>`],
