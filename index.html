@@ -521,7 +521,7 @@ mark.ph{background:rgba(255,213,79,.35);color:inherit;border-radius:3px}
 .ag-it{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--carte2);border:1px solid var(--ligne);color:var(--txt);text-decoration:none;text-align:left}
 .ag-it span:first-child{flex:1;min-width:0}.ag-it b{display:block;font-size:14.5px}.ag-it small{color:var(--doux);font-size:12.5px}
 .ag-plus{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:rgba(66,165,245,.25);color:#fff;font:800 20px system-ui}
-.ag-aide{font-size:13px;color:var(--doux);text-align:left}
+.ag-toast{position:fixed;left:16px;right:16px;bottom:110px;z-index:120;background:#1b2a3a;border:1px solid rgba(66,165,245,.7);border-radius:16px;padding:12px 14px;color:#fff;font-size:15px;box-shadow:0 8px 30px rgba(0,0,0,.5)}.ag-toast b:first-child{display:block;font-size:16px;margin-bottom:2px}
 /* Bibliothèque compacte + Outils en tuiles (19/12/2026) */
 .livre{min-height:0;flex-direction:row;align-items:center;gap:12px;padding:14px 12px 14px 20px;background:linear-gradient(135deg,rgba(var(--c),.24),rgba(var(--c),.06) 70%,var(--carte))}
 .livre .pi{margin:0;flex:none;width:40px;height:40px}
@@ -584,7 +584,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-120';
+const VERSION = '2026-12-19-121';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -1656,7 +1656,7 @@ const GUIDE = [
   <ul><li>L'accueil montre <b>ton prochain poste</b> ; « Planning » montre ta semaine ou toute l'équipe jour par jour.</li>
   <li>Horaires affichés : fin de journée <b>− 10 min</b> pour l'habillage (9h22 / 7h22), horaires décalés tels que sur la feuille (14h = 14h10).</li>
   <li>Quand la feuille d'une <b>semaine suivante</b> arrive, un bandeau bleu <b>« Nouveau planning »</b> apparaît sur l'accueil jusqu'à ce que tu l'ouvres.</li>
-  <li><b>Ajouter mes postes à mon agenda</b> (en bas de « Ma semaine ») : un poste à la fois vers Google Agenda, ou « Tout ajouter » d'un coup (iPhone, Outlook, Samsung). Gardes, nuits et astreintes sont ajoutées sur la journée entière.</li>
+  <li><b>Ajouter mes postes à mon agenda</b> (en bas de « Ma semaine ») : un fichier d'agenda part tout de suite ; Android : toucher « Ouvrir » en haut de l'écran → Agenda (« Toujours » la première fois) → « Tout ajouter » ; iPhone : « Tout ajouter ». Après un nouveau planning, ajouter seulement la nouvelle semaine. Gardes, nuits et astreintes sont ajoutées sur la journée entière.</li>
   <li>Les photos d'origine restent consultables dans <b>Outils → Feuilles de planning</b>. <b>En cas de doute, la feuille affichée au bloc fait foi.</b></li></ul>
   <p><b>Heures de début utilisées</b> (journée de 7h22 : 7h30 → 14h52 ou 8h → 15h22 ; journée de 9h22 en case jaune : fin − 10 min) :</p>
   <ul><li><b>Viscéral :</b> 2 IADE ou moins → 7h30 ; sinon 7h30 ou 8h.</li>
@@ -2526,27 +2526,17 @@ function plIcs(l, ini){
       ...(x.b ? ['DTSTART:' + plDt(x.j, x.b.d), 'DTEND:' + plDt(x.j, x.b.f)] : ['DTSTART;VALUE=DATE:' + plJour(x.j), 'DTEND;VALUE=DATE:' + plJour(x.j, 1)]),
       'SUMMARY:' + e(x.titre), 'DESCRIPTION:' + e(x.note), 'END:VEVENT']), 'END:VCALENDAR'].join('\r\n');
 }
-async function plAgenda(){
+async function plAgenda(){   // un seul geste : le fichier part directement (Android : « Ouvrir » → Agenda → Tout ajouter) — 20/12/2026
   const ini = localStorage.getItem('pl_ini'); if(!ini) return;
   await Promise.all((PL.liste || []).map((f, i) => chargerSemaine(i).catch(() => null)));
   const l = plEvenements(ini);
-  const v = document.createElement('div'); v.className = 'dlg-fond';
-  const h = x => x.b ? hm(x.b.d) + ' → ' + hm(x.b.f) : 'journée';
-  v.innerHTML = `<div class="dlg ag-dlg" role="dialog" aria-modal="true"><p><b>Ajouter mes postes à mon agenda</b></p>
-    ${l.length ? `<div class="ag-l">${l.map((x, k) => { const d = dloc(x.j); return `<a class="ag-it" href="${esc(plLienGoogle(x))}" target="_blank" rel="noopener"><span><b>${JS[d.getDay()]} ${d.getDate()}/${d.getMonth()+1} · ${esc(x.titre.replace(/^IADE · /, ''))}</b><small>${esc(h(x))}</small></span><span class="ag-plus">+</span></a>`; }).join('')}</div>
-    <p class="ag-aide">Touche un poste pour l'ajouter à Google Agenda (un par un).<br>iPhone, Outlook, Samsung : « Tout ajouter » d'un coup.</p>` : '<p>Aucun poste à venir sur les plannings publiés.</p>'}
-    <div class="dlg-bt">${l.length ? '<button class="non" id="ag-ics">Tout ajouter (fichier)</button>' : ''}<button class="oui">Fermer</button></div></div>`;
-  v.querySelector('.oui').onclick = () => v.remove();
-  v.onclick = e => { if(e.target === v) v.remove(); };
-  const b = v.querySelector('#ag-ics');
-  if(b) b.onclick = async () => {
-    const f = new File([plIcs(l, ini)], 'planning-' + ini + '.ics', { type: 'text/calendar' });
-    try{ if(navigator.canShare && navigator.canShare({ files: [f] })){ await navigator.share({ files: [f], title: 'Mon planning' }); return; } }catch(e){ if(e.name === 'AbortError') return; }
-    const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
-  };
-  document.body.appendChild(v);
+  if(!l.length) return dialogue('Aucun poste à venir sur les plannings publiés.');
+  const f = new File([plIcs(l, ini)], 'planning-' + ini + '-' + Date.now().toString(36) + '.ics', { type: 'text/calendar' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
+  const t = document.createElement('div'); t.className = 'ag-toast';
+  t.innerHTML = `<b>${l.length} poste${l.length > 1 ? 's' : ''} prêt${l.length > 1 ? 's' : ''}</b>Touche <b>« Ouvrir »</b> en haut de l'écran, puis <b>« Tout ajouter »</b>.`;
+  t.onclick = () => t.remove(); document.body.appendChild(t); setTimeout(() => t.remove(), 9000);
 }
-
 async function initListe(){
   if(PL.liste) return;
   if(!PL.initEnCours) PL.initEnCours = (async () => {
