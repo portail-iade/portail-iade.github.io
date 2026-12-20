@@ -321,6 +321,14 @@ mark.ph{background:rgba(255,213,79,.35);color:inherit;border-radius:3px}
 .rapides2 .tx{min-width:0}
 .rapides2 b{display:block;font-size:16px;line-height:1.15;hyphens:auto}
 .rapides2 small{display:block;color:var(--doux);font-size:13px;margin-top:2px}
+/* Fenêtres de message (20/12/2026) */
+.dlg-fond{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:24px}
+.dlg{width:100%;max-width:380px;background:#1b2028;border:1px solid var(--ligne);border-radius:20px;padding:20px 20px 12px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.dlg p{margin:0 0 16px;font-size:17px;line-height:1.45;color:var(--txt)}
+.dlg-bt{display:flex;justify-content:flex-end;gap:8px}
+.dlg-bt button{border:0;border-radius:12px;padding:11px 18px;font:700 16px system-ui;cursor:pointer}
+.dlg-bt .oui{background:rgb(var(--sarcelle));color:#06222a}
+.dlg-bt .non{background:transparent;color:var(--doux)}
 /* Mode d'emploi (19/12/2026) */
 .gd-i{width:17px;height:17px;flex:none;display:block}
 .gd-table td{text-align:left!important;background:none!important;font-weight:400!important;vertical-align:top}
@@ -558,7 +566,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-108';
+const VERSION = '2026-12-19-109';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -985,7 +993,7 @@ function dicterAccueil(b){
   const t = document.getElementById('cherche-txt'); const t0 = t ? t.textContent : '';
   b.classList.add('ecoute'); if(t) t.textContent = 'Je vous écoute…';
   r.onresult = e => { texte = Array.from(e.results).map(x => x[0].transcript).join(' ').replace(/[.?!]$/,''); if(t) t.textContent = texte; };
-  r.onerror = e => { if(e.error === 'not-allowed') alert('Autorise le micro pour ce site dans Chrome (cadenas à gauche de l\'adresse).'); };
+  r.onerror = e => { if(e.error === 'not-allowed') dialogue('Autorise le micro pour ce site dans Chrome (cadenas à gauche de l\'adresse).'); };
   r.onend = () => { window.__recoAcc = null; b.classList.remove('ecoute'); if(t) t.textContent = t0;
     if(texte.trim()){ window.__qInit = texte.trim(); location.hash = '#annuaire'; } };
   r.start();
@@ -1018,7 +1026,7 @@ async function vueAnnuaire(C){
       r = new Reco(); r.lang = 'fr-FR'; r.interimResults = true; r.maxAlternatives = 1;
       b.classList.add('ecoute'); $('#q').value = ''; $('#q').placeholder = 'Je vous écoute…'; rendre();
       r.onresult = e => { $('#q').value = Array.from(e.results).map(x => x[0].transcript).join(' ').replace(/[.?!]$/,''); rendre(); };
-      r.onerror = e => { if(e.error === 'not-allowed') alert('Autorise le micro pour ce site dans Chrome (cadenas à gauche de l\'adresse).'); };
+      r.onerror = e => { if(e.error === 'not-allowed') dialogue('Autorise le micro pour ce site dans Chrome (cadenas à gauche de l\'adresse).'); };
       r.onend = () => { b.classList.remove('ecoute'); $('#q').placeholder = 'Nom, service ou numéro…'; r = null; };
       r.start();
     };
@@ -1085,7 +1093,7 @@ async function ouvrirFichier(id, bouton){
       v.innerHTML = `<div class="visio-barre"><b>${esc(d.nom.replace(/\.[^.]+$/,''))}</b><button class="rond" aria-label="Fermer">✕</button></div><div class="visio-zone"><img alt="" src="data:${esc(d.type.includes('image')?d.type:'image/jpeg')};base64,${d.base64}"></div>`;
       v.querySelector('button').onclick = () => v.remove();
       document.body.appendChild(v);
-    }catch(e){ alert('Impossible d\'ouvrir : ' + e.message); }
+    }catch(e){ dialogue('Impossible d\'ouvrir : ' + e.message); }
     bouton.style.opacity = 1; return;
   }
   const fen = window.open('', '_blank');
@@ -1095,7 +1103,7 @@ async function ouvrirFichier(id, bouton){
     const octets = Uint8Array.from(atob(d.base64), c => c.charCodeAt(0));
     const url = URL.createObjectURL(new Blob([octets], { type: d.type }));
     if(fen) fen.location = url; else location.href = url;
-  }catch(e){ if(fen) fen.close(); alert('Impossible d\'ouvrir : ' + e.message); }
+  }catch(e){ if(fen) fen.close(); dialogue('Impossible d\'ouvrir : ' + e.message); }
   bouton.style.opacity = 1;
 }
 
@@ -1275,7 +1283,7 @@ function acarDicter(){
   if(ACAR.reco){ const r = ACAR.reco; ACAR.reco = null; ACAR.interim = ''; try{ r.stop(); }catch(e){} acarMaj(); return; }
   const r = ACAR.reco = new Reco(); r.lang = 'fr-FR'; r.continuous = true; r.interimResults = true;
   r.onresult = e => { let inter = ''; for(let i = e.resultIndex; i < e.results.length; i++){ const t = e.results[i][0].transcript.trim(); if(e.results[i].isFinal){ if(t) acarLog('🎤 ' + t.charAt(0).toUpperCase() + t.slice(1)); } else inter += t + ' '; } ACAR.interim = inter.trim(); acarMaj(); };
-  r.onerror = e => { if(e.error === 'not-allowed' || e.error === 'service-not-allowed'){ ACAR.reco = null; alert('Micro refusé : autorise le micro pour le portail dans les réglages du navigateur.'); } else if(e.error === 'network'){ ACAR.reco = null; alert('La dictée a besoin du réseau.'); } acarMaj(); };
+  r.onerror = e => { if(e.error === 'not-allowed' || e.error === 'service-not-allowed'){ ACAR.reco = null; dialogue('Micro refusé : autorise le micro pour le portail dans les réglages du navigateur.'); } else if(e.error === 'network'){ ACAR.reco = null; dialogue('La dictée a besoin du réseau.'); } acarMaj(); };
   r.onend = () => { if(ACAR.reco === r){ try{ r.start(); }catch(e){} } };   // relance tant qu'on n'a pas recoupé le micro
   try{ r.start(); }catch(e){} acarMaj();
 }
@@ -1284,8 +1292,8 @@ function acarMetro(){
   else { acarBip(1000, .04); ACAR.metro = setInterval(() => acarBip(1000, .04), 545); }   // 110 / min
   acarMaj();
 }
-function acarFin(){
-  if(!confirm('Terminer et effacer cet arrêt ?')) return;
+async function acarFin(){
+  if(!(await dialogue('Terminer et effacer cet arrêt ?', true))) return;
   if(ACAR.reco){ const r = ACAR.reco; ACAR.reco = null; try{ r.stop(); }catch(e){} }
   if(ACAR.metro){ clearInterval(ACAR.metro); ACAR.metro = null; }
   try{ ACAR.lock && ACAR.lock.release(); }catch(e){} ACAR.lock = null; ACAR.t0 = 0; vueAcar($('#contenu'));
@@ -1528,6 +1536,19 @@ function vueGuide(C){
     <div class="ph-table gd-table"><table><tr><td>Chaque matin 5h</td><td>Pages antibio / doses / médicaments si elles ont changé</td></tr><tr><td>Chaque matin 5h20</td><td>Nouvelles fiches ACAR de la SFAR</td></tr><tr><td>Chaque matin 5h35</td><td>Nouvelles recommandations SFAR</td></tr><tr><td>Chaque jour 9h</td><td>Veille de la RFE antibioprophylaxie</td></tr><tr><td>Le 1er du mois</td><td>Contrôle complet des fiches ACAR et des recommandations</td></tr><tr><td>À chaque nouvelle feuille</td><td>Lecture du planning de la semaine</td></tr></table></div>`;
 }
 
+// Fenêtres de message du portail (20/12/2026) : à la place de celles du navigateur (« portail-iade.github.io indique »)
+function dialogue(msg, question){
+  return new Promise(ok => {
+    const f = document.createElement('div'); f.className = 'dlg-fond';
+    f.innerHTML = `<div class="dlg" role="dialog" aria-modal="true"><p>${esc(msg).replace(/\n/g, '<br>')}</p><div class="dlg-bt">${question ? '<button class="non">Annuler</button>' : ''}<button class="oui">OK</button></div></div>`;
+    const fin = r => { f.remove(); ok(r); };
+    f.querySelector('.oui').onclick = () => fin(true);
+    const n = f.querySelector('.non'); if(n) n.onclick = () => fin(false);
+    f.onclick = e => { if(e.target === f) fin(false); };
+    document.body.appendChild(f); f.querySelector('.oui').focus();
+  });
+}
+
 // ---------- Recommandations de la SFAR : seul l'INDEX est dans le portail, les PDF s'ouvrent sur sfar.org (19/12/2026) ----------
 const RC = { data:null, t:null };
 async function rcCharger(){
@@ -1544,7 +1565,7 @@ async function rcCharger(){
 }
 const rcAn = r => (r.date || '').slice(0, 4);
 // sans réseau, un message clair plutôt qu'une page d'erreur de Chrome (20/12/2026)
-function rcEnLigne(){ if(navigator.onLine) return true; alert('Pas de réseau : ce document s\'ouvre sur le site de la SFAR. Réessaie quand tu auras du réseau.\n\nLa liste et la recherche fonctionnent sans réseau.'); return false; }
+function rcEnLigne(){ if(navigator.onLine) return true; dialogue('Pas de réseau : ce document s\'ouvre sur le site de la SFAR. Réessaie quand tu auras du réseau.\n\nLa liste et la recherche fonctionnent sans réseau.'); return false; }
 const rcDate = x => x ? x.split('-').reverse().join('/') : '';
 function rcExtrait(t, m){ const i = sansAccent(t).indexOf(m); if(i < 0) return ''; const a = Math.max(0, i - 60);
   return esc((a ? '…' : '') + t.slice(a, i)) + '<mark>' + esc(t.slice(i, i + m.length)) + '</mark>' + esc(t.slice(i + m.length, i + 140)) + '…'; }
@@ -1580,7 +1601,7 @@ async function vueRecos(C, id){
       r = new Reco(); r.lang = 'fr-FR'; r.interimResults = true; r.maxAlternatives = 1;
       b.classList.add('ecoute'); $('#q-rc').value = ''; $('#q-rc').placeholder = 'Je vous écoute…'; rendre();
       r.onresult = e => { $('#q-rc').value = Array.from(e.results).map(x => x[0].transcript).join(' ').replace(/[.?!]$/, ''); rendre(); };
-      r.onerror = e => { if(e.error === 'not-allowed') alert('Autorise le micro pour ce site dans Chrome (cadenas à gauche de l\'adresse).'); };
+      r.onerror = e => { if(e.error === 'not-allowed') dialogue('Autorise le micro pour ce site dans Chrome (cadenas à gauche de l\'adresse).'); };
       r.onend = () => { b.classList.remove('ecoute'); $('#q-rc').placeholder = 'Anticoagulants, sepsis, ALR, intubation…'; r = null; };
       r.start();
     };
@@ -1655,7 +1676,7 @@ async function vueSfar(C, id){
       r = new Reco(); r.lang = 'fr-FR'; r.interimResults = true; r.maxAlternatives = 1;
       b.classList.add('ecoute'); $('#q-ac').value = ''; $('#q-ac').placeholder = 'Je vous écoute…'; rendre();
       r.onresult = e => { $('#q-ac').value = Array.from(e.results).map(x => x[0].transcript).join(' ').replace(/[.?!]$/, ''); rendre(); };
-      r.onerror = e => { if(e.error === 'not-allowed') alert('Autorise le micro pour ce site dans Chrome (cadenas à gauche de l\'adresse).'); };
+      r.onerror = e => { if(e.error === 'not-allowed') dialogue('Autorise le micro pour ce site dans Chrome (cadenas à gauche de l\'adresse).'); };
       r.onend = () => { b.classList.remove('ecoute'); $('#q-ac').placeholder = 'Anaphylaxie, désaturation, adrénaline…'; r = null; };
       r.start();
     };
@@ -1855,10 +1876,10 @@ async function vueEchanges(C){
 }
 async function echRepondre(id, date, type){
   const ini = localStorage.getItem('pl_ini') || '';
-  if(!ini){ alert('Choisis d\'abord tes initiales dans Mon planning.'); location.hash = '#planning'; return; }
+  if(!ini){ dialogue('Choisis d\'abord tes initiales dans Mon planning.'); location.hash = '#planning'; return; }
   let poste = '';
   try{ await initListe(); for(let i = 0; i < PL.liste.length; i++){ const p = await chargerSemaine(i); if(semaineJours(p).includes(date)){ poste = libelleJour(p, date, ini) || ''; break; } } }catch(e){}
-  if(type === 'cherche' && (!poste || poste === 'Repos') && !confirm('Le planning ne montre pas de poste pour toi ce jour-là. Répondre quand même ?')) return;
+  if(type === 'cherche' && (!poste || poste === 'Repos') && !(await dialogue('Le planning ne montre pas de poste pour toi ce jour-là. Répondre quand même ?', true))) return;
   echAction('echange_prendre', JSON.stringify({ id, ini, poste }), type === 'cherche' ? 'Proposer de lui donner ton poste ? Il/elle devra accepter.' : 'Proposer de reprendre ce poste ? L\'auteur devra accepter.');
 }
 // mise à jour automatique : dès qu'un échange est accepté, le planning et l'accueil se redessinent tout seuls (19/12/2026)
@@ -1880,8 +1901,8 @@ async function rafraichirEchanges(force){
 setInterval(rafraichirEchanges, 30000);
 document.addEventListener('visibilitychange', () => { if(!document.hidden) rafraichirEchanges(); });
 async function echAction(action, id, question){
-  if(!confirm(question)) return;
-  try{ oublierEchanges(); await api(action, id); await rafraichirEchanges(true); if(location.hash !== '#echanges') vueEchanges($('#contenu')); }catch(e){ alert(e.message); }
+  if(!(await dialogue(question, true))) return;
+  try{ oublierEchanges(); await api(action, id); await rafraichirEchanges(true); if(location.hash !== '#echanges') vueEchanges($('#contenu')); }catch(e){ dialogue(e.message); }
 }
 async function vueEchangeNouveau(C){
   barre('Proposer un échange', '', true);
@@ -1900,7 +1921,7 @@ async function vueEchangeNouveau(C){
     const b = $('#ech-ok'); b.disabled = true; b.textContent = 'Envoi…';
     try{ oublierEchanges(); await api('echange_ajout', JSON.stringify({ date: $('#ech-d').value, poste: $('#ech-p').value, note: $('#ech-n').value, type: ECH.type, ini }));
       location.hash = '#echanges'; }
-    catch(e){ alert(e.message); b.disabled = false; b.textContent = 'Publier'; }
+    catch(e){ dialogue(e.message); b.disabled = false; b.textContent = 'Publier'; }
   };
 }
 function carteBourse(resume){   // carte « Bourse aux échanges » dans les Annonces, sous les remarques du planning (19/12/2026)
