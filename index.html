@@ -165,6 +165,13 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .cherche-l{position:relative}.cherche-l .cherche{padding-right:64px}
 .micro-acc{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:12px;border:none;background:rgba(var(--sarcelle),.18);color:var(--txt);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .micro-acc.ecoute{background:rgb(229,57,53);animation:ecoute 1s ease-in-out infinite}
+.gs-it{display:block;text-align:left;text-decoration:none;background:var(--carte);border:1px solid var(--ligne);border-left:4px solid rgb(var(--fc));border-radius:14px;padding:11px 14px;color:var(--txt);cursor:pointer;font:inherit;width:100%;margin-bottom:8px}
+.gs-it b{display:block;font-size:15.5px;line-height:1.3}.gs-it small{display:block;color:var(--doux);font-size:12.5px;margin-top:3px}
+.gs-it .extrait{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#cfd8dc;font-size:13px;margin-top:4px}
+.gs-it .extrait mark{background:rgba(255,213,79,.35);color:inherit;border-radius:3px}
+.gs-n{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:rgba(var(--sarcelle),.18);color:var(--txt);font-size:11px;text-align:center;margin-left:4px}
+.gs-plus{display:block;width:100%;margin:0 0 6px;padding:9px;border-radius:12px;border:1px dashed var(--ligne);background:none;color:rgb(var(--sarcelle));font:inherit;font-size:14px;cursor:pointer}
+.gs-att{color:var(--doux);font-size:13px;padding:4px 6px 8px}
 .cherche .ico{width:21px;height:21px;color:rgb(var(--sarcelle))}
 .hero{position:relative;overflow:hidden;border-radius:24px;padding:18px 18px 14px;background:linear-gradient(145deg,rgba(var(--hc),.42),rgba(var(--hc),.10) 60%,rgba(24,28,34,1));border:1px solid rgba(var(--hc),.55);cursor:pointer}
 .hero .lb{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.75);font-weight:700}
@@ -567,7 +574,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-19-115';
+const VERSION = '2026-12-19-116';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -790,6 +797,7 @@ async function afficher(){
     if(vue === 'admin') return vueAdmin(C);
     if(vue === 'equipe') return await vueEquipe(C);
     if(vue === 'hm') return await vueHM(C);
+    if(vue === 'chercher') return await vueChercher(C);
     location.hash = 'accueil';
   }catch(e){ if(['refuse','session','connexion'].includes(e.message)) return; C.innerHTML = `<div class="msg">Erreur : ${esc(e.message)}</div>` + (navigator.onLine && !(jeton && jetonValide(jeton)) ? BT_RECO : ''); }
 }
@@ -849,6 +857,7 @@ async function accueilRendu(C, garde){
   const outil = (c, i, t, s, h) => `<button class="tuile" style="--c:var(${c})" onclick="location.hash='${h}'"><span class="pi">${ico(i)}</span><span class="tx"><b>${t}</b><small>${s}</small></span></button>`;
   C.innerHTML = `
     <div class="entete"><div class="av">${esc(ini2)}</div><div class="tx"><b>Bonjour ${esc(moi.prenom)}</b><small>${date.charAt(0).toUpperCase()+date.slice(1)}</small></div></div>
+    <div class="cherche-l"><button class="cherche" onclick="window.__focusQ=true;location.hash='#chercher'">${ico('loupe')}<span id="cherche-txt">Rechercher dans tout le portail…</span></button>${(window.SpeechRecognition || window.webkitSpeechRecognition) ? `<button class="micro-acc" onclick="dicterAccueil(this)" aria-label="Recherche vocale"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z"/></svg></button>` : ''}</div>
     <a id="ech-alerte" class="ech-alerte cache" href="#echanges"></a>
     <div id="hero" class="hero" style="--hc:66,165,245" onclick="PL.mode='moi';localStorage.setItem('pl_mode','moi');location.hash='#planning'"><div class="lb">Mon planning</div><div class="gros">…</div></div>
     <div class="rapides2">
@@ -1005,7 +1014,7 @@ function dicterAccueil(b){
   r.onresult = e => { texte = Array.from(e.results).map(x => x[0].transcript).join(' ').replace(/[.?!]$/,''); if(t) t.textContent = texte; };
   r.onerror = e => { if(e.error === 'not-allowed') dialogue('Autorise le micro pour ce site dans Chrome (cadenas à gauche de l\'adresse).'); };
   r.onend = () => { window.__recoAcc = null; b.classList.remove('ecoute'); if(t) t.textContent = t0;
-    if(texte.trim()){ window.__qInit = texte.trim(); location.hash = '#annuaire'; } };
+    if(texte.trim()){ window.__qInit = texte.trim(); location.hash = '#chercher'; } };
   r.start();
 }
 
@@ -1619,6 +1628,11 @@ const GUIDE = [
   <li>La première fois : dans <b>Planning</b>, choisir ses <b>initiales</b> telles qu'écrites sur la feuille.</li></ul>
   <p>On reste connecté <b>30 jours</b>, prolongés à chaque ouverture. Sans réseau, le portail affiche la dernière version gardée sur le téléphone (bandeau jaune avec l'heure des données).</p>
   <p>En cas de souci (écran bloqué, vieille version) : fermer et rouvrir l'appli. Pour repartir de zéro : Chrome → ⋮ → Paramètres → Paramètres des sites → portail-iade.github.io → Effacer les données.</p>`],
+ ['--sarcelle', 'loupe', 'Rechercher dans tout le portail', `
+  <p>La barre <b>« Rechercher dans tout le portail »</b> en haut de l'accueil cherche partout à la fois : <b>outils</b>, <b>annuaire</b> (numéros cliquables), <b>médicaments du livret</b>, <b>carnet magique</b>, <b>ACAR</b>, <b>recommandations SFAR</b> et <b>protocoles</b>. Le micro permet de dicter.</p>
+  <ul><li>Les résultats sont rangés par rubrique (3 par rubrique, « Voir les … résultats » pour tout afficher). Un mot présent seulement dans le texte d'une fiche est signalé « cité dans le texte ».</li>
+  <li>Elle marche <b>sans réseau</b> sur ce qui a déjà été ouvert sur le téléphone ; seuls les documents de la SFAR demandent du réseau pour s'ouvrir.</li>
+  <li>Chaque page garde aussi sa propre recherche.</li></ul>`],
  ['--bleu', 'cal', 'Mon planning et le planning de l\'équipe', `
   <p>La feuille de planning de la semaine (photo ou PDF) est <b>lue automatiquement</b> et transformée en planning : postes, salles, horaires, gardes, astreintes, repos, remarques du bas de la feuille.</p>
   <ul><li>L'accueil montre <b>ton prochain poste</b> ; « Planning » montre ta semaine ou toute l'équipe jour par jour.</li>
@@ -1673,6 +1687,112 @@ const GUIDE = [
   <p><b>Données personnelles :</b> le portail contient le prénom, le nom, l'adresse mail et les initiales de chaque membre de l'équipe, le planning et les échanges de postes. Ces données servent uniquement au fonctionnement du portail, ne sont visibles que par l'équipe et ne sont jamais transmises à des tiers. Le journal des connexions est effacé au bout de 3 mois. Pour consulter, corriger ou supprimer ses données, ou quitter le portail : s'adresser à Laurent, Mathieu ou Olivier.</p>
   <p>Une erreur, une idée ? Le dire à <b>Laurent</b>, <b>Mathieu</b> ou <b>Olivier</b>.</p>`],
 ];
+// ---------- Recherche dans tout le portail (20/12/2026, audit point 9) : une barre sur l'accueil → #chercher ----------
+// Tout est cherché sur le téléphone (données déjà gardées) : marche sans réseau, sauf pour ouvrir un document SFAR.
+const GS_OUTILS = [
+  ['Antibioprophylaxie', 'Par chirurgie', '#page/antibioprophylaxie', 'antibiotique antibio cefazoline chirurgie infection', 'antibioprophylaxie'],
+  ['Médicaments d\'urgence', 'Guide pratique', '#page/medicaments', 'urgence drogue amine', 'medicaments'],
+  ['Calcul des doses', 'Selon le poids du patient', '#page/doses', 'poids dose calcul pediatrie enfant', 'doses'],
+  ['Arrêt cardiaque', 'Chronos, chocs, adrénaline, 4H-4T', '#acar', 'acr rcp choc adrenaline massage defibrillation chrono', ''],
+  ['Urgence', 'Accès en un geste', '#urgence', 'urgence vitale', ''],
+  ['Autonomie bouteille O2', 'Pour un transfert', '#o2', 'oxygene o2 bouteille transfert autonomie', ''],
+  ['Mon planning', 'Mes postes, l\'équipe jour par jour', '#planning', 'planning poste horaire equipe semaine', ''],
+  ['Feuilles de planning', 'Photos semaine, mois, année', '#dossier/planning', 'planning feuille photo mois annee', ''],
+  ['Bourse aux échanges', 'Échanger un poste', '#echanges', 'bourse echange garde poste remplacement', ''],
+  ['Annonces', 'Toutes les annonces', '#annonces', 'annonce information', ''],
+  ['Axes d\'amélioration d\'HM', 'Proposer une amélioration d\'HM (Hôpital Manager)', '#hm', 'hm hopital manager amelioration probleme', ''],
+  ['Trame Midline', 'Protocole en cours', '#livre/trame/1', 'midline picc voie veineuse', ''],
+  ['Protocole de coopération Midline', 'Protocole en cours', '#livre/protocole/1', 'midline picc voie veineuse cooperation', ''],
+  ['Mode d\'emploi du portail', 'Aide', '#guide', 'aide mode emploi installer telephone perdu', ''],
+];
+const GS = { src:{}, ouvert:{} };
+const gsMots = q => sansAccent(q).replace(/[.?!,;]/g, ' ').replace(/(\d)\s+(?=\d)/g, '$1').split(/\s+/)
+  .filter(m => m.length > 1 && !/^(la|le|les|de|du|des|en|au|aux|et|un|une|pour|avec|dr|docteur)$/.test(m)).map(m => m.length > 4 ? m.replace(/[sx]$/, '') : m);   // pluriel → singulier (anticoagulants = anticoagulant)
+const gsTout = (t, q) => { t = sansAccent(t); return q.every(m => t.includes(m)); };
+function gsExtrait(t, q){ const s = sansAccent(t); for(const m of q){ const i = s.indexOf(m); if(i >= 0){ const a = Math.max(0, i - 50);
+  return esc((a ? '…' : '') + t.slice(a, i)) + '<mark>' + esc(t.slice(i, i + m.length)) + '</mark>' + esc(t.slice(i + m.length, i + 110)) + '…'; } } return ''; }
+const gsPageTexte = {};
+function gsTextePage(id){
+  if(gsPageTexte[id] !== undefined) return gsPageTexte[id];
+  let h = ''; try{ h = (JSON.parse(localStorage.getItem('page_' + id) || 'null') || {}).html || ''; }catch(e){}
+  return gsPageTexte[id] = h.replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
+}
+function gsCharger(rendre){
+  const p = (k, f) => { if(GS.src[k] || GS.src[k] === null) return; GS.src[k] = null; f().then(d => { GS.src[k] = d; }).catch(() => { GS.src[k] = false; }).finally(rendre); };
+  p('annuaire', () => api('annuaire'));
+  p('pharmaco', phCharger);
+  p('carnet', cmCharger);
+  p('acar', acCharger);
+  p('recos', rcCharger);
+  p('protocoles', () => api('dossier', 'protocoles'));
+}
+async function vueChercher(C){
+  barre('Rechercher', 'Dans tout le portail', true);
+  const Reco = window.SpeechRecognition || window.webkitSpeechRecognition;
+  C.innerHTML = `<div class="recherche"><input id="q-gs" type="search" placeholder="Médicament, numéro, fiche, recommandation…" autocomplete="off"${Reco ? ' class="avec-micro"' : ''}>${Reco ? '<button class="micro" id="micro-gs" aria-label="Recherche vocale"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z"/></svg></button>' : ''}</div><div id="gs-res"></div>`;
+  const I = $('#q-gs');
+  const rendre = () => {
+    const Z = document.getElementById('gs-res'); if(!Z || !document.getElementById('q-gs')) return;
+    const q = gsMots(I.value);
+    if(!q.length){ Z.innerHTML = '<div class="vide">Tape un mot (ou dicte au micro) : numéros, médicaments, carnet, ACAR, recommandations SFAR, protocoles et outils du portail.</div>'; return; }
+    const it = (h, t, s, ex, c) => `<a class="gs-it" style="--fc:${c}" href="${h}"><b>${esc(t)}</b>${s ? `<small>${esc(s)}</small>` : ''}${ex ? `<span class="extrait">${ex}</span>` : ''}</a>`;
+    const groupes = [];
+    // Outils et pages du portail (+ texte des pages antibio, médicaments, doses gardées sur le téléphone)
+    { const l = [];
+      for(const [t, s, h, mc, pg] of GS_OUTILS){
+        if(gsTout(t + ' ' + s + ' ' + mc, q)) l.push(it(h, t, s, '', '77,208,225'));
+        else if(pg){ const tx = gsTextePage(pg); if(tx && gsTout(tx, q)) l.push(it(h, t, 'Cité dans la page', gsExtrait(tx, q), '77,208,225')); }
+      }
+      groupes.push(['Outils et pages', l, true]); }
+    const S = GS.src;
+    // Annuaire : numéros directement cliquables
+    if(S.annuaire){ const l = S.annuaire.lignes.filter(x => gsTout(x['Rubrique'] + ' ' + x['Nom'] + ' ' + x['Numéro'] + ' ' + (x['Note'] || ''), q)).map(x => {
+        const nums = String(x['Numéro']).split('/').map(s => s.trim()).filter(Boolean);
+        return `<div class="num${nums.length > 2 ? ' multi' : ''}"><div class="n">${esc(x['Nom'])}<small>${esc(x['Rubrique'])}${x['Note'] ? ' · ' + esc(x['Note']) : ''}</small></div>${nums.map(n => `<a href="tel:${esc(n.replace(/\s/g, ''))}">${esc(n)}</a>`).join('')}</div>`; });
+      groupes.push(['Annuaire', l, true]); } else groupes.push(['Annuaire', S.annuaire]);
+    if(S.pharmaco){ const F = S.pharmaco.fiches, a = F.filter(f => gsTout(phTexte(f), q)), b = F.filter(f => !a.includes(f) && gsTout(JSON.stringify(f.sections), q));
+      groupes.push(['Médicaments (livret)', [...a.map(f => it('#pharmaco/' + f.id, f.nom, f.dci || f.sous || '', '', '102,187,106')), ...b.map(f => it('#pharmaco/' + f.id, f.nom, 'Cité dans le texte', '', '102,187,106'))], true]); } else groupes.push(['Médicaments (livret)', S.pharmaco]);
+    if(S.carnet){ const F = S.carnet.fiches, a = F.filter(f => gsTout(f.titre + ' ' + f.groupe, q)), b = F.filter(f => !a.includes(f) && gsTout(JSON.stringify(f.contenu), q));
+      groupes.push(['Carnet magique', [...a.map(f => it('#carnet/' + f.id, f.titre, f.groupe, '', cmCoul(f.groupe))), ...b.map(f => it('#carnet/' + f.id, f.titre, f.groupe + ' · cité dans le texte', '', cmCoul(f.groupe)))], true]); } else groupes.push(['Carnet magique', S.carnet]);
+    if(S.acar){ const F = S.acar.fiches, a = F.filter(f => gsTout(f.titre + ' ' + f.rubriques.join(' '), q)), b = F.filter(f => !a.includes(f) && gsTout(f.titre + ' ' + (f.texte || ''), q));
+      groupes.push(['ACAR SFAR', [...a.map(f => it('#sfar/' + f.id, f.titre, f.rubriques.join(' · '), '', acCoul(f))), ...b.map(f => it('#sfar/' + f.id, f.titre, f.rubriques.join(' · '), gsExtrait(f.texte || '', q), acCoul(f)))], true]); } else groupes.push(['ACAR SFAR', S.acar]);
+    if(S.recos){ const F = S.recos.recos, a = F.filter(r => gsTout(r.titre + ' ' + r.themes.join(' ') + ' ' + r.docs.map(x => x.titre).join(' '), q)), b = F.filter(r => !a.includes(r) && gsTout(r.titre + ' ' + (r.texte || ''), q));
+      const s = r => [rcAn(r), r.themes.join(' · ') || 'SFAR'].filter(Boolean).join(' · ');
+      groupes.push(['Recommandations SFAR', [...a.map(r => it('#recos/' + r.id, r.titre, s(r), '', '66,165,245')), ...b.map(r => it('#recos/' + r.id, r.titre, s(r), gsExtrait(r.texte || '', q), '66,165,245'))], true]); } else groupes.push(['Recommandations SFAR', S.recos]);
+    if(S.protocoles){ const l = S.protocoles.fichiers.filter(f => !/\.json$/i.test(f.nom) && !Object.values(LIVRES).some(L => L.re.test(f.nom)) && gsTout(f.nom, q))
+        .map(f => `<button class="gs-it" style="--fc:149,117,205" data-id="${esc(f.id)}" data-type="${esc(f.type)}"><b>${esc(f.nom.replace(/\.[^.]+$/, ''))}</b><small>Protocole · mis à jour le ${new Date(f.modifie).toLocaleDateString('fr-FR')}</small></button>`);
+      groupes.push(['Protocoles', l, true]); } else groupes.push(['Protocoles', S.protocoles]);
+    let h = '', n = 0;
+    for(const [titre, l, ok] of groupes){
+      if(!ok){ if(l === null) h += `<div class="rub">${esc(titre)}</div><div class="gs-att">Chargement…</div>`; continue; }   // false = indisponible (sans réseau, jamais ouvert) : on n'affiche rien
+      if(!l.length) continue;
+      n += l.length;
+      const tout = GS.ouvert[titre], vis = tout ? l : l.slice(0, 3);
+      h += `<div class="rub">${esc(titre)} <span class="gs-n">${l.length}</span></div>${vis.join('')}` + (l.length > 3 && !tout ? `<button class="gs-plus" data-g="${esc(titre)}">Voir les ${l.length} résultats</button>` : '');
+    }
+    Z.innerHTML = h + (!n && !/gs-att/.test(h) ? '<div class="vide">Aucun résultat dans le portail.</div>' : '');
+    Z.querySelectorAll('.gs-plus').forEach(b => b.onclick = () => { GS.ouvert[b.dataset.g] = true; rendre(); });
+    Z.querySelectorAll('button.gs-it[data-id]').forEach(b => b.onclick = () => ouvrirFichier(b.dataset.id, b));
+  };
+  I.oninput = () => { GS.ouvert = {}; rendre(); };
+  gsCharger(rendre);
+  if(window.__qInit){ I.value = window.__qInit; window.__qInit = ''; }
+  else if(window.__focusQ){ window.__focusQ = false; setTimeout(() => I.focus(), 50); }
+  rendre();
+  if(Reco){
+    const b = $('#micro-gs'); let r = null;
+    b.onclick = () => {
+      if(r){ r.stop(); return; }
+      r = new Reco(); r.lang = 'fr-FR'; r.interimResults = true; r.maxAlternatives = 1;
+      b.classList.add('ecoute'); I.value = ''; I.placeholder = 'Je vous écoute…'; rendre();
+      r.onresult = e => { I.value = Array.from(e.results).map(x => x[0].transcript).join(' ').replace(/[.?!]$/, ''); GS.ouvert = {}; rendre(); };
+      r.onerror = e => { if(e.error === 'not-allowed') dialogue('Autorise le micro pour ce site dans Chrome (cadenas à gauche de l\'adresse).'); };
+      r.onend = () => { b.classList.remove('ecoute'); I.placeholder = 'Médicament, numéro, fiche, recommandation…'; r = null; };
+      r.start();
+    };
+  }
+}
+
 function vueGuide(C){
   barre('Mode d\'emploi', 'Comment fonctionne le portail', true);
   C.innerHTML = `<div class="ph-nav">${GUIDE.map((g, k) => `<button onclick="const e=document.getElementById('gd${k}');e.open=true;e.scrollIntoView({behavior:'smooth'})">${esc(g[2].split(' (')[0].split(' — ')[0])}</button>`).join('')}</div>`
