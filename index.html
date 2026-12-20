@@ -512,6 +512,33 @@ mark.ph{background:rgba(255,213,79,.35);color:inherit;border-radius:3px}
 .ech .a button{flex:1;padding:10px;border-radius:12px;border:1px solid rgba(var(--ec),.6);background:rgba(var(--ec),.15);color:#fff;font:700 14px system-ui;cursor:pointer}
 .ech.pris{opacity:.6}
 .ech .h .tag{margin-right:4px}
+.cpt{background:var(--carte);border:1px solid var(--ligne);border-radius:18px;padding:12px 14px;margin-bottom:10px}
+.cpt-t{font-weight:800;font-size:18px;margin-bottom:8px}
+.cpt-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cpt-g div{background:var(--carte2);border-radius:12px;padding:8px;text-align:center}
+.cpt-g small{display:block;color:var(--doux);font-size:12px}.cpt-g b{font-size:22px}
+.cpt-att{font-size:13px;color:rgb(var(--ambre));text-align:center;margin:6px 0 4px}
+.cpt-l{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--ligne);font-size:15px}
+.cpt-l:first-child{border-top:0}.doux{color:var(--doux)}
+.moi-b{margin:0 0 10px!important}
+.cal-e,.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-e span{text-align:center;font-size:12px;color:var(--doux);padding:2px 0}
+.cj{min-height:48px;border-radius:10px;border:1px solid var(--ligne);background:var(--carte);color:var(--txt);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;cursor:pointer}
+.cj b{font-size:16px}.cj small{font-size:10px;line-height:1.1;font-weight:700;overflow:hidden;max-width:100%}
+.cj.fut{opacity:.3;cursor:default}
+.cj.auj{border-color:rgb(var(--sarcelle))}
+.cj.ast{background:rgba(var(--rouge),.25);border-color:rgb(var(--rouge))}
+.cj.des{background:rgba(var(--violet),.3);border-color:rgb(var(--violet))}
+.feuille-fond{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);display:flex;align-items:flex-end}
+.feuille{width:100%;max-height:85vh;overflow:auto;background:var(--carte);border-radius:20px 20px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
+.feuille h3{margin:0 0 10px}
+.feuille input[type=text]{width:100%;font-size:17px;padding:10px;border-radius:10px;border:1px solid var(--ligne);background:var(--carte2);color:var(--txt)}
+.ast-h{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+.ast-h label{display:flex;flex-direction:column;font-size:13px;color:var(--doux);gap:4px}
+.ast-h input{font-size:22px;padding:8px;border-radius:10px;border:1px solid var(--ligne);background:var(--carte2);color:var(--txt)}
+.ast-dur{text-align:center;font-size:17px;margin:4px 0 10px}
+.lien-x{background:none;border:0;color:rgb(var(--rouge));font-weight:700;cursor:pointer}
+.des-c button.on{background:rgba(var(--violet),.4);border-color:rgb(var(--violet))}
 .hm-sect{display:flex;flex-wrap:wrap;gap:6px}
 .hm-sect button{padding:9px 12px;border-radius:20px;border:1px solid var(--ligne);background:var(--carte2);color:var(--txt);font:700 14px system-ui;cursor:pointer}
 .hm-sect button.on{background:rgba(var(--rouge),.3);border-color:rgb(var(--rouge));color:#fff}
@@ -612,7 +639,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-20-135';
+const VERSION = '2026-12-20-136';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -843,6 +870,8 @@ async function afficher(){
     if(vue === 'admin') return vueAdmin(C);
     if(vue === 'equipe') return await vueEquipe(C);
     if(vue === 'hm') return await vueHM(C);
+    if(vue === 'desid') return await vueDesid(C, id);
+    if(vue === 'astreintes') return await vueAstr(C, id);
     if(vue === 'chercher') return await vueChercher(C);
     location.hash = 'accueil';
   }catch(e){ if(['refuse','session','connexion'].includes(e.message)) return; C.innerHTML = `<div class="msg">Erreur : ${esc(e.message)}</div>` + (navigator.onLine && !(jeton && jetonValide(jeton)) ? BT_RECO : ''); }
@@ -918,13 +947,13 @@ async function accueilRendu(C, garde){
       ${ligneOutil('--bleu','cal','Feuilles de planning','Photos semaine, mois, année','#dossier/planning')}
       ${ligneOutil('--ambre','calc','Calcul des doses','Selon le poids du patient','#page/doses')}
       ${ligneOutil('--sarcelle','calc','Autonomie bouteille O2','Pour un transfert','#o2')}
+      ${ligneOutil('--violet','cal','Désidératas et astreintes','Mes souhaits, mes déplacements, mon compteur','#planning/moi')}
       ${ligneOutil('--rouge','alerte','Axes d\'amélioration d\'HM','Proposer une amélioration d\'HM (Hôpital Manager)','#hm')}
       ${moi && moi.role === 'admin' ? ligneOutil('--rouge','cle','Administration','Réservé aux administrateurs','#admin') : ''}
     </div>
     <h2>À venir</h2>
     <div class="bientot">
       <span style="--c:var(--vert)">${ico('cal')}<b>Vacances 2028</b></span>
-      <span style="--c:var(--bleu)">${ico('equipe')}<b>Gardes et astreintes</b></span>
     </div>
     <a href="#guide" style="display:flex;align-items:center;justify-content:center;gap:6px;margin:18px 0 6px;color:var(--doux);font-size:13.5px;text-decoration:none">${ico('info','gd-i')}<span>Mode d'emploi du portail</span></a>`;
   majHorloge(); majPlNeuf();
@@ -1574,6 +1603,8 @@ const ADMIN = [
   <li><b>Une personne ne peut pas se connecter</b> : vérifier son adresse Gmail exacte et « Actif = oui » dans l'onglet Acces.</li>
   <li><b>Le site lui-même</b> (présentation, nouvelles fonctions) est modifié par l'administrateur principal avec Claude ; une nouvelle version arrive seule sur les téléphones.</li>
   <li><b>Sauvegarde</b> : chaque nuit, tout le classeur (accès, annuaire, échanges, axes d'amélioration d'HM…) est copié hors de Google, chez l'administrateur principal ; le journal des connexions est limité à 3 mois.</li></ul>`],
+ ['--violet', 'cal', 'Désidératas, astreintes et rôle cadre', `
+  <p>Onglets <b>Desiderata</b> et <b>Astreintes</b> du classeur (créés tout seuls). Chacun ne voit que les siens ; les admins et la <b>cadre</b> voient ceux de toute l'équipe (Planning → Moi → « Désidératas / Astreintes de l'équipe », avec export). Pour donner le rôle cadre : Gérer l'équipe → « Rôle cadre » sous son nom (elle doit d'abord être ajoutée comme collègue).</p>`],
  ['--rouge', 'alerte', 'Axes d\'amélioration d\'HM', `
   <p>Les propositions de l'équipe sur <b>HM (Hôpital Manager)</b> sont dans l'onglet <b>HM</b> du classeur, visibles par tous dans le portail. Chacun peut retirer la sienne ; un admin peut retirer n'importe laquelle (bouton « Retirer » sous chaque proposition).</p>`],
  ['--sarcelle', 'boite', 'Comment fonctionne le portail (pour le modifier plus tard)', `
@@ -1744,11 +1775,11 @@ async function vueEquipe(C){
       <button class="bouton-plein" id="eq-ok" style="margin-top:10px">Ajouter</button></div>
     <div class="rub">${actifs} personne${actifs > 1 ? 's' : ''} avec accès</div>`
     + l.map(x => { const ec = !x.actif ? '154,165,177' : x.role === 'admin' ? '239,83,80' : '38,198,218', moiM = x.email === mm;
-      return `<div class="ech" style="--ec:${ec}${x.actif ? '' : ';opacity:.7'}"><div class="h"><b>${esc((x.prenom + ' ' + x.nom).trim() || x.email)}</b>${x.role === 'admin' ? '<span class="tag">admin</span>' : ''}${x.actif ? '' : '<span class="tag">accès coupé</span>'}</div>
+      return `<div class="ech" style="--ec:${ec}${x.actif ? '' : ';opacity:.7'}"><div class="h"><b>${esc((x.prenom + ' ' + x.nom).trim() || x.email)}</b>${x.role === 'admin' ? '<span class="tag">admin</span>' : x.role === 'cadre' ? '<span class="tag">cadre</span>' : ''}${x.actif ? '' : '<span class="tag">accès coupé</span>'}</div>
         <div class="n">${esc(x.email)}</div>
         <div class="n">${x.derniere ? 'Dernière utilisation : ' + dfr(x.derniere) : 'Jamais connecté(e)'}${x.coupe ? ' · téléphones déconnectés le ' + dfr(x.coupe) : ''}</div>
         ${moiM ? '' : `<div class="a">${x.actif
-          ? `<button onclick="eqAction('${esc(x.email)}','couper')">Couper l'accès</button><button style="background:none" onclick="eqAction('${esc(x.email)}','deconnecter')">Déconnecter ses téléphones</button>`
+          ? `<button onclick="eqAction('${esc(x.email)}','couper')">Couper l'accès</button><button style="background:none" onclick="eqAction('${esc(x.email)}','deconnecter')">Déconnecter ses téléphones</button>${x.role === 'admin' ? '' : `<button style="background:none" onclick="eqRole('${esc(x.email)}','${x.role === 'cadre' ? 'iade' : 'cadre'}')">${x.role === 'cadre' ? 'Retirer le rôle cadre' : 'Rôle cadre'}</button>`}`
           : `<button onclick="eqAction('${esc(x.email)}','retablir')">Rétablir l'accès</button>`}</div>`}</div>`; }).join('')
     + `<div class="calc-note" style="margin-top:12px"><b>Couper l'accès</b> (départ, téléphone perdu ou volé) : le portail se ferme sur tous ses téléphones à leur ouverture suivante. <b>Rétablir</b> : il ou elle se reconnecte avec Google ; un ancien téléphone reste fermé. <b>Déconnecter ses téléphones</b> : l'accès est gardé, mais il faut se reconnecter avec Google.</div>`;
   $('#eq-ok').onclick = async () => {
@@ -1762,10 +1793,213 @@ async function vueEquipe(C){
     catch(e){ dialogue(e.message); b.disabled = false; b.textContent = 'Ajouter'; }
   };
 }
+async function eqRole(email, role){
+  if(!(await dialogue(role === 'cadre' ? `Donner le rôle cadre à ${email} ?\n\nIl ou elle verra les désidératas et les astreintes de toute l'équipe.` : `Retirer le rôle cadre à ${email} ?`, true))) return;
+  try{ await apiAction('equipe_acces', JSON.stringify({ email, quoi: 'role', role })); vueEquipe($('#contenu')); }catch(e){ dialogue(e.message); }
+}
 async function eqAction(email, quoi){
   const q = { couper: `Couper l'accès de ${email} ?\n\nLe portail se fermera sur tous ses téléphones.`, retablir: `Rétablir l'accès de ${email} ?\n\nIl ou elle devra se reconnecter avec Google ; un ancien téléphone reste fermé.`, deconnecter: `Déconnecter les téléphones de ${email} ?\n\nL'accès est gardé, il faudra se reconnecter avec Google.` }[quoi];
   if(!(await dialogue(q, true))) return;
   try{ await apiAction('equipe_acces', JSON.stringify({ email, quoi })); vueEquipe($('#contenu')); }catch(e){ dialogue(e.message); }
+}
+
+// ---------- Onglet « Moi » du planning : mon compteur, mes astreintes (déplacements), mes désidératas — serveur v13, 20/12/2026 ----------
+// Visibles par la personne, les administrateurs et la cadre (Rôle = cadre dans Acces).
+const DES_CHOIX = ['RH', 'CA', 'Férié', 'Soir', 'Pas de soir', 'Garde', 'Pas de garde', 'Nuit', 'Endoscopie', 'Ortho', 'ORL', 'Viscéral', 'Mater', 'Cardio', 'Interventionnel', 'Midline'];
+const MOIS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const isoL = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const estResp = () => moi && ['admin', 'cadre'].includes(String(moi.role).toLowerCase());
+const dureeAst = m => Math.floor(m / 60) + 'h' + String(m % 60).padStart(2, '0');
+const dCourt = j => { const d = dloc(j); return JS[d.getDay()] + ' ' + d.getDate() + '/' + String(d.getMonth() + 1).padStart(2, '0'); };
+const AST = { mois: null, liste: null }, DES = { liste: null };
+
+// Prochaine astreinte / garde : d'après les plannings reçus (semaine en cours et suivante)
+async function prochainsPostes(ini){
+  await initListe();
+  const r = { astreinte: null, garde: null }, auj = isoL(new Date());
+  const sem = await Promise.all((PL.liste || []).map(f => chargerFichierSemaine(f).catch(() => null)));
+  const jours = [];
+  sem.filter(Boolean).forEach(p => semaineJours(p).forEach(j => { if(j >= auj) jours.push([j, p]); }));
+  jours.sort((a, b) => a[0].localeCompare(b[0]));
+  for(const [j, p] of jours){
+    for(const x of postesDuJour(p, j).filter(x => x.initiales === ini)){
+      if(!r.astreinte && /astreinte/i.test(x.sect)) r.astreinte = { j, t: libDecale(x.sect) };
+      if(!r.garde && /garde/i.test(x.sect)) r.garde = { j, t: libDecale(x.sect) };
+    }
+  }
+  return r;
+}
+
+async function vueMoi(){
+  const ini = localStorage.getItem('pl_ini') || '';
+  const [a, pp] = await Promise.all([api('astr').catch(() => ({ lignes: [] })), prochainsPostes(ini).catch(() => ({}))]);
+  const l = a.lignes || [], auj = new Date(), m0 = isoL(auj).slice(0, 7), a0 = String(auj.getFullYear());
+  const tot = f => l.filter(f).reduce((s, x) => s + x.minutes, 0);
+  const tm = tot(x => x.date.startsWith(m0)), ta = tot(x => x.date.startsWith(a0)), nm = l.filter(x => x.date.startsWith(m0)).length;
+  const prochain = x => x ? `<b>${esc(dCourt(x.j))}</b> · ${esc(x.t)}` : '<span class="doux">pas dans les plannings reçus</span>';
+  return `<div class="cpt">
+      <div class="cpt-t">Mon compteur</div>
+      <div class="cpt-g">${['CA', 'Fériés', 'CAN'].map(t => `<div><small>${t} restants</small><b>—</b></div>`).join('')}</div>
+      <div class="cpt-att">En attente de validation du nouveau logiciel de planning</div>
+      <div class="cpt-l"><span>Astreintes (déplacements) · ${MOIS[auj.getMonth()]}</span><b>${dureeAst(tm)}${nm ? ` <small>(${nm})</small>` : ''}</b></div>
+      <div class="cpt-l"><span>Astreintes (déplacements) · ${a0}</span><b>${dureeAst(ta)}</b></div>
+      <div class="cpt-l"><span>Prochaine astreinte</span><span>${prochain(pp.astreinte)}</span></div>
+      <div class="cpt-l"><span>Prochaine garde</span><span>${prochain(pp.garde)}</span></div>
+    </div>
+    <button class="bouton-plein moi-b" onclick="location.hash='#astreintes'">🚑 Mes astreintes · noter un déplacement</button>
+    <button class="bouton-plein moi-b" onclick="location.hash='#desid'">🗓 Mes désidératas</button>
+    ${estResp() ? `<div class="rub">Équipe (administrateurs et cadre)</div>
+    <button class="bouton-plein moi-b" style="background:var(--carte2)" onclick="location.hash='#desid/tous'">Désidératas de l'équipe</button>
+    <button class="bouton-plein moi-b" style="background:var(--carte2)" onclick="location.hash='#astreintes/tous'">Astreintes de l'équipe</button>` : ''}
+    <div class="calc-note" style="margin-top:12px">Tes désidératas et tes astreintes ne sont visibles que par toi, les administrateurs et la cadre.</div>`;
+}
+
+// Petite fenêtre en bas de l'écran
+function feuille(html){
+  fermerFeuille();
+  const f = document.createElement('div'); f.className = 'feuille-fond'; f.id = 'feuille';
+  f.innerHTML = `<div class="feuille">${html}</div>`;
+  f.onclick = e => { if(e.target === f) fermerFeuille(); };
+  document.body.appendChild(f);
+  return f;
+}
+function fermerFeuille(){ const f = document.getElementById('feuille'); if(f) f.remove(); }
+
+// ===== Astreintes : déplacements, jour passé ou du jour =====
+async function vueAstr(C, id){
+  if(id === 'tous') return vueAstrEquipe(C);
+  barre('Mes astreintes', 'Heures de déplacement', true);
+  C.innerHTML = CHARGE;
+  try{ delete cacheMem['astr|']; AST.liste = (await api('astr')).lignes; }catch(e){ C.innerHTML = `<div class="msg">${esc(e.message)}</div>`; return; }
+  const auj = new Date(), cle = isoL(auj).slice(0, 7);
+  if(!AST.mois || AST.mois > cle) AST.mois = cle;
+  const [an, mo] = AST.mois.split('-').map(Number), prem = new Date(an, mo - 1, 1), nbj = new Date(an, mo, 0).getDate();
+  const parJour = {}; AST.liste.forEach(x => (parJour[x.date] = parJour[x.date] || []).push(x));
+  const dec = (prem.getDay() + 6) % 7, today = isoL(auj);
+  let cases = '<div class="cal-e">' + ['L','M','M','J','V','S','D'].map(x => `<span>${x}</span>`).join('') + '</div><div class="cal">' + '<span></span>'.repeat(dec);
+  for(let d = 1; d <= nbj; d++){
+    const j = `${AST.mois}-${String(d).padStart(2, '0')}`, l = parJour[j] || [], m = l.reduce((s, x) => s + x.minutes, 0);
+    cases += j > today ? `<span class="cj fut">${d}</span>`
+      : `<button class="cj ${l.length ? 'ast' : ''} ${j === today ? 'auj' : ''}" onclick="astJour('${j}')"><b>${d}</b>${m ? `<small>${dureeAst(m)}</small>` : ''}</button>`;
+  }
+  cases += '</div>';
+  const duMois = AST.liste.filter(x => x.date.startsWith(AST.mois)).sort((a, b) => (a.date + a.debut).localeCompare(b.date + b.debut));
+  const tot = duMois.reduce((s, x) => s + x.minutes, 0);
+  const suiv = AST.mois < cle, mPrec = isoL(new Date(an, mo - 2, 1)).slice(0, 7), mSuiv = isoL(new Date(an, mo, 1)).slice(0, 7);
+  C.innerHTML = `<div class="semnav"><button onclick="AST.mois='${mPrec}';afficher()">‹</button><b>${MOIS[mo - 1]} ${an}</b><button ${suiv ? '' : 'disabled'} onclick="AST.mois='${mSuiv}';afficher()">›</button></div>
+    ${cases}
+    <div class="calc-note">Touche le jour du déplacement pour noter l'heure de début et l'heure de fin. Si la fin est le lendemain (ex. 23h → 2h12), la durée est calculée toute seule.</div>
+    <div class="cpt" style="margin-top:12px"><div class="cpt-l"><span>Total ${MOIS[mo - 1]}</span><b>${dureeAst(tot)}</b></div>
+    ${duMois.map(x => `<div class="cpt-l"><span>${esc(dCourt(x.date))} · ${esc(x.debut.replace(':', 'h'))} → ${esc(x.fin.replace(':', 'h'))}${x.fin <= x.debut ? ' (lendemain)' : ''}${x.note ? ' · ' + esc(x.note) : ''}</span><b>${dureeAst(x.minutes)}</b></div>`).join('') || '<div class="cpt-l"><span class="doux">Aucun déplacement noté ce mois-ci</span></div>'}</div>`;
+}
+function astJour(j){
+  const l = (AST.liste || []).filter(x => x.date === j);
+  const f = feuille(`<h3>Déplacement · ${esc(dCourt(j))}</h3>
+    ${l.map(x => `<div class="cpt-l"><span>${esc(x.debut.replace(':', 'h'))} → ${esc(x.fin.replace(':', 'h'))}${x.fin <= x.debut ? ' (lendemain)' : ''}${x.note ? ' · ' + esc(x.note) : ''} · <b>${dureeAst(x.minutes)}</b></span><button class="lien-x" onclick="astRetirer('${esc(x.id)}')">Retirer</button></div>`).join('')}
+    <div class="ast-h"><label>Début<input type="time" id="as-d" value="23:00"></label><label>Fin<input type="time" id="as-f" value=""></label></div>
+    <div class="ast-dur" id="as-dur">Indique l'heure de fin</div>
+    <input type="text" id="as-n" maxlength="200" placeholder="Note (facultatif) : ex. césarienne, salle 3">
+    <div class="ech-seg" style="margin-top:10px"><button onclick="fermerFeuille()">Fermer</button><button class="on" id="as-ok">Ajouter</button></div>`);
+  const calc = () => {
+    const d = $('#as-d').value, fi = $('#as-f').value;
+    if(!d || !fi){ $('#as-dur').textContent = 'Indique l\'heure de fin'; return null; }
+    const mn = h => +h.slice(0, 2) * 60 + +h.slice(3); let m = mn(fi) - mn(d); const lend = m <= 0; if(lend) m += 1440;
+    $('#as-dur').innerHTML = `Durée : <b>${dureeAst(m)}</b>${lend ? ' · fin le lendemain' : ''}`; return m;
+  };
+  f.querySelectorAll('input[type=time]').forEach(i => i.oninput = calc);
+  $('#as-ok').onclick = async () => {
+    if(calc() === null) return;
+    const b = $('#as-ok'); b.disabled = true; b.textContent = 'Envoi…';
+    try{ await apiAction('astr_ajout', JSON.stringify({ date: j, debut: $('#as-d').value, fin: $('#as-f').value, note: $('#as-n').value })); fermerFeuille(); afficher(); }
+    catch(e){ b.disabled = false; b.textContent = 'Ajouter'; dialogue(e.message); }
+  };
+}
+async function astRetirer(id){
+  if(!(await dialogue('Retirer ce déplacement ?', true))) return;
+  try{ await apiAction('astr_retirer', id); fermerFeuille(); afficher(); }catch(e){ dialogue(e.message); }
+}
+async function vueAstrEquipe(C){
+  if(!estResp()){ location.hash = 'planning'; return; }
+  barre('Astreintes de l\'équipe', 'Déplacements notés par chacun', true);
+  C.innerHTML = CHARGE;
+  let l; try{ delete cacheMem['astr|tous']; l = (await api('astr', 'tous')).lignes; }catch(e){ C.innerHTML = `<div class="msg">${esc(e.message)}</div>`; return; }
+  const cle = isoL(new Date()).slice(0, 7); if(!AST.mois || AST.mois > cle) AST.mois = cle;
+  const [an, mo] = AST.mois.split('-').map(Number), mPrec = isoL(new Date(an, mo - 2, 1)).slice(0, 7), mSuiv = isoL(new Date(an, mo, 1)).slice(0, 7);
+  const duMois = l.filter(x => x.date.startsWith(AST.mois)).sort((a, b) => (a.date + a.debut).localeCompare(b.date + b.debut));
+  const pers = {}; duMois.forEach(x => (pers[x.auteur || x.email] = pers[x.auteur || x.email] || []).push(x));
+  AST.export = { titre: `Astreintes (déplacements) · ${MOIS[mo - 1]} ${an}`, pers };
+  C.innerHTML = `<div class="semnav"><button onclick="AST.mois='${mPrec}';afficher()">‹</button><b>${MOIS[mo - 1]} ${an}</b><button ${AST.mois < cle ? '' : 'disabled'} onclick="AST.mois='${mSuiv}';afficher()">›</button></div>
+    ${duMois.length ? `<button class="bouton-plein" style="margin:0 0 12px;background:var(--carte2)" onclick="astExporter()">📤 Exporter les astreintes du mois</button>` : ''}
+    ${Object.keys(pers).sort().map(n => { const t = pers[n].reduce((s, x) => s + x.minutes, 0); return `<div class="cpt"><div class="cpt-l"><b>${esc(n)}</b><b>${dureeAst(t)}</b></div>
+      ${pers[n].map(x => `<div class="cpt-l"><span>${esc(dCourt(x.date))} · ${esc(x.debut.replace(':', 'h'))} → ${esc(x.fin.replace(':', 'h'))}${x.note ? ' · ' + esc(x.note) : ''}</span><span>${dureeAst(x.minutes)}</span></div>`).join('')}</div>`; }).join('') || '<div class="vide">Aucun déplacement noté ce mois-ci.</div>'}`;
+}
+async function astExporter(){
+  const e = AST.export; if(!e) return;
+  const txt = e.titre + '\n\n' + Object.keys(e.pers).sort().map(n => { const l = e.pers[n];
+    return `${n} : ${dureeAst(l.reduce((s, x) => s + x.minutes, 0))}\n` + l.map(x => `  - ${dCourt(x.date)} ${x.debut.replace(':', 'h')} → ${x.fin.replace(':', 'h')} (${dureeAst(x.minutes)})${x.note ? ' ' + x.note : ''}`).join('\n'); }).join('\n\n');
+  partagerTexte(e.titre, txt);
+}
+async function partagerTexte(titre, txt){
+  if(navigator.share){ try{ await navigator.share({ title: titre, text: txt }); return; }catch(e){ if(e.name === 'AbortError') return; } }
+  try{ await navigator.clipboard.writeText(txt); dialogue('Liste copiée. Tu peux la coller où tu veux.'); }
+  catch(e){ dialogue('Export impossible sur cet appareil.'); }
+}
+
+// ===== Désidératas : agenda sur 12 mois, à partir d'aujourd'hui =====
+async function vueDesid(C, id){
+  if(id === 'tous') return vueDesidEquipe(C);
+  barre('Mes désidératas', 'Ce que tu souhaites, jour par jour', true);
+  C.innerHTML = CHARGE;
+  try{ delete cacheMem['desid|']; DES.liste = (await api('desid')).lignes; }catch(e){ C.innerHTML = `<div class="msg">${esc(e.message)}</div>`; return; }
+  const par = {}; DES.liste.forEach(x => par[x.date] = x);
+  const auj = new Date(), today = isoL(auj);
+  let h = `<div class="calc-note" style="margin-bottom:8px">Touche un jour pour noter ton souhait (RH, soir, endoscopie…). Les jours en couleur ont un désidérata.</div>`;
+  for(let k = 0; k < 12; k++){
+    const p = new Date(auj.getFullYear(), auj.getMonth() + k, 1), an = p.getFullYear(), mo = p.getMonth(), nbj = new Date(an, mo + 1, 0).getDate(), dec = (p.getDay() + 6) % 7;
+    h += `<div class="rub">${MOIS[mo]} ${an}</div><div class="cal-e">` + ['L','M','M','J','V','S','D'].map(x => `<span>${x}</span>`).join('') + '</div><div class="cal">' + '<span></span>'.repeat(dec);
+    for(let d = 1; d <= nbj; d++){
+      const j = isoL(new Date(an, mo, d)), x = par[j];
+      h += j < today ? `<span class="cj fut">${d}</span>`
+        : `<button class="cj ${x ? 'des' : ''} ${j === today ? 'auj' : ''}" onclick="desJour('${j}')"><b>${d}</b>${x ? `<small>${esc((x.choix.split(' · ')[0] || '✎').slice(0, 6))}</small>` : ''}</button>`;
+    }
+    h += '</div>';
+  }
+  C.innerHTML = h;
+  if(DES.retour){ const r = C.querySelector(`[onclick="desJour('${DES.retour}')"]`); if(r) r.scrollIntoView({ block: 'center' }); DES.retour = null; }
+}
+function desJour(j){
+  const x = (DES.liste || []).find(y => y.date === j), sel = new Set(x ? x.choix.split(' · ').filter(Boolean) : []);
+  const f = feuille(`<h3>Mon souhait · ${esc(dCourt(j))}</h3>
+    <div class="hm-sect des-c">${DES_CHOIX.map(c => `<button data-c="${esc(c)}" class="${sel.has(c) ? 'on' : ''}">${esc(c)}</button>`).join('')}</div>
+    <input type="text" id="de-n" maxlength="300" placeholder="Note (facultatif)" value="${esc(x ? x.note : '')}" style="margin-top:10px">
+    <div class="ech-seg" style="margin-top:10px">${x ? '<button id="de-x">Effacer</button>' : '<button onclick="fermerFeuille()">Fermer</button>'}<button class="on" id="de-ok">Enregistrer</button></div>`);
+  f.querySelectorAll('.des-c button').forEach(b => b.onclick = () => { const c = b.dataset.c; sel.has(c) ? sel.delete(c) : sel.add(c); b.classList.toggle('on'); });
+  const envoi = async (choix, note, b) => {
+    b.disabled = true;
+    try{ await apiAction('desid_maj', JSON.stringify({ date: j, choix, note })); fermerFeuille(); DES.retour = j; afficher(); }
+    catch(e){ b.disabled = false; dialogue(e.message); }
+  };
+  $('#de-ok').onclick = () => envoi(DES_CHOIX.filter(c => sel.has(c)), $('#de-n').value.trim(), $('#de-ok'));
+  const ef = $('#de-x'); if(ef) ef.onclick = () => envoi([], '', ef);
+}
+async function vueDesidEquipe(C){
+  if(!estResp()){ location.hash = 'planning'; return; }
+  barre('Désidératas de l\'équipe', 'À partir d\'aujourd\'hui', true);
+  C.innerHTML = CHARGE;
+  let l; try{ delete cacheMem['desid|tous']; l = (await api('desid', 'tous')).lignes; }catch(e){ C.innerHTML = `<div class="msg">${esc(e.message)}</div>`; return; }
+  const today = isoL(new Date());
+  l = l.filter(x => x.date >= today).sort((a, b) => a.date.localeCompare(b.date) || String(a.auteur).localeCompare(String(b.auteur)));
+  const nom = x => (x.ini ? x.ini + ' · ' : '') + (x.auteur || x.email);
+  const parMois = {}; l.forEach(x => (parMois[x.date.slice(0, 7)] = parMois[x.date.slice(0, 7)] || []).push(x));
+  DES.export = l;
+  C.innerHTML = (l.length ? `<button class="bouton-plein" style="margin:0 0 12px;background:var(--carte2)" onclick="desExporter()">📤 Exporter les désidératas</button>` : '')
+    + (Object.keys(parMois).map(m => { const [an, mo] = m.split('-').map(Number); return `<div class="rub">${MOIS[mo - 1]} ${an}</div><div class="cpt">`
+      + parMois[m].map(x => `<div class="cpt-l"><span><b>${esc(dCourt(x.date))}</b> · ${esc(nom(x))}${x.note ? `<br><small class="doux">${esc(x.note)}</small>` : ''}</span><span style="text-align:right">${esc(x.choix)}</span></div>`).join('') + '</div>'; }).join('')
+      || '<div class="vide">Aucun désidérata pour le moment.</div>');
+}
+function desExporter(){
+  const l = DES.export || [], titre = 'Désidératas de l\'équipe IADE (' + new Date().toLocaleDateString('fr-FR') + ')';
+  partagerTexte(titre, titre + '\n\n' + l.map(x => `${dCourt(x.date)} · ${x.ini || ''} ${x.auteur || x.email} : ${x.choix}${x.note ? ' (' + x.note + ')' : ''}`).join('\n'));
 }
 
 // ---------- Mode d'emploi du portail (19/12/2026) : comment ça marche, d'où viennent les données, quand c'est mis à jour ----------
@@ -1796,6 +2030,12 @@ const GUIDE = [
   <li><b>ORL/OPH et endoscopies :</b> un IADE par site à 7h30, les autres à 8h (seul IADE → 7h30). <b>SSPI ORL</b> : 8h → 17h12 en case jaune, sinon 9h → 16h22.</li>
   <li><b>Maternité, cardio, interventionnel :</b> 7h30. <b>RI et Midline :</b> 8h.</li>
   <li>Dans « L'équipe », la SSPI ortho et la SSPI ORL ont leur propre bloc sous leur salle, comme la SSPI BOV sous le viscéral ; les pastilles ne montrent que l'heure de début.</li></ul>`],
+ ['--violet', 'cal', 'Désidératas, astreintes et mon compteur', `
+  <p><b>Planning → onglet « Moi »</b> (ou Outils → Désidératas et astreintes).</p>
+  <ul><li><b>Mon compteur</b> : CA, fériés et CAN restants (en attente du nouveau logiciel de planning), heures de déplacement en astreinte du mois et de l'année, prochaine astreinte et prochaine garde d'après les plannings reçus.</li>
+  <li><b>Mes astreintes</b> : toucher le jour du déplacement (aujourd'hui ou un jour passé), noter l'heure de début et de fin. Si la fin est le lendemain (23h → 2h12), la durée est calculée toute seule. Plusieurs déplacements possibles le même jour.</li>
+  <li><b>Mes désidératas</b> : agenda sur 12 mois ; toucher un jour et choisir RH, CA, férié, soir, garde, endoscopie… avec une note si besoin.</li></ul>
+  <p>Ces informations ne sont visibles que par <b>la personne, les administrateurs et la cadre</b>, qui ont la liste de toute l'équipe et peuvent l'exporter.</p>`],
  ['--ambre', 'equipe', 'Bourse aux échanges', `
   <p>Pour <b>céder ou reprendre un poste</b> : Accueil → Bourse aux échanges. Un collègue répond, l'auteur <b>accepte</b>, et le planning des deux est mis à jour (repos / poste).</p>
   <p>Quand un collègue propose ou cherche un poste, ou répond à ton annonce, un bandeau et la carte « Bourse aux échanges » <b>clignotent</b> sur l'accueil (pas de notification : il faut ouvrir le portail). La validation par le cadre reste nécessaire <b>pour les gardes et les astreintes</b>.</p>`],
@@ -2538,10 +2778,16 @@ async function chargerFichierSemaine(f){
 }
 function chargerSemaine(i){ return chargerFichierSemaine(PL.liste[i]); }
 
-async function vuePlanning(C){
+function segPlanning(){
+  const b = (m, t) => `<button class="${PL.mode===m?'on':''}" onclick="PL.mode='${m}';localStorage.setItem('pl_mode','${m}');afficher()">${t}</button>`;
+  return `<div class="seg">${b('moi','Ma semaine')}${b('jour','L\'équipe')}${b('compte','Moi')}</div>`;
+}
+async function vuePlanning(C, id){
+  if(id === 'moi'){ PL.mode = 'compte'; localStorage.setItem('pl_mode', 'compte'); history.replaceState(null, '', '#planning'); }
   barre('Planning', 'Lu automatiquement sur la feuille du planning', true);
   C.innerHTML = CHARGE;
   await initListe();
+  if(PL.mode === 'compte'){ const h = await vueMoi(); C.innerHTML = segPlanning() + h; return; }   // onglet « Moi » (20/12/2026)
   if(false){
     const d = await api('dossier', 'planning');
     PL.liste = d.fichiers.filter(f => /\.json$/i.test(f.nom)).sort((a,b) => b.nom.localeCompare(a.nom)); // nom = … du AAAA-MM-JJ
@@ -2558,7 +2804,7 @@ async function vuePlanning(C){
   let ini = localStorage.getItem('pl_ini') || '';
   if(!ini){ return choisirInitiales(C, p); }
   const nav = `<div class="semnav"><button ${PL.idx>=PL.liste.length-1?'disabled':''} onclick="PL.idx++;PL.jour=null;afficher()">‹</button><b>${esc(p.titre||'')}</b><button ${PL.idx<=0?'disabled':''} onclick="PL.idx--;PL.jour=null;afficher()">›</button></div>`;
-  const seg = `<div class="seg"><button class="${PL.mode==='moi'?'on':''}" onclick="PL.mode='moi';localStorage.setItem('pl_mode','moi');afficher()">Ma semaine</button><button class="${PL.mode==='jour'?'on':''}" onclick="PL.mode='jour';localStorage.setItem('pl_mode','jour');afficher()">L'équipe</button></div>`;
+  const seg = segPlanning();
   let corps = '';
   if(PL.mode==='moi'){
     corps = jours.map(j => {
