@@ -644,7 +644,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-20-137';
+const VERSION = '2026-12-20-138';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -819,6 +819,8 @@ function syncInitiales(){
   if(!moi) return;
   const l = localStorage.getItem('pl_ini');
   if(!l && moi.initiales){ localStorage.setItem('pl_ini', moi.initiales); return; }
+  // initiales verrouillées (serveur v14) : seuls les administrateurs et la cadre peuvent en changer
+  if(l && moi.initiales && l !== moi.initiales && !estResp()){ localStorage.setItem('pl_ini', moi.initiales); return; }
   if(l && l !== moi.initiales && !sessionStorage.getItem('ini_env')){ sessionStorage.setItem('ini_env', '1'); apiAction('initiales', l).then(r => { if(r && r.ok) moi.initiales = l; }).catch(() => {}); }
 }
 function mesInitiales(){ return localStorage.getItem('pl_ini') || ((moi.prenom||'?')[0] + (moi.nom||'')[0]).toUpperCase(); }
@@ -1963,6 +1965,7 @@ async function partagerTexte(titre, txt){
 const GN = { vue: 'venir', an: null, data: null };
 async function chargerGN(){
   if(GN.data) return GN.data;
+  try{ const r = await api('gn'); if(r && r.jours) return GN.data = r; }catch(e){ if(e.message !== 'action') throw e; }   // serveur v14 : filtré selon le rôle
   const d = await api('dossier', 'planning'), f = (d.fichiers || []).find(x => x.nom === 'gardes-nuits.json');
   if(!f) return GN.data = { jours: {}, sources: [] };
   const r = await api('fichier', f.id);
@@ -2884,7 +2887,7 @@ async function vuePlanning(C, id){
       else if(mj){ titre=mj.texte; detail=''; sc='255,179,0'; }
       else { titre='Repos'; detail=''; sc='102,187,106'; }   // rien sur sa ligne = repos (19/12/2026)
       return `<div class="mj ${j===auj?'auj':''}" style="--sc:${sc}" onclick="PL.mode='jour';PL.jour='${j}';afficher()"><div class="tag"></div><div class="d"><small>${JS[d.getDay()]}</small><b>${d.getDate()}</b></div><div class="p"><b>${titre==='Repos'&&!mes.length?SOLEIL_MINI:''}${esc(titre)}</b><span>${esc(detail)}</span></div></div>`;
-    }).join('') + `<button class="bouton-plein" onclick="plAgenda()">📅 Ajouter mes postes à mon agenda</button><button class="bouton-plein" onclick="localStorage.removeItem('pl_ini');afficher()">Initiales : ${esc(ini)} · changer</button>`;
+    }).join('') + `<button class="bouton-plein" onclick="plAgenda()">📅 Ajouter mes postes à mon agenda</button>${!moi.initiales || estResp() ? `<button class="bouton-plein" onclick="localStorage.removeItem('pl_ini');afficher()">Initiales : ${esc(ini)} · changer</button>` : `<div class="calc-note" style="text-align:center">Initiales : ${esc(ini)} · pour les changer, demande à un administrateur</div>`}`;
   } else {
     const barreJ = `<div class="jours">${jours.map(j=>{ const d=dloc(j); const moi=postesDuJour(p,j).some(x=>x.initiales===ini); return `<button class="${j===PL.jour?'on':''} ${j===auj?'auj':''} ${moi?'moi':''}" onclick="PL.jour='${j}';afficher()"><small>${JS[d.getDay()]}</small><b>${d.getDate()}</b></button>`; }).join('')}</div>`;
     const j = PL.jour, tous = postesDuJour(p,j);
