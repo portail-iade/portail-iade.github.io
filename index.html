@@ -697,7 +697,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-21-189';
+const VERSION = '2026-12-21-190';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -1019,19 +1019,27 @@ async function accueilRendu(C, garde){
     <div id="hero" class="hero" style="--hc:66,165,245" onclick="PL.mode='moi';localStorage.setItem('pl_mode','moi');location.hash='#planning'"><div class="lb">Mon planning</div><div class="gros">…</div></div>
     <h2>Annonces</h2><div id="annonces-dyn"></div><div id="bourse-zone">${localStorage.getItem('api_acc_bourse') || carteBourseHTML(lireGarde('echanges|'))}</div><div id="mes-gardes">${localStorage.getItem('api_acc_gardes') || ''}</div><div id="ann-stat">${annStatHTML(d)}</div>
     <h2>Bibliothèque</h2>
-    <div class="biblio">${carteLivre('livret')}${carteLivre('carnet')}<button class="livre" style="--c:var(--violet)" onclick="location.hash='#recos'"><span class="dos"></span><span class="pi">${ico('valide')}</span><span class="tx"><b>Recommandations SFAR</b><small>RFE, RPP</small></span></button></div>
-    <h2>Outils</h2>
+    <div class="biblio">${carteLivre('livret')}${carteLivre('carnet')}<button class="livre" style="--c:var(--violet)" onclick="location.hash='#recos'"><span class="dos"></span><span class="pi">${ico('valide')}</span><span class="tx"><b>Recommandations SFAR</b><small>RFE, RPP</small></span></button><button class="livre" style="--c:var(--violet)" onclick="location.hash='#dossier/protocoles'"><span class="dos"></span><span class="pi">${ico('doc')}</span><span class="tx"><b>Protocoles</b><small>Procédures du service, Midline</small></span></button></div>
+    <h2>Calculs</h2>
     <div class="tuiles">
       ${outil('--ambre','seringue','Calcul des doses','Selon le poids','#page/doses')}
-      ${outil('--ambre','calc','Calculatrice','','#calculatrice')}
       ${outil('--ambre','bouteille','Autonomie O2','Pour un transfert','#o2')}
-      ${outil('--violet','doc','Protocoles','Procédures, Midline','#dossier/protocoles')}
+      ${outil('--ambre','calc','Calculatrice','','#calculatrice')}
+    </div>
+    <h2>Planning</h2>
+    <div class="tuiles">
+      ${outil('--bleu','images','Feuilles de planning','Photos semaine, mois, année','#dossier/planning')}
+    </div>
+    <h2>Participer</h2>
+    <div class="tuiles">
       ${outil('--vert','tendance','Axes d\'amélioration','Hôpital Manager','#hm')}
       ${outil('--vert','tendance','Axes d\'amélioration','Portail IADE','#ameliorer')}
-      ${outil('--bleu','images','Feuilles de planning','Semaine, mois, année','#dossier/planning')}
-      ${moi && moi.role === 'admin' ? outil('--rouge','cle','Administration','Administrateurs','#admin') : ''}
-      ${moi && moi.role === 'admin' ? outil('--rouge','photo','Photographier le planning','Administrateurs','#planning-photo') : ''}
     </div>
+    ${moi && moi.role === 'admin' ? `<h2>Administration</h2>
+    <div class="tuiles">
+      ${outil('--rouge','cle','Administration','Équipe, accès, réglages','#admin')}
+      ${outil('--rouge','photo','Photographier le planning','Envoyer une feuille','#planning-photo')}
+    </div>` : ''}
     <h2>À venir</h2>
     <div class="bientot">
       <span style="--c:var(--vert)">${ico('cal')}<b>Vacances 2028</b></span>
