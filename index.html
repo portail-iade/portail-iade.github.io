@@ -725,6 +725,8 @@ body{padding-bottom:calc(130px + env(safe-area-inset-bottom))}
 .cm-carte{padding:16px 14px!important;display:flex;flex-direction:column;justify-content:center}.cm-carte b{font-size:15.5px!important}
 .cm-rub{display:flex;align-items:center;gap:8px;margin:18px 2px 8px;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:rgb(var(--fc))}
 .cm-rub i{width:9px;height:9px;border-radius:50%;background:rgb(var(--fc))}.cm-rub small{margin-left:auto;font-size:12px;color:var(--doux);font-weight:700;letter-spacing:0}
+input[type=date],input[type=time]{color-scheme:dark}
+.ech-qui{display:flex;align-items:baseline;gap:8px;margin-top:4px}.ech-qui b{font-size:15px}.ech-qui span{font-size:13px;color:var(--doux)}
 </style>
 </head>
 <body>
@@ -767,7 +769,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-22-214';
+const VERSION = '2026-12-22-215';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -3159,7 +3161,7 @@ async function vueEchanges(C){
     } else bas = dejaRep ? `<div class="n">✓ Réponse envoyée · en attente de l'accord de ${esc(e.ini || e.auteur)}</div>`
       : `<div class="a"><button onclick="echRepondre('${esc(e.id)}','${esc(e.date)}','${e.type}')">${e.type === 'cherche' ? 'Je lui donne mon poste' : 'Je prends ce poste'}</button></div>`;
     return `<div class="ech ${e.statut === 'accepté' ? 'pris' : ''}" style="--ec:${ec}"><div class="h"><span class="tag">${e.type === 'cherche' ? 'Cherche' : 'Cède'}</span><b>${esc(jour.charAt(0).toUpperCase() + jour.slice(1))}</b></div>
-      <div class="p">${esc(e.poste || 'Poste')} · ${esc(e.ini || e.auteur)}${e.ini ? ` <small style="color:var(--doux)">(${esc(e.auteur)})</small>` : ''}</div>
+      <div class="p">${esc(e.poste || 'Poste')}</div><div class="ech-qui"><b>${esc(e.ini || e.auteur)}</b>${e.ini ? `<span>${esc(e.auteur)}</span>` : ''}</div>
       ${e.note ? `<div class="n">${esc(e.note)}</div>` : ''}${/garde|astreinte/i.test(e.poste || '') ? '<div class="n" style="color:#ffcc80">⚠ Garde / astreinte : échange à faire valider par la cadre</div>' : ''}${bas}</div>`; };
   const ouverts = l.filter(e => e.statut === 'ouvert'), pris = l.filter(e => e.statut === 'accepté');
   C.innerHTML = `<button class="bouton-plein" style="margin:0 0 12px" onclick="location.hash='#echange-nouveau'">+ Proposer un échange</button>
@@ -3606,7 +3608,9 @@ async function initListe(){
 }
 function libelleJour(p, j, ini){
   const mes = postesDuJour(p,j).filter(x=>x.initiales===ini);
-  if(mes.length) return mes.map(m => (libPoste(m)) + (m.horaire ? ' ' + m.horaire : '')).join(' puis ');
+  // 22/12/2026 : libellé lisible (SSPI ORTHO 9h → 18h12, Horaire de soir 11h30 → 20h42) au lieu du texte brut de la feuille
+  if(mes.length) return mes.map(m => { const b = m.decale && /^\s*\d/.test(libDecale(m.sect)) ? bornesPoste(m) : null;
+    return b ? `Horaire de soir ${hm(b.deb)} → ${hm(b.fin)}` : libPoste(m) + (horairesTexte(m) ? ' ' + horairesTexte(m) : ''); }).join(' puis ');
   if(enRepos(p,j,ini)) return 'Repos';
   const mj = (p.mention_jour||[]).find(x=>x.date===j); return mj ? mj.texte : null;
 }
