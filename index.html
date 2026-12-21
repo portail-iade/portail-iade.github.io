@@ -713,7 +713,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-21-194';
+const VERSION = '2026-12-21-195';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -1787,7 +1787,7 @@ function installer() {
   <p>Accueil → rubrique <b>Administration</b> → <b>Photographier le planning</b> (visible seulement des administrateurs) : prendre la feuille entière, à plat, de face, puis « Envoyer le planning ». La photo attend dans le dossier Drive <b>« Planning à lire »</b> ; la maison la récupère dans les 5 minutes et la lit exactement comme une photo reçue sur Signal : <b>le dernier planning reçu fait foi</b> (planning de l'équipe, feuille d'origine dans « Feuilles de planning »). Une photo qui n'est pas un planning est ignorée. Serveur v18. En attendant que le planning soit proposé directement depuis le portail.</p>`],
  ['--violet', 'cal', 'Désidératas, astreintes et rôle cadre', `
   <p>Onglets <b>Desiderata</b>, <b>Astreintes</b> et <b>Heures</b> du classeur (créés tout seuls). Chacun ne voit que les siens ; les admins et la <b>cadre</b> voient ceux de toute l'équipe (Planning → Moi → « Désidératas / Astreintes / Heures supplémentaires de l'équipe », avec export). Heures supplémentaires (serveur v17) : seule la <b>cadre</b> coche « Validé / pris en compte » ; les admins lisent sans pouvoir valider. Pour donner le rôle cadre : Gérer l'équipe → « Rôle cadre » sous son nom (elle doit d'abord être ajoutée comme collègue).</p><p><b>Gardes et nuits</b> : fichier « gardes-nuits.json » du dossier Planning, tenu par la maison de Laurent (mis à jour à chaque planning de la semaine ; un planning du mois est relevé à la main). Serveur v14 : seuls les admins et la cadre le lisent en entier, chacun ne reçoit que ses dates ; les initiales choisies ne peuvent être changées que par un admin ou la cadre (colonne Initiales de l'onglet Acces, à corriger à la main si besoin).</p><p><b>Flux pour l'application des anesthésistes</b> (serveur v16) : adresse du serveur + <code>?flux=planning&amp;cle=…</code> renvoie en lecture seule le planning de la semaine en cours et des suivantes (initiales seulement). La clé est la constante CLE_FLUX du code serveur : la changer (puis nouvelle version) coupe cet accès. Chaque lecture est notée dans le Journal.</p>`],
- ['--vert', 'alerte', 'Axes d\'amélioration d\'HM', `
+ ['--vert', 'alerte', 'Axes d\'amélioration (HM et portail)', `
   <p>Les propositions de l'équipe sur <b>HM (Hôpital Manager)</b> sont dans l'onglet <b>HM</b> du classeur, visibles par tous dans le portail. Chacun peut retirer la sienne ; un admin peut retirer n'importe laquelle (bouton « Retirer » sous chaque proposition).</p>`],
  ['--sarcelle', 'boite', 'Comment fonctionne le portail (pour le modifier plus tard)', `
   <p><b>Trois morceaux</b>, séparés exprès pour qu'aucune donnée ne soit publique :</p>
@@ -2380,13 +2380,32 @@ const GUIDE = [
   <li><b>iPhone</b> : ouvrir le lien dans <b>Safari</b> → se connecter → bouton Partager → <b>Sur l'écran d'accueil</b>.</li>
   <li>La première fois : dans <b>Planning</b>, choisir ses <b>initiales</b> telles qu'écrites sur la feuille.</li></ul>
   <p>On reste connecté <b>30 jours</b>, prolongés à chaque ouverture. Sans réseau, le portail affiche la dernière version gardée sur le téléphone (bandeau jaune avec l'heure des données).</p>
-  <p>En cas de souci (écran bloqué, vieille version) : fermer et rouvrir l'appli. Pour repartir de zéro : Chrome → ⋮ → Paramètres → Paramètres des sites → portail-iade.github.io → Effacer les données.</p>`],
+  <p>En cas de souci (écran bloqué, vieille version) : fermer et rouvrir l'appli. Pour repartir de zéro : Chrome → ⋮ → Paramètres → Paramètres des sites → portail-iade.github.io → Effacer les données.</p>`, 'Démarrer'],
+ ['--sarcelle', 'info', 'Foire aux questions', `
+  <p><b>Je ne vois pas mon poste / « Choisis tes initiales ».</b><br>Touche la carte « Mon planning » et choisis tes initiales telles qu'elles sont écrites sur la feuille. Une fois enregistrées, seul un administrateur peut les changer.</p>
+  <p><b>Mon poste est faux.</b><br>La feuille est lue automatiquement : une case mal lue peut arriver. <b>La feuille affichée au bloc fait foi.</b> Signale l'erreur dans Participer → Axes d'amélioration · Portail IADE, ou à un administrateur.</p>
+  <p><b>Pourquoi ma journée finit 10 minutes avant l'heure de la feuille ?</b><br>Les 10 minutes d'habillage et de déshabillage sont retirées : 9h22 → par ex. 8h → 17h12, 12h → 21h12.</p>
+  <p><b>Le nouveau planning n'apparaît pas.</b><br>Il arrive dans les minutes qui suivent la photo de la feuille. Ferme et rouvre le portail ; il se met aussi à jour tout seul toutes les 30 minutes.</p>
+  <p><b>J'ai accepté un échange : le planning a-t-il changé ?</b><br>Oui, pour les deux personnes et dans la vue de l'équipe. Pour une garde ou une astreinte, la validation par le cadre reste nécessaire.</p>
+  <p><b>Qui voit mes heures supplémentaires, mes astreintes, mes désidératas ?</b><br>Toi, la cadre et les administrateurs. Personne d'autre.</p>
+  <p><b>Pourquoi le nom du patient est remplacé par une initiale dans les Midline / VVP ?</b><br>Par confidentialité : le portail ne garde aucune donnée patient.</p>
+  <p><b>Le portail marche-t-il sans réseau ?</b><br>Oui pour ce qui a déjà été ouvert sur le téléphone (bandeau jaune avec l'heure des données). La bourse, les annonces en direct et l'enregistrement demandent du réseau.</p>
+  <p><b>J'ai changé de téléphone / perdu mon téléphone.</b><br>Voir « Confidentialité et sécurité » plus bas : reconnexion avec ton compte Google, ou coupure de l'accès par un administrateur.</p>
+  <p><b>Je suis aide-soignant(e) : qu'est-ce qui change ?</b><br>Tu choisis tes initiales dans la rubrique « Aides-soignants », tu vois tes postes et la bourse aux échanges des aides-soignants uniquement.</p>
+  <p><b>Que veulent dire « Vacances 2028 », « Nuits 2028 », « Vérifie ton salaire » ?</b><br>Ce sont des fonctions <b>à venir</b> : inscription aux congés et aux nuits, et vérification du bulletin de paie d'après tes gardes et astreintes. Elles ne sont pas encore actives.</p>
+  <p><b>La page Arrêt cardiaque est-elle validée ?</b><br>Pas encore : c'est un brouillon d'après l'ERC 2021 et la SFAR, en cours de validation par un médecin anesthésiste (bandeau jaune en haut de la page).</p>
+  <p><b>Une idée, une erreur ?</b><br>Participer → Axes d'amélioration · Portail IADE.</p>`, 'Démarrer'],
  ['--sarcelle', 'loupe', 'Rechercher dans tout le portail', `
   <p>La <b>loupe</b> en haut à droite de l'accueil cherche partout à la fois : <b>outils</b>, <b>annuaire</b> (numéros cliquables), <b>médicaments du livret</b>, <b>carnet magique</b>, <b>ACAR</b>, <b>recommandations SFAR</b> et <b>protocoles</b>. Le micro permet de dicter.</p>
   <ul><li>Les résultats sont rangés par rubrique (3 par rubrique, « Voir les … résultats » pour tout afficher). Un mot présent seulement dans le texte d'une fiche est signalé « cité dans le texte ».</li>
   <li>Elle marche <b>sans réseau</b> sur ce qui a déjà été ouvert sur le téléphone ; seuls les documents de la SFAR demandent du réseau pour s'ouvrir.</li>
   <li><b>Planning</b> : « je fais quoi le 25 », « que fait CES le 26 décembre », « qui est de garde samedi », « demain », ou juste des initiales (« CES planning ») pour ses prochains jours. Les <b>prénoms</b> marchent aussi (« que fait Julie lundi ») pour chaque collègue qui a choisi ses initiales dans le portail.</li>
-  <li>Chaque page garde aussi sa propre recherche.</li></ul>`],
+  <li>Chaque page garde aussi sa propre recherche.</li></ul>`, 'Démarrer'],
+ ['--sarcelle', 'annonce', 'Annonces de l\'accueil', `
+  <ul><li><b>Midline / VVP à poser :</b> les demandes envoyées sur le groupe de messagerie de l'équipe s'affichent <b>en direct</b>, jusqu'à <b>17h</b>, puis disparaissent. Le <b>nom du patient est masqué</b> (« monsieur Dupont » devient « M. D. »).</li>
+  <li><b>Remarques du planning</b> (le bas de la feuille) : celles d'<b>aujourd'hui</b> jusqu'à la fin de ton service, puis celles de <b>demain</b> seulement. Rien s'il n'y en a pas : jamais celles des jours suivants.</li>
+  <li><b>Nouveau planning :</b> bandeau bleu quand la feuille d'une semaine à venir arrive.</li>
+  <li><b>Bourse aux échanges</b> et <b>Prochaines gardes et astreintes</b> : juste en dessous.</li></ul>`, 'Démarrer'],
  ['--bleu', 'cal', 'Mon planning et le planning de l\'équipe', `
   <p>La feuille de planning de la semaine (photo ou PDF) est <b>lue automatiquement</b> et transformée en planning : postes, salles, horaires, gardes, astreintes, repos, remarques du bas de la feuille.</p>
   <ul><li>L'accueil montre <b>ton prochain poste</b> ; « Planning » montre ta semaine ou toute l'équipe jour par jour.</li>
@@ -2402,77 +2421,58 @@ const GUIDE = [
   <li><b>Ortho :</b> 1 ou 2 IADE en salle → 7h30 ; 3 → deux à 7h30 et un à 8h (à voir entre vous). <b>SSPI ortho</b> : toujours 9h → 18h12.</li>
   <li><b>ORL/OPH et endoscopies :</b> un IADE par site à 7h30, les autres à 8h (seul IADE → 7h30). <b>SSPI ORL</b> : 8h → 17h12 en case jaune, sinon 9h → 16h22.</li>
   <li><b>Maternité, cardio, interventionnel :</b> 7h30. <b>RI et Midline :</b> 8h.</li>
-  <li>Dans « L'équipe », la SSPI ortho et la SSPI ORL ont leur propre bloc sous leur salle, comme la SSPI BOV sous le viscéral ; les pastilles ne montrent que l'heure de début.</li></ul>`],
- ['--violet', 'cal', 'Désidératas, astreintes et mon compteur', `
+  <li>Dans « L'équipe », la SSPI ortho et la SSPI ORL ont leur propre bloc sous leur salle, comme la SSPI BOV sous le viscéral ; les pastilles ne montrent que l'heure de début.</li></ul>`, 'Planning'],
+ ['--bleu', 'note', 'Désidératas, astreintes et mon compteur', `
   <p><b>Planning → onglet « Mon suivi »</b>.</p>
   <ul><li><b>Mes heures supplémentaires</b> : note les heures faites <b>en plus</b> (+) ou <b>en moins</b> (−), avec le jour et un motif. Seuls toi, les administrateurs et la cadre les voient. La cadre coche « Validé » quand elle les a prises en compte ; sinon c'est affiché « Pas encore validé ».</li><li><b>Mon compteur</b> : CA, fériés et CAN restants (en attente du nouveau logiciel de planning), heures de déplacement en astreinte du mois et de l'année, prochaine astreinte et prochaine garde d'après les plannings reçus.</li>
   <li><b>Mes astreintes</b> : toucher le jour du déplacement (aujourd'hui ou un jour passé), noter l'heure de début et de fin. Si la fin est le lendemain (23h → 2h12), la durée est calculée toute seule. Plusieurs déplacements possibles le même jour.</li>
   <li><b>Mes désidératas</b> : agenda sur 12 mois ; toucher un jour et choisir RH, CA, férié, soir, garde, endoscopie… avec une note si besoin.</li></ul>
-  <p>Ces informations ne sont visibles que par <b>la personne, les administrateurs et la cadre</b>, qui ont la liste de toute l'équipe et peuvent l'exporter. Ils ont aussi <b>Gardes de l'équipe</b> et <b>Nuits de l'équipe</b> : qui est de garde, d'astreinte ou de nuit à venir, et un compteur par année pour l'équité (en orange : écart de plus de 20 % et d'au moins 2 avec la moyenne), d'après tous les plannings reçus (mois et semaines, la dernière feuille fait foi).</p>`],
- ['--ambre', 'equipe', 'Bourse aux échanges', `
+  <p>Ces informations ne sont visibles que par <b>la personne, les administrateurs et la cadre</b>, qui ont la liste de toute l'équipe et peuvent l'exporter. Ils ont aussi <b>Gardes de l'équipe</b> et <b>Nuits de l'équipe</b> : qui est de garde, d'astreinte ou de nuit à venir, et un compteur par année pour l'équité (en orange : écart de plus de 20 % et d'au moins 2 avec la moyenne), d'après tous les plannings reçus (mois et semaines, la dernière feuille fait foi).</p>`, 'Planning'],
+ ['--bleu', 'equipe', 'Bourse aux échanges', `
   <p>Pour <b>céder ou reprendre un poste</b> : Accueil → Bourse aux échanges. Un collègue répond, l'auteur <b>accepte</b>, et le planning des deux est mis à jour (repos / poste).</p>
   <p>Quand un collègue propose ou cherche un poste, ou répond à ton annonce, un bandeau et la carte « Bourse aux échanges » <b>clignotent</b> sur l'accueil (pas de notification : il faut ouvrir le portail). La validation par le cadre reste nécessaire <b>pour les gardes et les astreintes</b>.</p>
-  <p><b>Deux bourses séparées :</b> les IADE ne voient et n'échangent qu'entre IADE, les aides-soignants qu'entre aides-soignants. Le planning de l'équipe est quand même corrigé pour tout le monde après un échange accepté.</p>`],
- ['--ambre', 'annonce', 'Annonces de l\'accueil', `
-  <ul><li><b>Midline / VVP à poser :</b> les demandes envoyées sur le groupe de messagerie de l'équipe s'affichent <b>en direct</b>, jusqu'à <b>17h</b>, puis disparaissent. Le <b>nom du patient est masqué</b> (« monsieur Dupont » devient « M. D. »).</li>
-  <li><b>Remarques du planning</b> (le bas de la feuille) : celles d'<b>aujourd'hui</b> jusqu'à la fin de ton service, puis celles de <b>demain</b> seulement. Rien s'il n'y en a pas : jamais celles des jours suivants.</li>
-  <li><b>Nouveau planning :</b> bandeau bleu quand la feuille d'une semaine à venir arrive.</li>
-  <li><b>Bourse aux échanges</b> et <b>Prochaines gardes et astreintes</b> : juste en dessous.</li></ul>`],
+  <p><b>Deux bourses séparées :</b> les IADE ne voient et n'échangent qu'entre IADE, les aides-soignants qu'entre aides-soignants. Le planning de l'équipe est quand même corrigé pour tout le monde après un échange accepté.</p>`, 'Planning'],
  ['--rouge', 'coeur', 'Urgence et arrêt cardiaque', `
   <p><b>Une seule adresse pour chaque chose :</b> l'urgence est dans le bouton rouge, l'antibioprophylaxie et Vidal dans la barre du bas, les fiches, recommandations et protocoles dans la <b>Bibliothèque</b>, le calcul des doses dans <b>Calculs</b> (et dans le bouton rouge).</p>
   <p>Sur la page Urgence, le gros bouton rouge <b>Arrêt cardiaque</b> est en haut ; les numéros sont en dessous : <b>un appui sur le numéro appelle</b>. Sur la page Arrêt cardiaque, « Démarrer l'arrêt » reste en bas de l'écran pendant qu'on lit l'algorithme, et les <b>4H 4T</b> se cochent au doigt.</p>
   <p>Le bouton rouge du bas ouvre la page <b>Urgence</b> : arrêt cardiaque (chrono, chocs, adrénaline, dictée au micro), aides cognitives SFAR, médicaments d'urgence, calcul des doses, numéros utiles.</p>
-  <p>La page Arrêt cardiaque suit les recommandations ERC 2021 et les aides cognitives SFAR ; elle reste un <b>outil d'aide</b> et doit être validée par un médecin anesthésiste.</p>`],
- ['--violet', 'livre', 'ACAR SFAR — aides cognitives', `
+  <p>La page Arrêt cardiaque suit les recommandations ERC 2021 et les aides cognitives SFAR ; elle reste un <b>outil d'aide</b> et doit être validée par un médecin anesthésiste.</p>`, 'Urgence'],
+ ['--rouge', 'livre', 'ACAR SFAR — aides cognitives', `
   <p><b>D'où ça vient :</b> les 52 fiches « gestion de crise » publiées par la <b>SFAR</b> sur sfar.org (bloc adulte et enfant, salle de naissance, réanimation, SSPI, trauma), recopiées telles quelles.</p>
   <ul><li><b>Recherche</b> par mot ou au <b>micro</b>, dans les titres et dans le texte des fiches.</li>
   <li><b>Mise à jour :</b> chaque matin (5h20) le site de la SFAR est vérifié ; une nouvelle fiche est ajoutée toute seule avec l'étiquette « Nouveau ». Le 1er du mois, toutes les fiches sont recomparées pour repérer celles qui ont changé.</li>
-  <li><b>Sans réseau :</b> une fiche ouverte une fois reste lisible ; en Wi-Fi, toutes les fiches sont gardées sur le téléphone.</li></ul>`],
- ['--bleu', 'doc', 'Recommandations SFAR (RFE, RPP)', `
-  <p><b>D'où ça vient :</b> la liste des recommandations de <b>sfar.org</b> (≈ 155, de 2000 à aujourd'hui), classées par thème.</p>
-  <ul><li>Le portail ne garde qu'un <b>index</b> (titre, dates, thèmes, début du texte pour la recherche) : les documents s'ouvrent <b>sur le site de la SFAR</b>, toujours dans leur dernière version. <b>Il faut du réseau</b> pour les ouvrir : sans réseau, un message le rappelle ; la liste et la recherche, elles, marchent sans réseau.</li>
-  <li><b>Mise à jour :</b> chaque matin (5h35), les nouvelles recommandations sont ajoutées automatiquement.</li></ul>`],
- ['--vert', 'bouclier', 'Antibioprophylaxie', `
-  <p><b>D'où ça vient :</b> la RFE <b>SFAR-SPILF « Antibioprophylaxie en chirurgie et médecine interventionnelle »</b>, version 3.0 du 04/05/2026 ; les consignes d'administration de chaque molécule (dilution, durée, incompatibilités) viennent du <b>RCP</b> cité sous chaque carte.</p>
-  <ul><li><b>Veille :</b> chaque jour (9h) on vérifie si la RFE a changé (PDF de la SPILF et page de la SFAR).</li>
-  <li><b>Mise à jour :</b> jamais automatique — des doses d'antibiotiques sont <b>relues</b> avant d'être changées, puis la page est publiée dans le portail le lendemain matin.</li></ul>`],
- ['--ambre', 'calc', 'Calcul des doses et médicaments d\'urgence', `
-  <p>Dans la rubrique <b>Calculs</b> de l'accueil et dans le <b>bouton rouge Urgence</b>. Calculs à partir du poids saisi, d'après les RCP et les recommandations en vigueur. Ce sont des <b>aides au calcul</b> : la prescription médicale et le protocole du service priment toujours.</p>`],
- ['--vert', 'pilule', 'Pharmacologie et Carnet magique', `
+  <li><b>Sans réseau :</b> une fiche ouverte une fois reste lisible ; en Wi-Fi, toutes les fiches sont gardées sur le téléphone.</li></ul>`, 'Urgence'],
+ ['--violet', 'pilule', 'Pharmacologie et Carnet magique', `
   <ul><li><b>Pharmacologie :</b> 50 fiches tirées du <b>livret de pharmacologie</b> élaboré et enrichi par les promotions successives d'étudiants IADE, avec le code couleur des étiquettes de seringue.</li>
   <li><b>Carnet magique :</b> 73 fiches (terrains, chirurgies, positions, pharmaco, ALR, transfusion, biologie) tirées du <b>Carnet magique d'anesthésie</b> de Camille Foulon et Jennifer Sariak.</li></ul>
-  <p>Texte repris mot pour mot ; chaque fiche a un bouton vers la <b>page d'origine</b> du PDF. Ce sont des aide-mémoire, qui ne remplacent ni le RCP ni les protocoles du service.</p>`],
- ['--sarcelle', 'pilule', 'Vidal', `
+  <p>Texte repris mot pour mot ; chaque fiche a un bouton vers la <b>page d'origine</b> du PDF. Ce sont des aide-mémoire, qui ne remplacent ni le RCP ni les protocoles du service.</p>`, 'Bibliothèque'],
+ ['--violet', 'valide', 'Recommandations SFAR (RFE, RPP)', `
+  <p><b>D'où ça vient :</b> la liste des recommandations de <b>sfar.org</b> (≈ 155, de 2000 à aujourd'hui), classées par thème.</p>
+  <ul><li>Le portail ne garde qu'un <b>index</b> (titre, dates, thèmes, début du texte pour la recherche) : les documents s'ouvrent <b>sur le site de la SFAR</b>, toujours dans leur dernière version. <b>Il faut du réseau</b> pour les ouvrir : sans réseau, un message le rappelle ; la liste et la recherche, elles, marchent sans réseau.</li>
+  <li><b>Mise à jour :</b> chaque matin (5h35), les nouvelles recommandations sont ajoutées automatiquement.</li></ul>`, 'Bibliothèque'],
+ ['--violet', 'bouclier', 'Antibioprophylaxie', `
+  <p><b>D'où ça vient :</b> la RFE <b>SFAR-SPILF « Antibioprophylaxie en chirurgie et médecine interventionnelle »</b>, version 3.0 du 04/05/2026 ; les consignes d'administration de chaque molécule (dilution, durée, incompatibilités) viennent du <b>RCP</b> cité sous chaque carte.</p>
+  <ul><li><b>Veille :</b> chaque jour (9h) on vérifie si la RFE a changé (PDF de la SPILF et page de la SFAR).</li>
+  <li><b>Mise à jour :</b> jamais automatique — des doses d'antibiotiques sont <b>relues</b> avant d'être changées, puis la page est publiée dans le portail le lendemain matin.</li></ul>`, 'Bibliothèque'],
+ ['--violet', 'pilule', 'Vidal', `
   <ul><li>Le raccourci <b>Vidal</b> de l'accueil ouvre l'appli <b>VIDAL Mobile</b> si elle est installée (Android), sinon le site <b>vidal.fr</b>.</li>
   <li><b>Chacun utilise son propre compte</b> : le portail ne contient aucun identifiant, seulement le lien. Si tu es déjà connecté à Vidal sur ton téléphone, tu arrives sur ton compte.</li>
-  <li><b>Pas de compte Vidal ?</b> Il faut en créer un, il est <b>gratuit pour les professionnels de santé</b> (sur vidal.fr → « Se connecter » → « Créer un compte »). Si vous n'y arrivez pas, vous pouvez vous rapprocher d'un <b>administrateur du portail</b>.</li></ul>`],
- ['--vert', 'alerte', 'Axes d\'amélioration d\'HM', `
-  <p>Un souci ou une idée pour <b>HM (Hôpital Manager)</b> ? Accueil → <b>Participer</b> → <b>Axes d'amélioration · Hôpital Manager</b> → <b>« Proposer une amélioration d'HM »</b>, en l'écrivant ou au <b>micro</b> (le texte entendu s'affiche en direct ; dis « virgule », « point » ou « à la ligne »). Choisis le ou les <b>secteurs</b> concernés. Toutes les propositions sont visibles par l'équipe, avec le nom et la date, pour les faire remonter ensemble. Tu peux retirer la tienne. Tu peux <b>joindre une capture d'écran d'HM</b> (📷). Les administrateurs ont un bouton <b>« Exporter la liste des desiderata HM »</b> (mail, Signal, copie…).</p>`],
- ['--violet', 'doc', 'Protocoles, calculatrice, bouteille d\'O2', `
+  <li><b>Pas de compte Vidal ?</b> Il faut en créer un, il est <b>gratuit pour les professionnels de santé</b> (sur vidal.fr → « Se connecter » → « Créer un compte »). Si vous n'y arrivez pas, vous pouvez vous rapprocher d'un <b>administrateur du portail</b>.</li></ul>`, 'Bibliothèque'],
+ ['--ambre', 'seringue', 'Calcul des doses et médicaments d\'urgence', `
+  <p>Dans la rubrique <b>Calculs</b> de l'accueil et dans le <b>bouton rouge Urgence</b>. Calculs à partir du poids saisi, d'après les RCP et les recommandations en vigueur. Ce sont des <b>aides au calcul</b> : la prescription médicale et le protocole du service priment toujours.</p>`, 'Calculs'],
+ ['--ambre', 'bouteille', 'Calculatrice, bouteille d\'O2 et autres outils', `
   <ul><li><b>Protocoles</b> (Bibliothèque) : documents du service déposés dans le portail (dont le dossier « En cours » : protocole Midline).</li>
   <li><b>Feuilles de planning</b> (rubrique Planning) : les photos de la semaine, du mois et de l'année.</li>
   <li><b>Calculatrice</b> et <b>Autonomie O2</b> (rubrique Calculs) : calcul simple ; durée restante d'une bouteille selon le volume, la pression et le débit, pour un transfert.</li>
-  <li><b>Axes d'amélioration · Portail IADE</b> (rubrique Participer) : une idée ou une erreur sur le portail. Comme pour HM, l'auteur ou un administrateur coche <b>« Fait »</b> : la proposition reste visible une semaine, puis disparaît.</li></ul>`],
- ['--sarcelle', 'info', 'Foire aux questions', `
-  <p><b>Je ne vois pas mon poste / « Choisis tes initiales ».</b><br>Touche la carte « Mon planning » et choisis tes initiales telles qu'elles sont écrites sur la feuille. Une fois enregistrées, seul un administrateur peut les changer.</p>
-  <p><b>Mon poste est faux.</b><br>La feuille est lue automatiquement : une case mal lue peut arriver. <b>La feuille affichée au bloc fait foi.</b> Signale l'erreur dans Participer → Axes d'amélioration · Portail IADE, ou à un administrateur.</p>
-  <p><b>Pourquoi ma journée finit 10 minutes avant l'heure de la feuille ?</b><br>Les 10 minutes d'habillage et de déshabillage sont retirées : 9h22 → par ex. 8h → 17h12, 12h → 21h12.</p>
-  <p><b>Le nouveau planning n'apparaît pas.</b><br>Il arrive dans les minutes qui suivent la photo de la feuille. Ferme et rouvre le portail ; il se met aussi à jour tout seul toutes les 30 minutes.</p>
-  <p><b>J'ai accepté un échange : le planning a-t-il changé ?</b><br>Oui, pour les deux personnes et dans la vue de l'équipe. Pour une garde ou une astreinte, la validation par le cadre reste nécessaire.</p>
-  <p><b>Qui voit mes heures supplémentaires, mes astreintes, mes désidératas ?</b><br>Toi, la cadre et les administrateurs. Personne d'autre.</p>
-  <p><b>Pourquoi le nom du patient est remplacé par une initiale dans les Midline / VVP ?</b><br>Par confidentialité : le portail ne garde aucune donnée patient.</p>
-  <p><b>Le portail marche-t-il sans réseau ?</b><br>Oui pour ce qui a déjà été ouvert sur le téléphone (bandeau jaune avec l'heure des données). La bourse, les annonces en direct et l'enregistrement demandent du réseau.</p>
-  <p><b>J'ai changé de téléphone / perdu mon téléphone.</b><br>Voir « Confidentialité et sécurité » plus bas : reconnexion avec ton compte Google, ou coupure de l'accès par un administrateur.</p>
-  <p><b>Je suis aide-soignant(e) : qu'est-ce qui change ?</b><br>Tu choisis tes initiales dans la rubrique « Aides-soignants », tu vois tes postes et la bourse aux échanges des aides-soignants uniquement.</p>
-  <p><b>Que veulent dire « Vacances 2028 », « Nuits 2028 », « Vérifie ton salaire » ?</b><br>Ce sont des fonctions <b>à venir</b> : inscription aux congés et aux nuits, et vérification du bulletin de paie d'après tes gardes et astreintes. Elles ne sont pas encore actives.</p>
-  <p><b>La page Arrêt cardiaque est-elle validée ?</b><br>Pas encore : c'est un brouillon d'après l'ERC 2021 et la SFAR, en cours de validation par un médecin anesthésiste (bandeau jaune en haut de la page).</p>
-  <p><b>Une idée, une erreur ?</b><br>Participer → Axes d'amélioration · Portail IADE.</p>`],
- ['--rouge', 'info', 'Confidentialité et sécurité', `
+  <li><b>Axes d'amélioration · Portail IADE</b> (rubrique Participer) : une idée ou une erreur sur le portail. Comme pour HM, l'auteur ou un administrateur coche <b>« Fait »</b> : la proposition reste visible une semaine, puis disparaît.</li></ul>`, 'Calculs'],
+ ['--vert', 'tendance', 'Axes d\'amélioration (HM et portail)', `
+  <p>Un souci ou une idée pour <b>HM (Hôpital Manager)</b> ? Accueil → <b>Participer</b> → <b>Axes d'amélioration · Hôpital Manager</b> → <b>« Proposer une amélioration d'HM »</b>, en l'écrivant ou au <b>micro</b> (le texte entendu s'affiche en direct ; dis « virgule », « point » ou « à la ligne »). Choisis le ou les <b>secteurs</b> concernés. Toutes les propositions sont visibles par l'équipe, avec le nom et la date, pour les faire remonter ensemble. Tu peux retirer la tienne. Tu peux <b>joindre une capture d'écran d'HM</b> (📷). Les administrateurs ont un bouton <b>« Exporter la liste des desiderata HM »</b> (mail, Signal, copie…).</p>`, 'Participer'],
+ ['--rouge', 'cle', 'Confidentialité et sécurité', `
   <p>Le site lui-même ne contient <b>aucune donnée</b> : tout est stocké dans un Google Drive dédié au portail et n'est envoyé qu'aux comptes autorisés. Aucune donnée patient, aucun nom d'établissement. Ce qui est gardé sur le téléphone (pour le mode hors réseau) reste sur le téléphone.</p>
   <p><b>Téléphone perdu ou volé ?</b> Prévenir tout de suite un administrateur du portail : il coupe l'accès depuis le portail, et il se ferme sur ce téléphone dès son ouverture suivante. Il peut ensuite rétablir l'accès : il suffit de se reconnecter avec Google sur le nouveau téléphone, l'ancien reste fermé.</p>
   <p><b>Changement de téléphone ?</b> Sur le nouveau, ouvrir le portail et se connecter avec <b>son compte Google habituel</b> : tout est retrouvé (seules les initiales sont à rechoisir dans « Planning »). L'ancien téléphone : s'il est réinitialisé avant d'être vendu ou donné, rien à faire ; sinon, effacer les données du portail dans Chrome (⋮ → Paramètres → Paramètres des sites → portail-iade.github.io → Effacer les données).</p>
   <p><b>Données personnelles :</b> le portail contient le prénom, le nom, l'adresse mail et les initiales de chaque membre de l'équipe, le planning et les échanges de postes. Ces données servent uniquement au fonctionnement du portail, ne sont visibles que par l'équipe et ne sont jamais transmises à des tiers. Le journal des connexions est effacé au bout de 3 mois. Pour consulter, corriger ou supprimer ses données, ou quitter le portail : s'adresser à un administrateur du portail.</p>
-  <p>Une erreur, une idée ? Le dire à un <b>administrateur du portail</b>.</p>`],
+  <p>Une erreur, une idée ? Le dire à un <b>administrateur du portail</b>.</p>`, 'Sécurité']
 ];
 // ---------- Recherche dans tout le portail (20/12/2026, audit point 9) : une barre sur l'accueil → #chercher ----------
 // Tout est cherché sur le téléphone (données déjà gardées) : marche sans réseau, sauf pour ouvrir un document SFAR.
@@ -2671,8 +2671,9 @@ async function vueChercher(C){
 
 function vueGuide(C){
   barre('Mode d\'emploi', 'Comment fonctionne le portail', true);
-  C.innerHTML = `<div class="ph-nav">${GUIDE.map((g, k) => `<button onclick="const e=document.getElementById('gd${k}');e.open=true;e.scrollIntoView({behavior:'smooth'})">${esc(g[2].split(' (')[0].split(' — ')[0])}</button>`).join('')}</div>`
-    + GUIDE.map(([c, i, t, h], k) => `<details class="ph-sec" id="gd${k}" style="--sc:var(${c})"><summary><span class="ic">${ico(i)}</span>${esc(t)}</summary><div class="ph-corps">${h}</div></details>`).join('')
+  // 21/12/2026 : sections regroupées comme l'accueil, sans la rangée de boutons (elle passait sur le titre)
+  C.innerHTML = GUIDE.map(([c, i, t, h, g], k) => (k === 0 || GUIDE[k-1][4] !== g ? `<div class="rub" style="margin-top:${k ? 16 : 2}px">${esc(g)}</div>` : '')
+      + `<details class="ph-sec" id="gd${k}" style="--sc:var(${c})"><summary><span class="ic">${ico(i)}</span>${esc(t)}</summary><div class="ph-corps">${h}</div></details>`).join('')
     + `<div class="rub" style="margin-top:14px">Mises à jour automatiques</div>
     <div class="ph-table gd-table"><table><tr><td>Chaque matin 5h</td><td>Pages antibio / doses / médicaments si elles ont changé</td></tr><tr><td>Chaque matin 5h20</td><td>Nouvelles fiches ACAR de la SFAR</td></tr><tr><td>Chaque matin 5h35</td><td>Nouvelles recommandations SFAR</td></tr><tr><td>Chaque jour 9h</td><td>Veille de la RFE antibioprophylaxie</td></tr><tr><td>Le 1er du mois</td><td>Contrôle complet des fiches ACAR et des recommandations</td></tr><tr><td>À chaque nouvelle feuille</td><td>Lecture du planning de la semaine</td></tr></table></div>`;
 }
