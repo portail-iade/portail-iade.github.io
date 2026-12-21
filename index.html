@@ -721,6 +721,7 @@ body{padding-bottom:calc(130px + env(safe-area-inset-bottom))}
 .mt-f b{font-size:19px}.mt-f small{color:var(--doux);margin-bottom:12px}
 .mt-tel{width:100%;padding:14px;border-radius:16px;background:var(--carte2);border:1px solid var(--ligne);color:#fff;text-align:center;font:800 30px ui-monospace,Menlo,monospace;letter-spacing:.06em;margin-bottom:8px;user-select:text}
 .mt-ok{width:100%;padding:12px;border-radius:14px;border:1px solid var(--ligne);background:none;color:var(--doux);font:600 15px system-ui}
+.mj-h{font-size:17px;font-weight:800;color:var(--txt);margin-top:3px;font-variant-numeric:tabular-nums;letter-spacing:.01em}
 </style>
 </head>
 <body>
@@ -763,7 +764,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-22-210';
+const VERSION = '2026-12-22-211';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -3274,7 +3275,7 @@ const COUL = [[/visc|sspi\s*bov/i,'229,57,53'],[/sspi/i,'149,117,205'],[/ortho/i
 const coul = n => (COUL.find(c => c[0].test(n)) || [0,'154,165,177'])[1];
 const JS = ['Di','Lu','Ma','Me','Je','Ve','Sa'];
 const dloc = s => new Date(s + 'T12:00:00');
-const iso = d => d.toISOString().slice(0,10);
+const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');   // 22/12/2026 : date LOCALE (entre minuit et 1h, l'heure UTC donnait encore la veille)
 let PL = { liste:null, idx:0, data:{}, jour:null, mode: localStorage.getItem('pl_mode') || 'moi', vu:null };
 
 function semaineJours(p){ const r=[]; for(let d=dloc(p.du); d<=dloc(p.au); d.setDate(d.getDate()+1)) r.push(iso(d)); return r; }
@@ -3407,7 +3408,7 @@ async function vuePlanning(C, id){
     // toutes les semaines publiées à partir d'aujourd'hui, en un seul défilement, le prochain jour travaillé en haut (20/12/2026)
     const carte = (p, j, ix) => {
       const d = dloc(j), mes = postesDuJour(p,j).filter(x=>x.initiales===ini), mj=(p.mention_jour||[]).find(x=>x.date===j);
-      let titre, detail, sc;
+      let titre, detail, sc, horaire = '';
       if(mes.length){
         const x = mes[0]; sc = coul(x.sect);
         titre = mes.map(m=>libPoste(m)).join(' puis ');
@@ -3421,11 +3422,12 @@ async function vuePlanning(C, id){
         const gesteRI = ri && ri.note && /ECT|ETO|CEE|choc/i.test(ri.note) && /sspi\s*bov/i.test(x.sect) && matin ? 'RI : ' + ri.note : '';
         const autrePerso = postesDuJour(p,j).some(y => y.sect===x.sect && y.notePerso && y.initiales!==ini);
         const voitNote = x.notePerso || (!autrePerso && !(/ortho/i.test(x.sect) && x.horaire));   // DVI : seulement la personne en salle, pas la SSPI ortho (19/12/2026)
-        detail = [soir ? `${hm(soir.deb)} → ${hm(soir.fin)}` : horairesTexte(x), x.echange ? 'échange avec ' + x.echange : '', x.surlignage==='bleu' ? 'pédiatrie' : '', voitNote ? x.note : '', gesteRI, coll.length?'avec '+coll.join(', '):''].filter(Boolean).join(' · ');
+        horaire = soir ? `${hm(soir.deb)} → ${hm(soir.fin)}` : horairesTexte(x);
+        detail = [x.echange ? 'échange avec ' + x.echange : '', x.surlignage==='bleu' ? 'pédiatrie' : '', voitNote ? x.note : '', gesteRI, coll.length?'avec '+coll.join(', '):''].filter(Boolean).join(' · ');
       } else if(enRepos(p,j,ini)){ titre='Repos'; detail=''; sc='154,165,177'; }   // gris : plus confondu avec l'ortho (21/12/2026)
       else if(mj){ titre=mj.texte; detail=''; sc='255,179,0'; }
       else { titre='Repos'; detail=''; sc='154,165,177'; }   // rien sur sa ligne = repos (19/12/2026)
-      return `<div class="mj ${j===auj?'auj':''}" style="--sc:${sc}" onclick="PL.mode='jour';PL.idx=${ix};PL.jour='${j}';afficher()"><div class="tag"></div><div class="d"><small>${JS[d.getDay()]}</small><b>${d.getDate()}</b></div><div class="p"><b>${titre==='Repos'&&!mes.length?SOLEIL_MINI:''}${esc(titre)}</b><span>${esc(detail)}</span></div></div>`;
+      return `<div class="mj ${j===auj?'auj':''}" style="--sc:${sc}" onclick="PL.mode='jour';PL.idx=${ix};PL.jour='${j}';afficher()"><div class="tag"></div><div class="d"><small>${JS[d.getDay()]}</small><b>${d.getDate()}</b></div><div class="p"><b>${titre==='Repos'&&!mes.length?SOLEIL_MINI:''}${esc(titre)}</b>${horaire ? `<div class="mj-h">${esc(horaire)}</div>` : ''}<span>${esc(detail)}</span></div></div>`;
     };
     const sems = PL.liste.map((f, i) => ({ i, m: f.nom.match(/(\d{4}-\d\d-\d\d)_(\d{4}-\d\d-\d\d)/) })).filter(o => o.m && o.m[2] >= auj).sort((x, y) => x.m[1].localeCompare(y.m[1]));
     const ps = await Promise.all(sems.map(o => chargerSemaine(o.i).catch(() => null)));
