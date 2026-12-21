@@ -767,7 +767,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-22-213';
+const VERSION = '2026-12-22-214';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -2793,16 +2793,21 @@ async function vueRecos(C, id){
   const cpt = {}; d.recos.forEach(r => r.themes.forEach(t => cpt[t] = (cpt[t] || 0) + 1));
   const themes = Object.keys(cpt).sort((a, b) => cpt[b] - cpt[a]);
   const premier = d.recos.map(r => r.ajout).sort()[0];
-  C.innerHTML = `<div class="recherche"><input id="q-rc" type="search" placeholder="Anticoagulants, sepsis, ALR, intubation…" autocomplete="off"${Reco ? ' class="avec-micro"' : ''}>${Reco ? '<button class="micro" id="micro-rc" aria-label="Recherche vocale"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z"/></svg></button>' : ''}</div>
-    <div class="ph-chips"><button data-t="" class="${RC.t ? '' : 'on'}" style="--fc:154,165,177">Toutes</button>${themes.map(t => `<button data-t="${esc(t)}" class="${RC.t === t ? 'on' : ''}" style="--fc:66,165,245">${esc(t)}</button>`).join('')}</div>
+  C.innerHTML = `<div class="recherche"><input id="q-rc" type="search" placeholder="Anticoagulants, sepsis…" autocomplete="off"${Reco ? ' class="avec-micro"' : ''}>${Reco ? '<button class="micro" id="micro-rc" aria-label="Recherche vocale"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z"/></svg></button>' : ''}</div>
+    <div class="ph-chips"><button data-t="" class="${RC.t ? '' : 'on'}" style="--fc:154,165,177">Toutes</button>${themes.map(t => `<button data-t="${esc(t)}" class="${RC.t === t ? 'on' : ''}" style="--fc:66,165,245">${esc(t.split(/\s+[–-]\s+/)[0])}</button>`).join('')}</div>
     <div id="rc-res"></div>
     <a class="bouton-plein" style="display:block;text-align:center;text-decoration:none;color:#fff" href="https://sfar.org/" target="_blank" rel="noopener" onclick="return rcEnLigne()">Site de la SFAR</a>
     <div class="ph-src">${esc(d.source)} · les documents s'ouvrent sur le site de la SFAR (réseau nécessaire). Liste vérifiée chaque jour (dernière vérification : ${esc(rcDate(String(d.verifie || '').split(' ')[0]))}).</div>`;
-  const carte = (r, m) => `<button class="rc-carte" onclick="location.hash='#recos/${r.id}'"><b>${esc(r.titre)}</b><small>${rcAn(r) ? rcAn(r) + ' · ' : ''}${esc(r.themes.join(' · ') || 'SFAR')}${r.docs.length > 1 ? ' · ' + r.docs.length + ' documents' : ''}${r.ajout > premier && Date.now() - new Date(r.ajout) < 60 * 864e5 ? ' · <span class="ac-neuf">Nouveau</span>' : ''}</small>${m ? `<span class="extrait">${rcExtrait(r.texte || '', m)}</span>` : ''}</button>`;
+  const th = r => r.themes.filter(t => !r.themes.some(u => u !== t && u.startsWith(t)));   // « Métabolique et Rénal » suffit, pas aussi « Métabolique » (22/12/2026)
+  let parAn = false;
+  const carte = (r, m) => `<button class="rc-carte" onclick="location.hash='#recos/${r.id}'"><b>${esc(r.titre)}</b><small>${rcAn(r) && !parAn ? rcAn(r) + ' · ' : ''}${esc(th(r).join(' · ') || 'SFAR')}${r.docs.length > 1 ? ' · ' + r.docs.length + ' documents' : ''}${r.ajout > premier && Date.now() - new Date(r.ajout) < 60 * 864e5 ? ' · <span class="ac-neuf">Nouveau</span>' : ''}</small>${m ? `<span class="extrait">${rcExtrait(r.texte || '', m)}</span>` : ''}</button>`;
   const rendre = () => {
     const q = sansAccent($('#q-rc').value.trim()).replace(/[.?!]$/, '').split(/\s+/).filter(m => m.length > 1 && !/^(la|le|les|de|du|des|en|au|aux|et|un|une|d|l|recommandation|recommandations|sfar)$/.test(m));
     let l = d.recos.filter(r => !RC.t || r.themes.includes(RC.t));
-    if(!q.length){ $('#rc-res').innerHTML = l.map(r => carte(r)).join('') || '<div class="vide">Aucune recommandation.</div>'; return; }
+    if(!q.length){   // 22/12/2026 : rangées par année, titre d'année avec le nombre
+      parAn = true; const ans = []; l.forEach(r => { const a = rcAn(r) || 'Sans date'; if(!ans.includes(a)) ans.push(a); });
+      $('#rc-res').innerHTML = ans.map(a => { const la = l.filter(r => (rcAn(r) || 'Sans date') === a); return `<div class="cm-rub" style="--fc:66,165,245"><i></i>${esc(a)}<small>${la.length}</small></div>${la.map(r => carte(r)).join('')}`; }).join('') || '<div class="vide">Aucune recommandation.</div>';
+      parAn = false; return; }
     const parTitre = l.filter(r => q.every(m => sansAccent(r.titre + ' ' + r.themes.join(' ') + ' ' + r.docs.map(x => x.titre).join(' ')).includes(m)));
     const parTexte = l.filter(r => !parTitre.includes(r) && q.every(m => sansAccent(r.titre + ' ' + r.texte).includes(m)));
     $('#rc-res').innerHTML = parTitre.map(r => carte(r)).join('') + (parTexte.length ? `<div class="rub" style="margin-top:12px">Cité dans le texte</div>${parTexte.map(r => carte(r, q[0])).join('')}` : '') + (!parTitre.length && !parTexte.length ? '<div class="vide">Aucune recommandation ne contient ces mots.</div>' : '');
@@ -2817,7 +2822,7 @@ async function vueRecos(C, id){
       b.classList.add('ecoute'); $('#q-rc').value = ''; $('#q-rc').placeholder = 'Je vous écoute…'; rendre();
       r.onresult = e => { $('#q-rc').value = Array.from(e.results).map(x => x[0].transcript).join(' ').replace(/[.?!]$/, ''); rendre(); };
       r.onerror = e => { if(e.error === 'not-allowed') dialogue('Autorise le micro pour ce site dans Chrome (cadenas à gauche de l\'adresse).'); };
-      r.onend = () => { b.classList.remove('ecoute'); $('#q-rc').placeholder = 'Anticoagulants, sepsis, ALR, intubation…'; r = null; };
+      r.onend = () => { b.classList.remove('ecoute'); $('#q-rc').placeholder = 'Anticoagulants, sepsis…'; r = null; };
       r.start();
     };
   }
