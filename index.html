@@ -680,13 +680,26 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-21-155';
-fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
-  v = (v || '').trim();
-  if(!v || v === VERSION) return;
-  const k = 'maj_' + v, n = +(sessionStorage.getItem(k) || 0);   // jusqu'à 3 essais (le serveur peut mettre quelques minutes à se mettre à jour)
-  if(n < 3){ sessionStorage.setItem(k, n + 1); location.replace('./?v=' + encodeURIComponent(v) + '&t=' + Date.now() + location.hash); }
-}).catch(() => {});
+const VERSION = '2026-12-21-156';
+// Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
+// vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
+localStorage.setItem('portail_version', VERSION);
+if(/[?&](v|t)=/.test(location.search)){ const q = new URLSearchParams(location.search); q.delete('v'); q.delete('t'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); }   // adresse propre après une mise à jour
+function verifierMaj(){
+  return fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
+    v = (v || '').trim();
+    if(!v || v === VERSION || v === localStorage.getItem('portail_version_ko')) return;
+    const k = 'maj_' + v, n = +(sessionStorage.getItem(k) || 0);   // jusqu'à 3 essais (le serveur peut mettre quelques minutes à se mettre à jour)
+    if(n >= 3){ localStorage.setItem('portail_version_ko', v); return; }
+    const saisie = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+    if(saisie || document.querySelector('dialog[open], .dlg')) return;   // jamais pendant qu'on écrit : on réessaiera au prochain retour
+    sessionStorage.setItem(k, n + 1);
+    location.replace('./?v=' + encodeURIComponent(v) + '&t=' + Date.now() + location.hash);
+  }).catch(() => {});
+}
+verifierMaj();
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') verifierMaj(); });
+setInterval(() => { if(document.visibilityState === 'visible') verifierMaj(); }, 30 * 60 * 1000);
 
 const IC = {
   cle:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/>',
