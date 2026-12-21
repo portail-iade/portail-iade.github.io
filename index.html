@@ -241,6 +241,10 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 @keyframes logo-in{to{opacity:1;transform:scale(1)}}
 .hero-l{display:flex;align-items:center;gap:12px;margin-top:6px}
 .hero-t{flex:1;min-width:0}
+.hero-l.avec-ser{align-items:stretch;margin-top:0}
+.avec-ser .hero-t{display:flex;flex-direction:column}
+.avec-ser .hero-t>.lb{margin-bottom:auto;padding-bottom:8px}
+.avec-ser .hero-t>.hr2{margin-bottom:auto}
 .hero .gros2{font-size:24px;font-weight:800;line-height:1.15}
 .hero .gros2 span{color:#fff}
 .hero .hr2{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:6px;font-size:15px;color:rgba(255,255,255,.85)}
@@ -673,7 +677,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-21-148';
+const VERSION = '2026-12-21-149';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -1103,10 +1107,11 @@ async function remplirHero(H0){
       statutJour(txt, rgb);
     }
     else statutJour(reposAuj ? 'Repos aujourd\'hui' : 'Pas de poste aujourd\'hui', reposAuj ? '102,187,106' : '154,165,177');
-    H.innerHTML = (reposAuj ? reposAujHTML() : '') + `<div class="lb">${prochain.j===auj?'Mon poste aujourd\'hui':'Mon prochain poste'}</div>
-      <div class="hero-l">
+    const lbPoste = `<div class="lb">${prochain.j===auj?'Mon poste aujourd\'hui':'Mon prochain poste'}</div>`;  // 21/12 : titre à droite de la seringue
+    H.innerHTML = (reposAuj ? reposAujHTML() : '') + `${bornes ? '' : lbPoste}
+      <div class="hero-l${bornes ? ' avec-ser' : ''}">
         ${bornes ? seringueHTML(bornes) : ''}
-        <div class="hero-t">
+        <div class="hero-t">${bornes ? lbPoste : ''}
           <div class="gros2">${esc(quand)} : <span>${esc(prochain.tous.map(m=>m.decale?libDecale(m.sect):m.sect).join(' puis '))}</span></div>
           <div class="hr2">${horairesTexte(x) ? `<span>${esc(horairesTexte(x))}</span>` : ''}${x.decale && !long ? '' : `<span class="pastille ${long?'':'court'}">${long?'9h22':'7h22'}</span>`}</div>
         </div>
