@@ -299,6 +299,8 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .acar-dicte{font-style:italic;color:#ffcdd2;margin:2px 0 6px;font-size:14px}
 .acar-journal div{padding:3px 0;border-bottom:1px solid var(--ligne)}
 .acar-fin{width:100%;padding:12px;border-radius:14px;border:1px solid var(--ligne);background:none;color:var(--doux);font-weight:700;cursor:pointer}
+/* Annuaire modifiable (admins) */
+.ann-ed{flex:none;background:none;border:0;font-size:18px;padding:4px 6px;cursor:pointer;opacity:.75}
 /* MAR dans le planning de l'équipe (21/12/2026) */
 .mar-l{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:6px;font-size:12px;color:var(--doux)}.mar-l b{font-size:11px;letter-spacing:.04em;color:var(--doux);margin-right:2px}.mar-l i{font-style:normal;font-size:11px;margin-left:4px}.pu-mar{padding:2px 7px;border-radius:8px;border:1px dashed rgba(255,255,255,.35);color:var(--txt);font-weight:700;font-size:12.5px}
 /* Calculatrice (21/12/2026) */
@@ -692,7 +694,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-21-178';
+const VERSION = '2026-12-21-179';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -1163,12 +1165,40 @@ function dicterAccueil(b){
   r.start();
 }
 
+// ---- Annuaire : ajout / modification / retrait par les administrateurs (serveur v19, 21/12/2026)
+const ANN = { l: [], C: null };
+function annEditer(i){
+  const x = i >= 0 ? ANN.l[i] : null, rubs = [...new Set(ANN.l.map(y => y['Rubrique']).filter(Boolean))];
+  const f = feuille(`<h3>${x ? 'Modifier le numéro' : 'Ajouter un numéro'}</h3>
+    <label class="hs-lab">Rubrique<input type="text" id="an-r" list="an-rl" maxlength="60" value="${esc(x ? x['Rubrique'] : '')}" placeholder="Ex. ANESTHÉSISTES, BLOC, SERVICES…"></label>
+    <datalist id="an-rl">${rubs.map(r => `<option value="${esc(r)}">`).join('')}</datalist>
+    <label class="hs-lab">Nom<input type="text" id="an-n" maxlength="120" value="${esc(x ? x['Nom'] : '')}" placeholder="Ex. Dr DUPONT Jean (JD)"></label>
+    <label class="hs-lab">Numéro(s)<input type="text" id="an-u" maxlength="80" inputmode="tel" value="${esc(x ? x['Numéro'] : '')}" placeholder="Plusieurs : séparés par /"></label>
+    <label class="hs-lab">Note (facultatif)<input type="text" id="an-o" maxlength="200" value="${esc(x ? (x['Note'] || '') : '')}"></label>
+    <div class="ech-seg" style="margin-top:12px"><button onclick="fermerFeuille()">Annuler</button><button class="on" id="an-ok">${x ? 'Enregistrer' : 'Ajouter'}</button></div>
+    ${x ? `<button class="hm-rep-x" style="margin-top:12px;width:100%;color:rgb(var(--rouge))" id="an-x">Retirer ce numéro de l'annuaire</button>` : ''}`);
+  const corps = () => ({ r: x ? x._r : 0, avant: x ? { nom: x['Nom'], numero: x['Numéro'] } : null,
+    rubrique: $('#an-r').value, nom: $('#an-n').value, numero: $('#an-u').value, note: $('#an-o').value });
+  const fin = async () => { fermerFeuille(); delete cacheMem['annuaire|']; try{ localStorage.removeItem('api_annuaire|'); }catch(e){} await vueAnnuaire(ANN.C); };
+  const msg = e => e.message === 'action' ? 'Bientôt disponible : mise à jour du serveur en attente.' : e.message;
+  $('#an-ok').onclick = async () => {
+    const c = corps(); if(!c.rubrique.trim() || !c.nom.trim() || !c.numero.trim()) return dialogue('Rubrique, nom et numéro sont obligatoires.');
+    const b = $('#an-ok'); b.disabled = true; b.textContent = 'Envoi…';
+    try{ await apiAction(x ? 'annuaire_maj' : 'annuaire_ajout', JSON.stringify(c)); await fin(); }
+    catch(e){ b.disabled = false; b.textContent = x ? 'Enregistrer' : 'Ajouter'; dialogue(msg(e)); }
+  };
+  const bx = $('#an-x'); if(bx) bx.onclick = async () => {
+    if(!(await dialogue(`Retirer « ${x['Nom']} » de l'annuaire ?`, true))) return;
+    try{ await apiAction('annuaire_retirer', JSON.stringify(corps())); await fin(); }catch(e){ dialogue(msg(e)); }
+  };
+}
 async function vueAnnuaire(C){
   barre('Annuaire', 'Taper un nom, un service ou un numéro', true);
   C.innerHTML = CHARGE;
   const d = await api('annuaire');
+  const admin = moi && moi.role === 'admin'; ANN.l = d.lignes; ANN.C = C;
   const Reco = window.SpeechRecognition || window.webkitSpeechRecognition;
-  C.innerHTML = `<div class="recherche"><input id="q" type="search" placeholder="Nom, service ou numéro…" autocomplete="off"${Reco?' class="avec-micro"':''}>${Reco?'<button class="micro" id="micro" aria-label="Recherche vocale"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z"/></svg></button>':''}</div><div id="liste"></div>`;
+  C.innerHTML = (admin ? `<button class="bouton-plein" style="margin:0 0 10px;background:var(--carte2)" onclick="annEditer(-1)">+ Ajouter un numéro</button>` : '') + `<div class="recherche"><input id="q" type="search" placeholder="Nom, service ou numéro…" autocomplete="off"${Reco?' class="avec-micro"':''}>${Reco?'<button class="micro" id="micro" aria-label="Recherche vocale"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z"/></svg></button>':''}</div><div id="liste"></div>`;
   const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
   const rendre = () => {
     const q = norm($('#q').value.trim()); let html = '', rub = '';
@@ -1178,7 +1208,7 @@ async function vueAnnuaire(C){
     for(const x of l){
       if(x['Rubrique'] !== rub){ rub = x['Rubrique']; html += `<div class="rub">${esc(rub)}</div>`; }
       const nums = String(x['Numéro']).split('/').map(s=>s.trim()).filter(Boolean);
-      html += `<div class="num${nums.length > 2 ? ' multi' : ''}"><div class="n">${esc(x['Nom'])}${x['Note']?`<small>${esc(x['Note'])}</small>`:''}</div>${nums.map(n=>`<a href="tel:${esc(n.replace(/\s/g,''))}">${esc(n)}</a>`).join('')}</div>`;
+      html += `<div class="num${nums.length > 2 ? ' multi' : ''}"><div class="n">${esc(x['Nom'])}${x['Note']?`<small>${esc(x['Note'])}</small>`:''}</div>${nums.map(n=>`<a href="tel:${esc(n.replace(/\s/g,''))}">${esc(n)}</a>`).join('')}${admin && x._r ? `<button class="ann-ed" aria-label="Modifier" onclick="annEditer(${d.lignes.indexOf(x)})">✏️</button>` : ''}</div>`;
     }
     $('#liste').innerHTML = html || '<div class="vide">Aucun résultat</div>';
   };
