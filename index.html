@@ -682,6 +682,16 @@ body{padding-bottom:calc(130px + env(safe-area-inset-bottom))}
 .nav-bas a{white-space:nowrap}
 
 /* Mon suivi (21/12/2026) */
+.ms-evs{border-radius:20px;overflow:hidden;border:1px solid var(--ligne);background:var(--carte)}
+.ms-ev{display:flex;align-items:center;gap:14px;padding:12px 14px;border-top:1px solid var(--ligne);cursor:pointer}.ms-ev:first-child{border-top:0}
+.ms-cal{flex:none;width:62px;border-radius:14px;overflow:hidden;background:#fff;color:#111;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.ms-cal small{display:block;background:rgb(var(--c));color:#fff;font:800 12px system-ui;letter-spacing:.06em;text-transform:uppercase;padding:3px 0}
+.ms-cal b{display:block;font:800 28px/1.05 system-ui;margin-top:3px;font-variant-numeric:tabular-nums}
+.ms-cal i{display:block;font:700 11.5px system-ui;font-style:normal;text-transform:uppercase;color:#666;padding-bottom:5px}
+.ms-cal.vide{background:var(--carte2);box-shadow:none;height:62px;display:grid;place-items:center}.ms-cal.vide i{color:var(--doux);font-size:22px;padding:0}
+.ms-evt{flex:1;min-width:0}.ms-evt b{display:block;font-size:17px;color:rgb(var(--c));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ms-evt span{display:block;font-size:14.5px;color:var(--txt);margin-top:2px}
+.ms-ev em{flex:none;font-style:normal;font-size:12.5px;font-weight:700;padding:4px 9px;border-radius:999px;background:rgba(var(--c),.15);color:rgb(var(--c))}
+
 .ms-rub{display:flex;align-items:center;gap:8px;margin:18px 2px 8px;font-size:12.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--doux)}.ms-rub:first-child{margin-top:4px}
 .ms-prov{margin-left:auto;padding:3px 9px;border-radius:999px;background:rgba(255,179,0,.14);color:#ffb300;font-size:11px;letter-spacing:.04em}
 .ms-dates{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -753,7 +763,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-21-209';
+const VERSION = '2026-12-22-210';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -2131,15 +2141,17 @@ async function vueMoi(){
     ks.filter(k => +k.slice(0, 4) === an).forEach(k => ['CA','Car','CAN','RFr'].forEach(t => { if((J[k][t] || []).includes(ini)) pris[t]++; }));
   }catch(e){}
   // 21/12/2026 : refonte « Mon suivi » — dates à venir en grand, deux tuiles chiffre + action, congés en carte provisoire, équipe en liste groupée
-  const dt = (lib, x, c) => { if(!x) return `<div class="ms-d" style="--c:${c}"><small>${lib}</small><b class="vide">—</b><span>rien de prévu</span></div>`;
-    const d = dloc(x.j), q = /nuit/i.test(x.t) ? ' · nuit' : /jour/i.test(x.t) ? ' · jour' : '';
-    return `<div class="ms-d" style="--c:${c}" onclick="PL.mode='moi';localStorage.setItem('pl_mode','moi');afficher()"><small>${lib}${q}</small><b>${d.getDate()}</b><span>${d.toLocaleDateString('fr-FR',{weekday:'long'}).replace(/^./, c => c.toUpperCase())} · ${MOIS[d.getMonth()]}</span></div>`; };
+  // 22/12/2026 : dates à venir en lignes « calendrier » (mois en bandeau coloré, jour en gros, jour de la semaine), + date complète et compte à rebours
+  const dt = (lib, x, c) => { if(!x) return `<div class="ms-ev" style="--c:${c}"><div class="ms-cal vide"><i>—</i></div><div class="ms-evt"><b>${lib}</b><span>rien de prévu sur les plannings reçus</span></div></div>`;
+    const d = dloc(x.j), q = /nuit/i.test(x.t) ? ' de nuit' : /jour/i.test(x.t) ? ' de jour' : '';
+    const n = Math.round((d - dloc(isoL(new Date()))) / 864e5), dans = n <= 0 ? "aujourd'hui" : n === 1 ? 'demain' : `dans ${n} j`;
+    return `<div class="ms-ev" style="--c:${c}" onclick="PL.mode='moi';localStorage.setItem('pl_mode','moi');afficher()"><div class="ms-cal"><small>${['janv','févr','mars','avr','mai','juin','juil','août','sept','oct','nov','déc'][d.getMonth()]}</small><b>${d.getDate()}</b><i>${d.toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', '')}</i></div><div class="ms-evt"><b>${lib}${q}</b><span>${d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, c => c.toUpperCase())}</span></div><em>${dans}</em></div>`; };
   const ligne = (i, t, h, c) => `<button class="ms-r" onclick="location.hash='${h}'"><span class="ms-ri" style="--c:${c}">${ico(i)}</span><span class="ms-rt">${t}</span>${ico('chevron')}</button>`;
   return `<div class="ms-rub">À venir</div>
-    <div class="ms-dates">${dt('Garde', pp.garde, '239,83,80')}${dt('Astreinte', pp.astreinte, '255,167,38')}</div>
+    <div class="ms-evs">${dt('Garde', pp.garde, '239,83,80')}${dt('Astreinte', pp.astreinte, '255,167,38')}</div>
     <div class="ms-rub">Mon suivi</div>
     <div class="ms-tuiles">
-      <button class="ms-t" style="--c:255,167,38" onclick="location.hash='#astreintes'"><span class="ms-ri">${ico('tel')}</span><b>${dureeAst(tm)}</b><span class="ms-tl">Astreintes</span><small>ce mois · ${dureeAst(ta)} sur l'année</small></button>
+      <button class="ms-t" style="--c:255,167,38" onclick="location.hash='#astreintes'"><span class="ms-ri">${ico('tel')}</span><b>${dureeAst(tm)}</b><span class="ms-tl">Astreintes · ce mois</span><small>${dureeAst(ta)} sur l'année</small></button>
       <button class="ms-t" style="--c:38,198,218" onclick="location.hash='#heures'"><span class="ms-ri">${ico('tendance')}</span><b>${hl.length ? dureeHS(hT) : '0h00'}</b><span class="ms-tl">Heures sup.</span><small>${a0} · ${hl.length ? dureeHS(hV).replace(/^\+/, '') + ' validée' + (Math.abs(hV) >= 120 ? 's' : '') : 'rien de noté'}</small></button>
       <button class="ms-t ms-large" style="--c:179,157,219" onclick="location.hash='#desid'"><span class="ms-ri">${ico('cal')}</span><span class="ms-tl" style="font-size:16px;color:var(--txt);font-weight:700">Mes désidératas</span><small>Tes souhaits sur 12 mois</small>${ico('chevron')}</button>
     </div>
