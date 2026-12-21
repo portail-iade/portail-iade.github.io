@@ -680,7 +680,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-21-161';
+const VERSION = '2026-12-21-162';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -2897,6 +2897,17 @@ const iso = d => d.toISOString().slice(0,10);
 let PL = { liste:null, idx:0, data:{}, jour:null, mode: localStorage.getItem('pl_mode') || 'moi', vu:null };
 
 function semaineJours(p){ const r=[]; for(let d=dloc(p.du); d<=dloc(p.au); d.setDate(d.getDate()+1)) r.push(iso(d)); return r; }
+// Jours fériés de l'établissement (fixes + mobiles calculés depuis Pâques) — 21/12/2026
+function paques(a){ const b = a % 19, c = Math.floor(a / 100), d = a % 100, e = Math.floor(c / 4), f = c % 4, g = Math.floor((c + 8) / 25), h = Math.floor((c - g + 1) / 3),
+  i = (19 * b + c - e - h + 15) % 30, k = Math.floor(d / 4), l2 = d % 4, m = (32 + 2 * f + 2 * k - i - l2) % 7, n = Math.floor((b + 11 * i + 22 * m) / 451), mo = Math.floor((i + m - 7 * n + 114) / 31), jo = ((i + m - 7 * n + 114) % 31) + 1;
+  return new Date(a, mo - 1, jo); }
+function jourFerie(j){
+  const d = dloc(j), a = d.getFullYear(), md = j.slice(5);
+  if(['01-01', '01-27', '05-01', '08-15', '11-01', '11-19', '12-08', '12-25'].includes(md)) return true;
+  const p = paques(a), dec = n => { const x = new Date(p); x.setDate(x.getDate() + n); return isoL(x); };
+  return [1, 39, 50, 60].map(dec).includes(j);   // lundi de Pâques, Ascension, lundi de Pentecôte, Fête-Dieu
+}
+const jourOff = j => { const w = dloc(j).getDay(); return w === 0 || w === 6 || jourFerie(j); };
 function postesDuJour(p, j){
   const r = [];
   for(const s of p.secteurs||[]) for(const l of s.lignes||[]) if(l.date===j) for(const x of l.postes||[]) r.push({sect:s.nom, ...x, note:(x.note || l.note || null), notePerso:!!x.note, salles:l.salles});
@@ -3035,7 +3046,8 @@ async function vuePlanning(C, id){
       const l=(s.lignes||[]).find(x=>x.date===j); const tousS=blocs[s.nom]||[];
       // ortho et ORL/OPH : l'IADE de la colonne à horaire (9h/18h22, 8h/17h22…) est en SSPI → bloc « SSPI » juste dessous, comme la SSPI BOV sous le viscéral (19/12/2026)
       const aSspi = /ortho|orl|oph/i.test(s.nom), sspi = aSspi ? tousS.filter(x => x.role !== 'AS' && (x.horaire || x.sspi)) : [], ps = tousS.filter(x => !sspi.includes(x));
-      if(!tousS.length && (!Object.keys(blocs).length || (!(l&&l.note) && !/midl|interv/i.test(s.nom)))) continue;   // midline et interventionnel : toujours affichés, vides si personne — sauf un jour sans personne en secteur (férié, week-end : 21/12/2026)
+      if(jourOff(j)) continue;   // week-end et jours fériés : aucune case de secteur, seulement nuit · gardes · astreintes (21/12/2026)
+      if(!tousS.length && !(l&&l.note) && !/midl|interv/i.test(s.nom)) continue;   // midline et interventionnel : toujours affichés, vides si personne
       // en-têtes courts dans les cases côte à côte : « ORTHO », « ORL » (sans « Bloc » ni « /OPH ») pour garder des cases égales (20/12/2026)
       const nomC = duo(s.nom) ? s.nom.replace(/^\s*bloc\s*/i, '').replace(/\s*\/\s*oph\b/i, '') : s.nom;
       cases.push({ g: duo(s.nom), html: `<div class="sect" style="--sc:${coul(s.nom)}"><h3>${esc(nomC)}${l&&l.salles?`<small>${esc(texteSalles(l.salles))}</small>`:''}</h3><div class="puces">${ps.map(puce).join('')}</div>${l&&l.note?`<div class="nt">${esc(l.note)}</div>`:''}</div>` });
