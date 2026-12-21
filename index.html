@@ -218,6 +218,13 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .annonce-mini{display:flex;gap:12px;align-items:flex-start;background:var(--carte);border:1px solid var(--ligne);border-radius:18px;padding:13px 14px;margin-bottom:8px}
 .annonce-mini .pi{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:rgba(var(--ambre),.16);color:rgb(var(--ambre))}
 .annonce-mini .pi .ico{width:20px;height:20px}
+.mg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.mg-t{background:rgba(var(--rouge),.12);border:1px solid rgba(var(--rouge),.35);border-radius:12px;padding:6px 10px}
+.mg-t small{display:block;font-size:12px;color:var(--doux)}
+.annonce-mini .mg-t b{font-size:17px;color:#ff8a80}
+.mg-t b::first-letter{text-transform:uppercase}
+.annonce-mini .mg-t b.vide{color:var(--doux)}
+.mg-t i{font-style:normal;font-size:12px;color:#e8edf3;margin-left:2px}
 .annonce-mini b{display:block;font-size:15.5px}
 .annonce-mini small{color:var(--doux);font-size:12.5px}
 .annonce-mini p{margin:5px 0 0;font-size:14px;color:#c9d1db;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -677,7 +684,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-21-150';
+const VERSION = '2026-12-21-151';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -2824,12 +2831,13 @@ function carteBourse(resume, nb){   // carte « Bourse aux échanges » dans les
   d.innerHTML = `<span class="pi" style="background:rgba(255,179,0,.18);color:rgb(255,179,0)">${ico('equipe')}</span><div style="flex:1"><b>Bourse aux échanges</b><small>${esc(resume || 'Céder ou reprendre un poste')}</small></div>${nb ? `<span class="bourse-nb" title="Annonces en cours">${nb}</span>` : ''}<span style="color:var(--doux);align-self:center">${ico('chevron')}</span>`;   // compteur des annonces en cours (20/12/2026)
 }
 // carte « ma prochaine astreinte / garde » sur l'accueil, sous la bourse (21/12/2026)
-async function majMesGardes(){
+async function majMesGardes(){   // 21/12 : 2 tuiles courtes Garde / Astreinte
   const z = document.getElementById('mes-gardes'), ini = localStorage.getItem('pl_ini'); if(!z || !ini) return;
   try{
     const pp = await prochainsPostes(ini);
-    const l = (n, x) => `<div class="geste-l" style="margin-top:4px;color:#e8edf3">${n} : ${x ? `<b style="color:#ff8a80">le ${esc(dloc(x.j).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }))}</b>${/^(garde|astreinte)$/i.test(x.t) ? '' : ' · ' + esc(x.t)}` : '<span style="color:var(--doux)">pas dans les plannings reçus</span>'}</div>`;
-    z.innerHTML = `<div class="annonce-mini" style="cursor:pointer" onclick="location.hash='#planning/moi'"><span class="pi" style="background:rgba(var(--rouge),.2);color:#ff8a80">${ico('alerte')}</span><div style="flex:1"><b>Mes prochaines gardes</b>${l('Ma prochaine astreinte', pp.astreinte)}${l('Ma prochaine garde', pp.garde)}</div><span style="color:var(--doux);align-self:center">${ico('chevron')}</span></div>`;
+    const t = (n, x) => { const d = x && dloc(x.j), q = x && (/nuit/i.test(x.t) ? 'nuit' : /jour/i.test(x.t) ? 'jour' : '');
+      return `<div class="mg-t"><small>${n}</small>${x ? `<b>${esc(d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, ''))}</b>${q ? `<i>${q}</i>` : ''}` : '<b class="vide">—</b>'}</div>`; };
+    z.innerHTML = `<div class="annonce-mini" style="cursor:pointer;align-items:center" onclick="location.hash='#planning/moi'"><span class="pi" style="background:rgba(var(--rouge),.2);color:#ff8a80">${ico('alerte')}</span><div style="flex:1;min-width:0"><b>Mes prochaines gardes et astreintes</b><div class="mg">${t('Garde', pp.garde)}${t('Astreinte', pp.astreinte)}</div></div><span style="color:var(--doux)">${ico('chevron')}</span></div>`;
   }catch(e){}
 }
 async function annonceEchanges(){   // bandeau clignotant en haut de l'accueil s'il y a un échange ouvert d'un collègue (19/12/2026)
