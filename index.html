@@ -743,6 +743,10 @@ input[type=date],input[type=time]{color-scheme:dark}
 .o2-r{display:flex;align-items:center;gap:8px}.o2-r input{flex:none;width:76px;font:800 19px system-ui;padding:7px 8px;border-radius:11px;border:1px solid var(--ligne);background:var(--carte2);color:var(--txt);text-align:center}
 .o2-r .calc-chips{flex:1;flex-wrap:nowrap;gap:6px;margin:0}.o2-r .calc-chips button,.o2-l>.calc-chips button{flex:1;min-width:0;padding:8px 0}
 .o2-l #o2-vi{width:100%;font:800 19px system-ui;padding:7px 8px;border-radius:11px;border:1px solid var(--ligne);background:var(--carte2);color:var(--txt)}
+.calcu-ecran{background:var(--carte);border:1px solid var(--ligne);border-radius:20px;padding:14px 16px 10px;margin:4px 0 14px}
+.calcu-ecran .calcu-e{font-size:46px!important}.calcu-ecran .calcu-r{color:#ffb300!important;font-size:20px!important;font-weight:800}
+.calcu-g .op{color:#ffb300!important}.calcu-g .eg{grid-column:1/-1;background:#ffb300!important;color:#1b1300!important;font-size:30px!important}
+.calcu-g .ef{color:#ef5350!important}
 </style>
 </head>
 <body>
@@ -785,7 +789,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-22-221';
+const VERSION = '2026-12-22-222';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -3111,11 +3115,11 @@ function calcEval(x){
 const calcFmt = v => !isFinite(v) ? 'Erreur' : String(+v.toPrecision(12)).replace('.', ',');
 function vueCalculatrice(C){
   barre('Calculatrice', 'Calcul simple', true);
-  const touches = ['C','(',')','÷','7','8','9','×','4','5','6','−','1','2','3','+','%','0',',','='];
-  C.innerHTML = `<div class="calcu"><div class="calcu-h" id="ca-h">${esc(CALC.h)}</div><div class="calcu-e" id="ca-e">${esc(CALC.e || '0')}</div>
-    <div class="calcu-r" id="ca-r"></div>
-    <div class="calcu-g">${touches.map(k => `<button data-k="${k}" class="${'÷×−+'.includes(k) ? 'op' : k === '=' ? 'eg' : k === 'C' ? 'ef' : ''}">${k}</button>`).join('')}
-    <button data-k="⌫" class="ef calcu-x">⌫ Effacer le dernier</button></div></div>`;
+  // 22/12/2026 : ⌫ dans la grille, « = » sur toute la largeur, couleurs de la famille Calculs (ambre)
+  const touches = ['C','⌫','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','(','0',',',')','='];
+  C.innerHTML = `<div class="calcu"><div class="calcu-ecran"><div class="calcu-h" id="ca-h">${esc(CALC.h)}</div><div class="calcu-e" id="ca-e">${esc(CALC.e || '0')}</div>
+    <div class="calcu-r" id="ca-r"></div></div>
+    <div class="calcu-g">${touches.map(k => `<button data-k="${k}" class="${'÷×−+%'.includes(k) ? 'op' : k === '=' ? 'eg' : k === 'C' || k === '⌫' ? 'ef' : ''}">${k}</button>`).join('')}</div></div>`;
   const maj = () => { $('#ca-e').textContent = CALC.e || '0'; $('#ca-h').textContent = CALC.h;
     let r = ''; if(/[+\−×÷%]/.test(CALC.e.replace(/^−/, ''))){ try{ r = '= ' + calcFmt(calcEval(CALC.e)); }catch(e){} } $('#ca-r').textContent = r; };
   C.querySelectorAll('.calcu-g button').forEach(b => b.onclick = () => {
