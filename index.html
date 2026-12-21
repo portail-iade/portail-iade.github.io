@@ -696,7 +696,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-21-182';
+const VERSION = '2026-12-21-183';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -3508,7 +3508,10 @@ async function remplirAnnonces(Z0){
 
 function choisirInitiales(C, p){
   const l = toutesInitiales(p);
-  C.innerHTML = `<h1 style="font-size:22px">Qui es-tu ?</h1><div class="sous">Touche tes initiales telles qu'elles apparaissent sur le planning. Tu pourras les changer plus tard.</div><div class="puces">${l.map(i=>`<span class="pu" style="--sc:38,198,218;min-width:64px;padding:10px" onclick="localStorage.setItem('pl_ini','${esc(i)}');sessionStorage.removeItem('ini_env');syncInitiales();afficher()">${esc(i)}</span>`).join('')}</div>`;
+  // aides-soignants aussi (21/12/2026, Laurent) : initiales AS du planning, à part
+  const as = new Set(); semaineJours(p).forEach(j => postesDuJour(p,j).forEach(x => x.role==='AS' && x.initiales && !l.includes(x.initiales) && as.add(x.initiales)));
+  const puces = (t, sc) => `<div class="puces">${t.map(i=>`<span class="pu" style="--sc:${sc};min-width:64px;padding:10px" onclick="localStorage.setItem('pl_ini','${esc(i)}');sessionStorage.removeItem('ini_env');syncInitiales();afficher()">${esc(i)}</span>`).join('')}</div>`;
+  C.innerHTML = `<h1 style="font-size:22px">Qui es-tu ?</h1><div class="sous">Touche tes initiales telles qu'elles apparaissent sur le planning. Tu pourras les changer plus tard.</div><div class="lb" style="margin-top:10px">IADE</div>${puces(l,'38,198,218')}` + (as.size ? `<div class="lb" style="margin-top:14px">Aides-soignants</div>${puces([...as].sort(),'255,179,0')}` : '');
 }
 
 document.querySelectorAll('#nav-bas [data-i]').forEach(s => s.innerHTML = ico(s.dataset.i));
