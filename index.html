@@ -652,7 +652,7 @@ mark.ph{background:rgba(255,213,79,.35);color:inherit;border-radius:3px}
 .tuile small,.livre small{display:block}
 .tuile small{color:var(--doux);font-size:12.5px;line-height:1.3}
 .tuile:active,.livre:active{transform:scale(.98)}
-body{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+body{padding-bottom:calc(130px + env(safe-area-inset-bottom))}
 .nav-bas a{white-space:nowrap}
 </style>
 </head>
@@ -696,7 +696,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-21-186';
+const VERSION = '2026-12-21-187';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -741,6 +741,12 @@ const IC = {
   annonce:'<path d="M4 10v4a1 1 0 0 0 1 1h2l6 4.5v-15L7 9H5a1 1 0 0 0-1 1zM17 9a3.5 3.5 0 0 1 0 6M19.5 6.5a7 7 0 0 1 0 11"/>',
   stop:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
   coche:'<circle cx="12" cy="12" r="9"/><path d="M7.5 12.5l3 3 6-6.5"/>',
+  bouteille:'<path d="M10 2.5h4M10.5 2.5v3.2M13.5 2.5v3.2"/><rect x="7" y="5.7" width="10" height="16" rx="4"/><path d="M7 11h10"/>',
+  ampoule:'<path d="M9 18.5h6M10 21.5h4"/><path d="M12 2.5a6.5 6.5 0 0 0-4 11.6c.8.7 1.2 1.5 1.2 2.4h5.6c0-.9.4-1.7 1.2-2.4A6.5 6.5 0 0 0 12 2.5z"/>',
+  photo:'<path d="M4 7.5h3l1.6-2.5h6.8L17 7.5h3a1.5 1.5 0 0 1 1.5 1.5v9.5A1.5 1.5 0 0 1 20 20H4a1.5 1.5 0 0 1-1.5-1.5V9A1.5 1.5 0 0 1 4 7.5z"/><circle cx="12" cy="13.5" r="3.5"/>',
+  images:'<rect x="3" y="5" width="15" height="13" rx="2"/><path d="M6.5 21h12.5a2 2 0 0 0 2-2V8.5"/><path d="M3 15l4-4 3.5 3.5 2-2 5.5 5"/><circle cx="13.5" cy="9" r="1.3"/>',
+  tendance:'<path d="M3 17.5l6-6 4 4 8-8"/><path d="M15 7.5h6v6"/>',
+  valide:'<path d="M14 2.5H6.5a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8z"/><path d="M14 2.5V8h5.5M8.5 14.5l2.5 2.5 4.5-5"/>',
   boite:'<path d="M3.5 7.5L12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5L12 12l8.5-4.5M12 12v9"/>',
 };
 const ico = (n, cls) => `<svg class="ico ${cls||''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
@@ -1005,25 +1011,25 @@ async function accueilRendu(C, garde){
   const date = new Date().toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' });
   const ini2 = mesInitiales();
   const ligneOutil = (c, i, t, sous, h) => `<button class="livre" style="--c:var(${c})" onclick="location.hash='${h}'"><span class="dos"></span><span class="pi">${ico(i)}</span><span class="tx"><b>${t}</b><small>${sous}</small></span></button>`;
-  const outil = (c, i, t, s, h) => `<button class="tuile" style="--c:var(${c})" onclick="location.hash='${h}'"><span class="pi">${ico(i)}</span><span class="tx"><b>${t}</b><small>${s}</small></span></button>`;
+  const outil = (c, i, t, s, h) => `<button class="tuile" style="--c:var(${c})" onclick="location.hash='${h}'"><span class="pi">${ico(i)}</span><span class="tx"><b>${t}</b>${s ? `<small>${s}</small>` : ''}</span></button>`;
   C.innerHTML = `
     <div class="entete"><div class="av">${esc(ini2)}</div><div class="tx"><b>Bonjour ${esc(moi.prenom)}</b><small>${date.charAt(0).toUpperCase()+date.slice(1)}</small></div><button class="loupe-acc" onclick="window.__focusQ=true;location.hash='#chercher'" aria-label="Rechercher dans tout le portail">${ico('loupe')}</button></div>
     <a id="ech-alerte" class="ech-alerte cache" href="#echanges"></a><div id="pl-neuf"></div>
     <div id="hero" class="hero" style="--hc:66,165,245" onclick="PL.mode='moi';localStorage.setItem('pl_mode','moi');location.hash='#planning'"><div class="lb">Mon planning</div><div class="gros">…</div></div>
     <h2>Annonces</h2><div id="annonces-dyn"></div><div id="bourse-zone">${localStorage.getItem('api_acc_bourse') || carteBourseHTML(lireGarde('echanges|'))}</div><div id="mes-gardes">${localStorage.getItem('api_acc_gardes') || ''}</div><div id="ann-stat">${annStatHTML(d)}</div>
     <h2>Bibliothèque</h2>
-    <div class="biblio">${carteLivre('livret')}${carteLivre('carnet')}<button class="livre" style="--c:var(--bleu)" onclick="location.hash='#recos'"><span class="dos"></span><span class="pi">${ico('doc')}</span><span class="tx"><b>Recommandations SFAR</b><small>RFE, RPP</small></span></button></div>
+    <div class="biblio">${carteLivre('livret')}${carteLivre('carnet')}<button class="livre" style="--c:var(--violet)" onclick="location.hash='#recos'"><span class="dos"></span><span class="pi">${ico('valide')}</span><span class="tx"><b>Recommandations SFAR</b><small>RFE, RPP</small></span></button></div>
     <h2>Outils</h2>
-    <div class="biblio">
-      ${ligneOutil('--violet','doc','Protocoles','Procédures du service, Midline','#dossier/protocoles')}
-      ${ligneOutil('--bleu','cal','Feuilles de planning','Photos semaine, mois, année','#dossier/planning')}
-      ${ligneOutil('--ambre','calc','Calcul des doses','Selon le poids du patient','#page/doses')}
-      ${ligneOutil('--bleu','calc','Calculatrice','Calcul simple','#calculatrice')}
-      ${ligneOutil('--sarcelle','calc','Autonomie bouteille O2','Pour un transfert','#o2')}
-      ${ligneOutil('--sarcelle','note','Améliorer le portail IADE','Proposer une idée pour cette appli','#ameliorer')}
-      ${ligneOutil('--vert','alerte','Axes d\'amélioration d\'HM','Proposer une amélioration d\'HM (Hôpital Manager)','#hm')}
-      ${moi && moi.role === 'admin' ? ligneOutil('--rouge','cle','Administration','Réservé aux administrateurs','#admin') : ''}
-      ${moi && moi.role === 'admin' ? ligneOutil('--bleu','cal','Photographier le planning','Réservé aux administrateurs','#planning-photo') : ''}
+    <div class="tuiles">
+      ${outil('--ambre','seringue','Calcul des doses','Selon le poids','#page/doses')}
+      ${outil('--ambre','calc','Calculatrice','','#calculatrice')}
+      ${outil('--ambre','bouteille','Autonomie O2','Pour un transfert','#o2')}
+      ${outil('--violet','doc','Protocoles','Procédures, Midline','#dossier/protocoles')}
+      ${outil('--bleu','images','Feuilles de planning','Semaine, mois, année','#dossier/planning')}
+      ${outil('--vert','ampoule','Améliorer le portail','Une idée pour l\'appli','#ameliorer')}
+      ${outil('--vert','tendance','Axes d\'amélioration d\'HM','Hôpital Manager','#hm')}
+      ${moi && moi.role === 'admin' ? outil('--rouge','cle','Administration','Administrateurs','#admin') : ''}
+      ${moi && moi.role === 'admin' ? outil('--rouge','photo','Photographier le planning','Administrateurs','#planning-photo') : ''}
     </div>
     <h2>À venir</h2>
     <div class="bientot">
@@ -1309,7 +1315,7 @@ async function ouvrirFichier(id, bouton){
 const LIVRET_IDX = [["Acupan", "Néfopam", 4], ["Adrénaline", "", 6], ["Anexate", "Flumazénil", 8], ["Atropine", "", 11], ["Baritekal", "Prilocaïne", 13], ["Bridion", "Sugammadex", 16], ["Carbocaïne", "Mépivacaïne", 18], ["Catapressan", "Clonidine", 21], ["Celocurine", "Suxaméthonium", 24], ["Chirocaïne", "Lévobupivacaïne", 26], ["Clorotekal", "Chloroprocaïne", 28], ["Contramal / Topalgic", "Tramadol", 30], ["Dexdor", "Dexmédétomidine", 32], ["Diprivan", "Propofol", 35], ["Droleptan", "Dropéridol", 38], ["Éphédrine", "Éphédrine", 40], ["Esmeron", "Rocuronium", 42], ["Eupressyl", "Urapidil", 44], ["Gamma-OH", "Gamma-hydroxybutyrate de sodium", 49], ["Hypnomidate", "Étomidate", 51], ["Hypnovel", "Midazolam", 53], ["Isuprel", "Isoprénaline", 55], ["Ketalar", "Kétamine", 57], ["Levophed", "Noradrénaline", 59], ["Loxen", "Nicardipine", 61], ["Marcaïne", "Bupivacaïne hyperbare", 63], ["Mivacron", "Mivacurium", 66], ["Morphine", "", 68], ["Nalador", "Sulprostone", 71], ["Narcan", "Naloxone", 73], ["Naropéine", "Ropivacaïne", 75], ["Nimbex", "Cisatracurium", 78], ["Nubain", "Nalbuphine", 80], ["Pabal", "Carbétocine", 82], ["Pentothal / Nesdonal", "Thiopental sodique", 84], ["Perfalgan", "Paracétamol", 87], ["Phényléphrine", "", 89], ["Prostigmine", "Néostigmine", 91], ["Protoxyde d'azote", "N2O", 93], ["Rapifen", "Alfentanil", 95], ["Sevorane", "Sévoflurane", 98], ["Soludecadron", "Dexaméthasone", 100], ["Sufenta", "Sufentanil", 102], ["Sulfate de magnésium 10 %", "", 105], ["Suprane", "Desflurane", 108], ["Syntocinon", "Oxytocine", 110], ["Tracrium", "Atracurium", 112], ["Ultiva", "Rémifentanil", 114], ["Xylocaïne", "Lidocaïne", 117], ["Zophren", "Ondansétron", 120]];
 const CARNET_IDX = [["Alcoolique", "Terrain patient", 5], ["Allergie", "Terrain patient", 7], ["Anxiété", "Terrain patient", 9], ["Asthmatique", "Terrain patient", 10], ["BPCO, insuffisance respiratoire", "Terrain patient", 11], ["Cirrhotique", "Terrain patient", 12], ["Coronaropathie", "Terrain patient", 14], ["Dénutrition", "Terrain patient", 16], ["Diabétique", "Terrain patient", 17], ["Douleur", "Terrain patient", 20], ["Épilepsie", "Terrain patient", 21], ["Estomac plein (ISR)", "Terrain patient", 22], ["Femme enceinte", "Terrain patient", 23], ["Fumeur", "Terrain patient", 25], ["HTA", "Terrain patient", 26], ["Hyperthermie maligne", "Terrain patient", 27], ["Intubation difficile", "Terrain patient", 28], ["Immunodéprimé", "Terrain patient", 30], ["Insuffisance cardiaque, PM, DAI", "Terrain patient", 33], ["Insuffisance hépatique", "Terrain patient", 35], ["Insuffisance rénale", "Terrain patient", 36], ["Obèse", "Terrain patient", 38], ["Pathologies neuromusculaires", "Terrain patient", 40], ["Pédiatrie", "Terrain patient", 41], ["Personne âgée", "Terrain patient", 47], ["Porphyrie", "Terrain patient", 49], ["SAS", "Terrain patient", 50], ["Toxicomanie", "Terrain patient", 51], ["Transplanté", "Terrain patient", 53], ["Cardiaque", "Chirurgie", 56], ["Céphalique", "Chirurgie", 57], ["Chirurgie maxillo-faciale", "Chirurgie", 58], ["Digestif, laparotomie", "Chirurgie", 61], ["Digestif, cœlioscopie", "Chirurgie", 62], ["Gynécologie", "Chirurgie", 64], ["Hémorragie du post-partum", "Chirurgie", 67], ["Infectieux", "Chirurgie", 69], ["Neurochirurgie, rachis", "Chirurgie", 70], ["Obstétrique", "Chirurgie", 80], ["Ophtalmo", "Chirurgie", 83], ["ORL", "Chirurgie", 88], ["Orthopédie", "Chirurgie", 92], ["Thoracique", "Chirurgie", 96], ["Thyroïde", "Chirurgie", 98], ["Urologie", "Chirurgie", 99], ["Vasculaire", "Chirurgie", 109], ["Carotide", "Chirurgie", 111], ["Décubitus ventral, génupectoral", "Positions", 114], ["Décubitus latéral", "Positions", 115], ["Demi-assis", "Positions", 116], ["Position gynécologique", "Positions", 117], ["Drogues d’urgence", "Pharmacologie", 119], ["Morphiniques", "Pharmacologie", 121], ["AIVOC", "Pharmacologie", 123], ["Hypnotiques", "Pharmacologie", 124], ["Curares", "Pharmacologie", 127], ["Antagonistes", "Pharmacologie", 130], ["Halogénés", "Pharmacologie", 131], ["Solutés de remplissage", "Pharmacologie", 134], ["Antibiotiques", "Pharmacologie", 135], ["Anti-acide", "Pharmacologie", 137], ["Anti-HTA", "Pharmacologie", 138], ["Anticoagulants", "Pharmacologie", 141], ["Anesthésiques locaux", "Pharmacologie", 142], ["Rachianesthésie", "ALR, transfusion, biologie", 144], ["Blocs plexiques", "ALR, transfusion, biologie", 146], ["Transfusion", "ALR, transfusion, biologie", 147], ["ECG", "ALR, transfusion, biologie", 150], ["Bilan biologique", "ALR, transfusion, biologie", 152], ["Troubles hydro-électrolytiques", "ALR, transfusion, biologie", 153], ["Traitement de l’hyperkaliémie", "ALR, transfusion, biologie", 156], ["Quelques définitions", "ALR, transfusion, biologie", 158], ["Thermorégulation", "ALR, transfusion, biologie", 159]];
 const LIVRES = {
-  livret: { re:/^Livret de pharmacologie/i, t:'Livret de pharmacologie', court:'Pharmacologie', d:'50 médicaments de l\'anesthésie', c:'--vert', i:'pilule',
+  livret: { re:/^Livret de pharmacologie/i, t:'Livret de pharmacologie', court:'Pharmacologie', d:'50 médicaments de l\'anesthésie', c:'--violet', i:'pilule',
             cherche:'Médicament ou molécule…', idx: () => LIVRET_IDX.map(([m, dci, p]) => ({ t:m, s:dci, p, g:m[0].toUpperCase().replace('É','E') })) },
   protocole: { re:/^Protocole de coop[ée]ration Midline/i, t:'Protocole de coopération Midline', court:'Protocole Midline', d:'', c:'--sarcelle', i:'doc', cherche:'', idx: () => [] },
   trame: { re:/^Trame Midline/i, t:'Trame Midline', court:'Trame Midline', d:'', c:'--sarcelle', i:'doc', cherche:'', idx: () => [] },
