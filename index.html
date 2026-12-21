@@ -680,7 +680,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-21-156';
+const VERSION = '2026-12-21-157';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -991,7 +991,7 @@ async function accueilRendu(C, garde){
     <div class="entete"><div class="av">${esc(ini2)}</div><div class="tx"><b>Bonjour ${esc(moi.prenom)}</b><small>${date.charAt(0).toUpperCase()+date.slice(1)}</small></div><button class="loupe-acc" onclick="window.__focusQ=true;location.hash='#chercher'" aria-label="Rechercher dans tout le portail">${ico('loupe')}</button></div>
     <a id="ech-alerte" class="ech-alerte cache" href="#echanges"></a><div id="pl-neuf"></div>
     <div id="hero" class="hero" style="--hc:66,165,245" onclick="PL.mode='moi';localStorage.setItem('pl_mode','moi');location.hash='#planning'"><div class="lb">Mon planning</div><div class="gros">…</div></div>
-    <h2>Annonces</h2><div id="annonces-dyn"></div><div id="bourse-zone">${carteBourseHTML(lireGarde('echanges|'))}</div><div id="mes-gardes"></div><div class="annonce-mini" style="cursor:pointer" onclick="location.hash='#desid'"><span class="pi" style="background:rgba(var(--violet),.18);color:rgb(var(--violet))">${ico('cal')}</span><div style="flex:1"><b>Mes désidératas</b><small>Noter mes souhaits, jour par jour</small></div><span style="color:var(--doux);align-self:center">${ico('chevron')}</span></div><div id="ann-stat">${annStatHTML(d)}</div>
+    <h2>Annonces</h2><div id="annonces-dyn"></div><div id="bourse-zone">${localStorage.getItem('api_acc_bourse') || carteBourseHTML(lireGarde('echanges|'))}</div><div id="mes-gardes">${localStorage.getItem('api_acc_gardes') || ''}</div><div class="annonce-mini" style="cursor:pointer" onclick="location.hash='#desid'"><span class="pi" style="background:rgba(var(--violet),.18);color:rgb(var(--violet))">${ico('cal')}</span><div style="flex:1"><b>Mes désidératas</b><small>Noter mes souhaits, jour par jour</small></div><span style="color:var(--doux);align-self:center">${ico('chevron')}</span></div><div id="ann-stat">${annStatHTML(d)}</div>
     <h2>Bibliothèque</h2>
     <div class="biblio">${carteLivre('livret')}${carteLivre('carnet')}<button class="livre" style="--c:var(--bleu)" onclick="location.hash='#recos'"><span class="dos"></span><span class="pi">${ico('doc')}</span><span class="tx"><b>Recommandations SFAR</b><small>RFE, RPP</small></span></button></div>
     <h2>Outils</h2>
@@ -2834,6 +2834,7 @@ function carteBourse(resume, nb){   // carte « Bourse aux échanges » dans les
   if(!d){ z.innerHTML = carteBourseHTML(); d = document.getElementById('carte-bourse'); }
   d.classList.toggle('bourse-clign', !!resume);   // quelque chose à voir pour moi : la carte clignote aussi (20/12/2026)
   d.innerHTML = `<span class="pi" style="background:rgba(255,179,0,.18);color:rgb(255,179,0)">${ico('equipe')}</span><div style="flex:1"><b>Bourse aux échanges</b><small>${esc(resume || 'Céder ou reprendre un poste')}</small></div>${nb ? `<span class="bourse-nb" title="Annonces en cours">${nb}</span>` : ''}<span style="color:var(--doux);align-self:center">${ico('chevron')}</span>`;   // compteur des annonces en cours (20/12/2026)
+  try{ localStorage.setItem('api_acc_bourse', z.innerHTML); }catch(e){}   // affichée tout de suite à la prochaine ouverture (21/12/2026)
 }
 // carte « ma prochaine astreinte / garde » sur l'accueil, sous la bourse (21/12/2026)
 async function majMesGardes(){   // 21/12 : carte sobre, 2 lignes courtes Garde / Astreinte
@@ -2843,10 +2844,11 @@ async function majMesGardes(){   // 21/12 : carte sobre, 2 lignes courtes Garde 
     const t = (n, x) => { const q = x && (/nuit/i.test(x.t) ? ' nuit' : /jour/i.test(x.t) ? ' jour' : '');
       return `<div class="mg-l">${n} : ${x ? `<b>${esc(dloc(x.j).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, ''))}</b>${q}` : '—'}</div>`; };
     z.innerHTML = `<div class="annonce-mini" style="cursor:pointer;flex-wrap:wrap;row-gap:6px" onclick="location.hash='#planning/moi'"><span class="pi" style="background:rgba(var(--bleu),.16);color:rgb(var(--bleu))">${ico('cal')}</span><div style="flex:1;min-width:0;align-self:center"><b>Prochaines gardes et astreintes</b></div><span style="color:var(--doux);align-self:center">${ico('chevron')}</span><div class="mg">${t('Garde', pp.garde)}${t('Astreinte', pp.astreinte)}</div></div>`;
+    try{ localStorage.setItem('api_acc_gardes', z.innerHTML); }catch(e){}   // affichée tout de suite à la prochaine ouverture (21/12/2026)
   }catch(e){}
 }
 async function annonceEchanges(){   // bandeau clignotant en haut de l'accueil s'il y a un échange ouvert d'un collègue (19/12/2026)
-  carteBourse();
+  if(!document.getElementById('carte-bourse')) carteBourse();   // sinon on garde la carte mémorisée jusqu'à la réponse (21/12/2026)
   try{
     oublierEchanges();
     const tout = (await api('echanges')).lignes.filter(e => e.statut === 'ouvert'), mm = String(moi.email).toLowerCase();
