@@ -299,6 +299,8 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .acar-dicte{font-style:italic;color:#ffcdd2;margin:2px 0 6px;font-size:14px}
 .acar-journal div{padding:3px 0;border-bottom:1px solid var(--ligne)}
 .acar-fin{width:100%;padding:12px;border-radius:14px;border:1px solid var(--ligne);background:none;color:var(--doux);font-weight:700;cursor:pointer}
+/* Heures supplémentaires (21/12/2026) */
+.hs-l{padding:4px 0;border-top:1px solid var(--ligne)}.hs-l:first-of-type{border-top:0}.hs-s{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;margin:2px 0 4px}.hs-ok{color:rgb(var(--vert));font-weight:700}.hs-att{color:var(--doux)}.hs-moins{color:rgb(var(--ambre))}.hs-case{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}.hs-case input{width:22px;height:22px}.hs-lab{display:block;margin:10px 0 6px;font-weight:600}.hs-lab input{display:block;width:100%;margin-top:4px;font-size:18px;padding:8px;border-radius:10px;border:1px solid var(--ligne);background:var(--carte2);color:var(--txt)}
 /* Fiches pharmacologie (19/12/2026) */
 .ph-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
 .ph-chips button{flex:none;border:1px solid rgba(var(--fc),.55);background:rgba(var(--fc),.14);color:#fff;border-radius:999px;padding:7px 12px;font:700 13px system-ui;cursor:pointer;white-space:nowrap}
@@ -684,7 +686,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-21-169';
+const VERSION = '2026-12-21-170';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -932,6 +934,7 @@ async function afficher(){
     if(vue === 'hm' || vue === 'ameliorer'){ const m = vue === 'hm' ? 'hm' : 'portail'; if(HMV.mode !== m){ HMV.mode = m; HMV.form = false; HMV.sect = []; HMV.img = null; } return await vueHM(C); }
     if(vue === 'desid') return await vueDesid(C, id);
     if(vue === 'astreintes') return await vueAstr(C, id);
+    if(vue === 'heures') return await vueHeures(C, id);
     if(vue === 'gardes' || vue === 'nuits') return await vueGN(C, vue);
     if(vue === 'chercher') return await vueChercher(C);
     location.hash = 'accueil';
@@ -1004,7 +1007,7 @@ async function accueilRendu(C, garde){
       ${ligneOutil('--bleu','cal','Feuilles de planning','Photos semaine, mois, année','#dossier/planning')}
       ${ligneOutil('--ambre','calc','Calcul des doses','Selon le poids du patient','#page/doses')}
       ${ligneOutil('--sarcelle','calc','Autonomie bouteille O2','Pour un transfert','#o2')}
-      ${ligneOutil('--violet','cal','Désidératas et astreintes','Mes souhaits, mes déplacements, mon compteur','#planning/moi')}
+      ${ligneOutil('--violet','cal','Désidératas et astreintes','Mes souhaits, déplacements, heures sup., compteur','#planning/moi')}
       ${ligneOutil('--sarcelle','note','Améliorer le portail IADE','Proposer une idée pour cette appli','#ameliorer')}
       ${ligneOutil('--vert','alerte','Axes d\'amélioration d\'HM','Proposer une amélioration d\'HM (Hôpital Manager)','#hm')}
       ${moi && moi.role === 'admin' ? ligneOutil('--rouge','cle','Administration','Réservé aux administrateurs','#admin') : ''}
@@ -1697,7 +1700,7 @@ function installer() {
   <li><b>Le site lui-même</b> (présentation, nouvelles fonctions) est modifié par l'administrateur principal avec Claude ; une nouvelle version arrive seule sur les téléphones.</li>
   <li><b>Sauvegarde</b> : chaque nuit, tout le classeur (accès, annuaire, échanges, axes d'amélioration d'HM…) est copié hors de Google, chez l'administrateur principal ; le journal des connexions est limité à 3 mois.</li></ul>`],
  ['--violet', 'cal', 'Désidératas, astreintes et rôle cadre', `
-  <p>Onglets <b>Desiderata</b> et <b>Astreintes</b> du classeur (créés tout seuls). Chacun ne voit que les siens ; les admins et la <b>cadre</b> voient ceux de toute l'équipe (Planning → Moi → « Désidératas / Astreintes de l'équipe », avec export). Pour donner le rôle cadre : Gérer l'équipe → « Rôle cadre » sous son nom (elle doit d'abord être ajoutée comme collègue).</p><p><b>Gardes et nuits</b> : fichier « gardes-nuits.json » du dossier Planning, tenu par la maison de Laurent (mis à jour à chaque planning de la semaine ; un planning du mois est relevé à la main). Serveur v14 : seuls les admins et la cadre le lisent en entier, chacun ne reçoit que ses dates ; les initiales choisies ne peuvent être changées que par un admin ou la cadre (colonne Initiales de l'onglet Acces, à corriger à la main si besoin).</p><p><b>Flux pour l'application des anesthésistes</b> (serveur v16) : adresse du serveur + <code>?flux=planning&amp;cle=…</code> renvoie en lecture seule le planning de la semaine en cours et des suivantes (initiales seulement). La clé est la constante CLE_FLUX du code serveur : la changer (puis nouvelle version) coupe cet accès. Chaque lecture est notée dans le Journal.</p>`],
+  <p>Onglets <b>Desiderata</b>, <b>Astreintes</b> et <b>Heures</b> du classeur (créés tout seuls). Chacun ne voit que les siens ; les admins et la <b>cadre</b> voient ceux de toute l'équipe (Planning → Moi → « Désidératas / Astreintes / Heures supplémentaires de l'équipe », avec export). Heures supplémentaires (serveur v17) : seule la <b>cadre</b> coche « Validé / pris en compte » ; les admins lisent sans pouvoir valider. Pour donner le rôle cadre : Gérer l'équipe → « Rôle cadre » sous son nom (elle doit d'abord être ajoutée comme collègue).</p><p><b>Gardes et nuits</b> : fichier « gardes-nuits.json » du dossier Planning, tenu par la maison de Laurent (mis à jour à chaque planning de la semaine ; un planning du mois est relevé à la main). Serveur v14 : seuls les admins et la cadre le lisent en entier, chacun ne reçoit que ses dates ; les initiales choisies ne peuvent être changées que par un admin ou la cadre (colonne Initiales de l'onglet Acces, à corriger à la main si besoin).</p><p><b>Flux pour l'application des anesthésistes</b> (serveur v16) : adresse du serveur + <code>?flux=planning&amp;cle=…</code> renvoie en lecture seule le planning de la semaine en cours et des suivantes (initiales seulement). La clé est la constante CLE_FLUX du code serveur : la changer (puis nouvelle version) coupe cet accès. Chaque lecture est notée dans le Journal.</p>`],
  ['--vert', 'alerte', 'Axes d\'amélioration d\'HM', `
   <p>Les propositions de l'équipe sur <b>HM (Hôpital Manager)</b> sont dans l'onglet <b>HM</b> du classeur, visibles par tous dans le portail. Chacun peut retirer la sienne ; un admin peut retirer n'importe laquelle (bouton « Retirer » sous chaque proposition).</p>`],
  ['--sarcelle', 'boite', 'Comment fonctionne le portail (pour le modifier plus tard)', `
@@ -1931,7 +1934,8 @@ const isoL = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '
 const estResp = () => moi && ['admin', 'cadre'].includes(String(moi.role).toLowerCase());
 const dureeAst = m => Math.floor(m / 60) + 'h' + String(m % 60).padStart(2, '0');
 const dCourt = j => { const d = dloc(j); return JS[d.getDay()] + ' ' + d.getDate() + '/' + String(d.getMonth() + 1).padStart(2, '0'); };
-const AST = { mois: null, liste: null }, DES = { liste: null };
+const AST = { mois: null, liste: null }, DES = { liste: null }, HS = { liste: null, mois: null, signe: 1 };
+const dureeHS = m => (m < 0 ? '−' : '+') + dureeAst(Math.abs(m));
 
 // Prochaine astreinte / garde : d'après les plannings reçus (semaine en cours et suivante)
 async function prochainsPostes(ini){
@@ -1957,7 +1961,8 @@ async function prochainsPostes(ini){
 
 async function vueMoi(){
   const ini = localStorage.getItem('pl_ini') || '';
-  const [a, pp] = await Promise.all([api('astr').catch(() => ({ lignes: [] })), prochainsPostes(ini).catch(() => ({}))]);
+  const [a, pp, hs] = await Promise.all([api('astr').catch(() => ({ lignes: [] })), prochainsPostes(ini).catch(() => ({})), api('heures').catch(() => ({ lignes: [] }))]);
+  const hl = (hs.lignes || []).filter(x => x.date.startsWith(String(new Date().getFullYear()))), hT = hl.reduce((s, x) => s + x.minutes, 0), hV = hl.filter(x => x.valide).reduce((s, x) => s + x.minutes, 0);
   const l = a.lignes || [], auj = new Date(), m0 = isoL(auj).slice(0, 7), a0 = String(auj.getFullYear());
   const tot = f => l.filter(f).reduce((s, x) => s + x.minutes, 0);
   const tm = tot(x => x.date.startsWith(m0)), ta = tot(x => x.date.startsWith(a0)), nm = l.filter(x => x.date.startsWith(m0)).length;
@@ -1978,17 +1983,20 @@ async function vueMoi(){
       <div class="cpt-att">En attente de validation du nouveau logiciel de planning</div>
       <div class="cpt-l"><span>Astreintes (déplacements) · ${MOIS[auj.getMonth()]}</span><b>${dureeAst(tm)}${nm ? ` <small>(${nm})</small>` : ''}</b></div>
       <div class="cpt-l"><span>Astreintes (déplacements) · ${a0}</span><b>${dureeAst(ta)}</b></div>
+      <div class="cpt-l"><span>Heures sup. · ${new Date().getFullYear()}</span><b>${hl.length ? dureeHS(hT) + ` <small>(validées ${dureeHS(hV)})</small>` : '0h00'}</b></div>
       <div class="cpt-l"><span>Prochaine astreinte</span><span>${prochain(pp.astreinte)}</span></div>
       <div class="cpt-l"><span>Prochaine garde</span><span>${prochain(pp.garde)}</span></div>
     </div>
     <button class="bouton-plein moi-b" onclick="location.hash='#astreintes'">🚑 Mes astreintes · noter un déplacement</button>
     <button class="bouton-plein moi-b" onclick="location.hash='#desid'">🗓 Mes désidératas</button>
+    <button class="bouton-plein moi-b" onclick="location.hash='#heures'">⏱ Mes heures supplémentaires</button>
     ${estResp() ? `<div class="rub">Équipe (administrateurs et cadre)</div>
     <button class="bouton-plein moi-b" style="background:var(--carte2)" onclick="location.hash='#desid/tous'">Désidératas de l'équipe</button>
     <button class="bouton-plein moi-b" style="background:var(--carte2)" onclick="location.hash='#astreintes/tous'">Astreintes de l'équipe</button>
+    <button class="bouton-plein moi-b" style="background:var(--carte2)" onclick="location.hash='#heures/tous'">Heures supplémentaires de l'équipe</button>
     <button class="bouton-plein moi-b" style="background:var(--carte2)" onclick="location.hash='#gardes'">Gardes de l'équipe</button>
     <button class="bouton-plein moi-b" style="background:var(--carte2)" onclick="location.hash='#nuits'">Nuits de l'équipe</button>` : ''}
-    <div class="calc-note" style="margin-top:12px">Tes désidératas et tes astreintes ne sont visibles que par toi, les administrateurs et la cadre.</div>`;
+    <div class="calc-note" style="margin-top:12px">Tes désidératas, tes astreintes et tes heures supplémentaires ne sont visibles que par toi, les administrateurs et la cadre.</div>`;
 }
 
 // Petite fenêtre en bas de l'écran
@@ -2069,6 +2077,84 @@ async function vueAstrEquipe(C){
     ${duMois.length ? `<button class="bouton-plein" style="margin:0 0 12px;background:var(--carte2)" onclick="astExporter()">📤 Exporter les astreintes du mois</button>` : ''}
     ${Object.keys(pers).sort().map(n => { const t = pers[n].reduce((s, x) => s + x.minutes, 0); return `<div class="cpt"><div class="cpt-l"><b>${esc(n)}</b><b>${dureeAst(t)}</b></div>
       ${pers[n].map(x => `<div class="cpt-l"><span>${esc(dCourt(x.date))} · ${esc(x.debut.replace(':', 'h'))} → ${esc(x.fin.replace(':', 'h'))}${x.note ? ' · ' + esc(x.note) : ''}</span><span>${dureeAst(x.minutes)}</span></div>`).join('')}</div>`; }).join('') || '<div class="vide">Aucun déplacement noté ce mois-ci.</div>'}`;
+}
+// ===== Heures supplémentaires (+) et heures en moins (−) — serveur v17 (21/12/2026) =====
+// Visibles par la personne, les administrateurs et la cadre ; seule la cadre coche « Validé / pris en compte ».
+function hsStatut(x){
+  return x.valide ? `<span class="hs-ok">✔ Validé${x.par ? ' par ' + esc(x.par) : ''}${x.le ? ' le ' + esc(dCourt(x.le.slice(0, 10))) : ''}</span>` : '<span class="hs-att">Pas encore validé par la cadre</span>';
+}
+async function vueHeures(C, id){
+  if(id === 'tous') return vueHeuresEquipe(C);
+  barre('Mes heures supplémentaires', 'Heures en plus ou en moins', true);
+  C.innerHTML = CHARGE;
+  try{ delete cacheMem['heures|']; HS.liste = (await api('heures')).lignes; }catch(e){ C.innerHTML = `<div class="msg">${e.message === 'action' ? 'Bientôt disponible : mise à jour du serveur en attente.' : esc(e.message)}</div>`; return; }
+  const an = String(new Date().getFullYear()), l = HS.liste.slice().sort((a, b) => b.date.localeCompare(a.date) || b.cree.localeCompare(a.cree));
+  const dan = l.filter(x => x.date.startsWith(an)), tot = dan.reduce((s, x) => s + x.minutes, 0), val = dan.filter(x => x.valide).reduce((s, x) => s + x.minutes, 0);
+  const mois = {}; l.forEach(x => (mois[x.date.slice(0, 7)] = mois[x.date.slice(0, 7)] || []).push(x));
+  C.innerHTML = `<div class="cpt"><div class="cpt-l"><span>Total ${an}</span><b>${dureeHS(tot)}</b></div><div class="cpt-l"><span>Dont validé par la cadre</span><b>${dureeHS(val)}</b></div></div>
+    <button class="bouton-plein" style="margin:12px 0" onclick="hsNouveau()">+ Noter des heures</button>
+    ${Object.keys(mois).sort().reverse().map(k => { const [a, m] = k.split('-').map(Number), t = mois[k].reduce((s, x) => s + x.minutes, 0);
+      return `<div class="cpt"><div class="cpt-l"><b>${MOIS[m - 1]} ${a}</b><b>${dureeHS(t)}</b></div>${mois[k].map(x => `<div class="hs-l">
+        <div class="cpt-l"><span>${esc(dCourt(x.date))}${x.motif ? ' · ' + esc(x.motif) : ''}</span><b class="${x.minutes < 0 ? 'hs-moins' : ''}">${dureeHS(x.minutes)}</b></div>
+        <div class="hs-s">${hsStatut(x)}${x.valide ? '' : `<button class="lien-x" onclick="hsRetirer('${esc(x.id)}')">Retirer</button>`}</div></div>`).join('')}</div>`; }).join('') || '<div class="vide">Aucune heure notée pour le moment.</div>'}
+    <div class="calc-note" style="margin-top:12px">Note les heures faites <b>en plus</b> (+) ou <b>en moins</b> (−). Seuls toi, les administrateurs et la cadre les voient. Quand la cadre les a prises en compte, elle coche « Validé » ; tant que ce n'est pas coché, ce n'est pas validé. Une ligne validée ne peut plus être retirée que par la cadre.</div>`;
+}
+function hsNouveau(){
+  HS.signe = 1;
+  const f = feuille(`<h3>Noter des heures</h3>
+    <div class="ech-seg" id="hs-sg"><button class="on" data-s="1">+ Heures en plus</button><button data-s="-1">− Heures en moins</button></div>
+    <label class="hs-lab">Jour<input type="date" id="hs-d" value="${isoL(new Date())}"></label>
+    <div class="ast-h"><label>Heures<input type="number" id="hs-h" min="0" max="24" inputmode="numeric" placeholder="0"></label><label>Minutes<input type="number" id="hs-m" min="0" max="59" step="5" inputmode="numeric" placeholder="0"></label></div>
+    <div class="ast-dur" id="hs-dur">Indique la durée</div>
+    <input type="text" id="hs-n" maxlength="200" placeholder="Motif (facultatif) : ex. fin de programme tardive, urgence">
+    <div class="ech-seg" style="margin-top:10px"><button onclick="fermerFeuille()">Annuler</button><button class="on" id="hs-ok">Ajouter</button></div>`);
+  const calc = () => { const m = (+$('#hs-h').value || 0) * 60 + (+$('#hs-m').value || 0);
+    $('#hs-dur').innerHTML = m ? `Durée : <b>${dureeHS(HS.signe * m)}</b>` : 'Indique la durée'; return m; };
+  f.querySelectorAll('#hs-sg button').forEach(b => b.onclick = () => { HS.signe = +b.dataset.s; f.querySelectorAll('#hs-sg button').forEach(x => x.classList.toggle('on', x === b)); calc(); });
+  f.querySelectorAll('input[type=number]').forEach(i => i.oninput = calc);
+  $('#hs-ok').onclick = async () => {
+    const m = calc(), d = $('#hs-d').value;
+    if(!d) return dialogue('Choisis le jour.'); if(!m) return dialogue('Indique la durée.'); if(m > 1440) return dialogue('24 heures au plus.');
+    const b = $('#hs-ok'); b.disabled = true; b.textContent = 'Envoi…';
+    try{ await apiAction('heures_ajout', JSON.stringify({ date: d, minutes: HS.signe * m, motif: $('#hs-n').value })); fermerFeuille(); afficher(); }
+    catch(e){ b.disabled = false; b.textContent = 'Ajouter'; dialogue(e.message); }
+  };
+}
+async function hsRetirer(id){
+  if(!(await dialogue('Retirer ces heures ?', true))) return;
+  try{ await apiAction('heures_retirer', id); afficher(); }catch(e){ dialogue(e.message); }
+}
+async function vueHeuresEquipe(C){
+  if(!estResp()){ location.hash = 'planning'; return; }
+  barre('Heures supplémentaires de l\'équipe', 'En plus ou en moins, validation par la cadre', true);
+  C.innerHTML = CHARGE;
+  let r; try{ delete cacheMem['heures|tous']; r = await api('heures', 'tous'); }catch(e){ C.innerHTML = `<div class="msg">${e.message === 'action' ? 'Bientôt disponible : mise à jour du serveur en attente.' : esc(e.message)}</div>`; return; }
+  const l = r.lignes, cadre = !!r.cadre, cle = isoL(new Date()).slice(0, 7);
+  if(!HS.mois || HS.mois > cle) HS.mois = cle;
+  const [an, mo] = HS.mois.split('-').map(Number), mPrec = isoL(new Date(an, mo - 2, 1)).slice(0, 7), mSuiv = isoL(new Date(an, mo, 1)).slice(0, 7);
+  const duMois = l.filter(x => x.date.startsWith(HS.mois)).sort((a, b) => a.date.localeCompare(b.date));
+  const pers = {}; duMois.forEach(x => (pers[x.auteur || x.email] = pers[x.auteur || x.email] || []).push(x));
+  const att = duMois.filter(x => !x.valide).length;
+  HS.export = { titre: `Heures supplémentaires · ${MOIS[mo - 1]} ${an}`, pers };
+  C.innerHTML = `<div class="semnav"><button onclick="HS.mois='${mPrec}';afficher()">‹</button><b>${MOIS[mo - 1]} ${an}</b><button ${HS.mois < cle ? '' : 'disabled'} onclick="HS.mois='${mSuiv}';afficher()">›</button></div>
+    ${duMois.length ? `<div class="calc-note" style="margin:0 0 10px">${att ? `<b>${att}</b> ligne${att > 1 ? 's' : ''} pas encore validée${att > 1 ? 's' : ''}` : 'Tout est validé ce mois-ci'}${cadre ? ' · coche « Validé » quand tu as pris les heures en compte.' : ' · seule la cadre peut cocher « Validé ».'}</div>
+    <button class="bouton-plein" style="margin:0 0 12px;background:var(--carte2)" onclick="hsExporter()">📤 Exporter les heures du mois</button>` : ''}
+    ${Object.keys(pers).sort().map(n => { const t = pers[n].reduce((s, x) => s + x.minutes, 0), v = pers[n].filter(x => x.valide).reduce((s, x) => s + x.minutes, 0);
+      return `<div class="cpt"><div class="cpt-l"><b>${esc(n)}</b><b>${dureeHS(t)} <small>(validées ${dureeHS(v)})</small></b></div>
+      ${pers[n].map(x => `<div class="hs-l"><div class="cpt-l"><span>${esc(dCourt(x.date))}${x.motif ? ' · ' + esc(x.motif) : ''}</span><b class="${x.minutes < 0 ? 'hs-moins' : ''}">${dureeHS(x.minutes)}</b></div>
+        <div class="hs-s">${cadre ? `<label class="hs-case"><input type="checkbox" ${x.valide ? 'checked' : ''} onchange="hsValider('${esc(x.id)}', this)"> Validé / pris en compte</label>` : hsStatut(x)}</div></div>`).join('')}</div>`; }).join('') || '<div class="vide">Aucune heure notée ce mois-ci.</div>'}`;
+}
+async function hsValider(id, c){
+  c.disabled = true;
+  try{ await apiAction('heures_valider', JSON.stringify({ id, valide: c.checked })); }
+  catch(e){ c.checked = !c.checked; dialogue(e.message); }
+  c.disabled = false;
+}
+function hsExporter(){
+  const e = HS.export; if(!e) return;
+  const txt = e.titre + '\n\n' + Object.keys(e.pers).sort().map(n => { const l = e.pers[n];
+    return `${n} : ${dureeHS(l.reduce((s, x) => s + x.minutes, 0))}\n` + l.map(x => `  - ${dCourt(x.date)} ${dureeHS(x.minutes)}${x.motif ? ' ' + x.motif : ''} · ${x.valide ? 'validé' : 'non validé'}`).join('\n'); }).join('\n\n');
+  partagerTexte(e.titre, txt);
 }
 async function astExporter(){
   const e = AST.export; if(!e) return;
@@ -2219,7 +2305,7 @@ const GUIDE = [
   <li>Dans « L'équipe », la SSPI ortho et la SSPI ORL ont leur propre bloc sous leur salle, comme la SSPI BOV sous le viscéral ; les pastilles ne montrent que l'heure de début.</li></ul>`],
  ['--violet', 'cal', 'Désidératas, astreintes et mon compteur', `
   <p><b>Planning → onglet « Mon suivi »</b> (ou Outils → Désidératas et astreintes).</p>
-  <ul><li><b>Mon compteur</b> : CA, fériés et CAN restants (en attente du nouveau logiciel de planning), heures de déplacement en astreinte du mois et de l'année, prochaine astreinte et prochaine garde d'après les plannings reçus.</li>
+  <ul><li><b>Mes heures supplémentaires</b> : note les heures faites <b>en plus</b> (+) ou <b>en moins</b> (−), avec le jour et un motif. Seuls toi, les administrateurs et la cadre les voient. La cadre coche « Validé » quand elle les a prises en compte ; sinon c'est affiché « Pas encore validé ».</li><li><b>Mon compteur</b> : CA, fériés et CAN restants (en attente du nouveau logiciel de planning), heures de déplacement en astreinte du mois et de l'année, prochaine astreinte et prochaine garde d'après les plannings reçus.</li>
   <li><b>Mes astreintes</b> : toucher le jour du déplacement (aujourd'hui ou un jour passé), noter l'heure de début et de fin. Si la fin est le lendemain (23h → 2h12), la durée est calculée toute seule. Plusieurs déplacements possibles le même jour.</li>
   <li><b>Mes désidératas</b> : agenda sur 12 mois ; toucher un jour et choisir RH, CA, férié, soir, garde, endoscopie… avec une note si besoin.</li></ul>
   <p>Ces informations ne sont visibles que par <b>la personne, les administrateurs et la cadre</b>, qui ont la liste de toute l'équipe et peuvent l'exporter. Ils ont aussi <b>Gardes de l'équipe</b> et <b>Nuits de l'équipe</b> : qui est de garde, d'astreinte ou de nuit à venir, et un compteur par année pour l'équité (en orange : écart de plus de 20 % et d'au moins 2 avec la moyenne), d'après tous les plannings reçus (mois et semaines, la dernière feuille fait foi).</p>`],
