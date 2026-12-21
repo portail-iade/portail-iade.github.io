@@ -677,7 +677,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-21-149';
+const VERSION = '2026-12-21-150';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -953,7 +953,7 @@ async function vueAccueil(C){
       if(T.innerHTML !== H.innerHTML){ H.innerHTML = T.innerHTML; if(H.querySelector('.seringue')) requestAnimationFrame(() => requestAnimationFrame(majSeringue)); }
       H.style.cssText = T.style.cssText; }
     const Z = document.getElementById('annonces-dyn'); if(Z){ const T = document.createElement('div'); await remplirAnnonces(T); if(T.innerHTML !== Z.innerHTML) Z.innerHTML = T.innerHTML; }
-    annonceEchanges(); majPlNeuf();
+    annonceEchanges(); majPlNeuf(); majMesGardes();
   }catch(e){}
 }
 function annStatHTML(d){
@@ -979,7 +979,7 @@ async function accueilRendu(C, garde){
       <button onclick="location.hash='#page/antibioprophylaxie'" style="--c:var(--vert)"><span class="rd">${ico('bouclier')}</span><span class="tx"><b>Antibio&shy;prophylaxie</b><small>Par chirurgie</small></span></button>
       <a href="https://www.vidal.fr/" target="_blank" rel="noopener" onclick="return ouvrirVidal()" style="--c:var(--sarcelle)"><span class="rd">${ico('pilule')}</span><span class="tx"><b>Vidal</b><small>Médicaments</small></span></a>
     </div>
-    <h2>Annonces</h2><div id="annonces-dyn"></div><div id="bourse-zone">${carteBourseHTML(lireGarde('echanges|'))}</div><div id="ann-stat">${annStatHTML(d)}</div>
+    <h2>Annonces</h2><div id="annonces-dyn"></div><div id="bourse-zone">${carteBourseHTML(lireGarde('echanges|'))}</div><div id="mes-gardes"></div><div class="annonce-mini" style="cursor:pointer" onclick="location.hash='#desid'"><span class="pi" style="background:rgba(var(--violet),.18);color:rgb(var(--violet))">${ico('cal')}</span><div style="flex:1"><b>Mes désidératas</b><small>Noter mes souhaits, jour par jour</small></div><span style="color:var(--doux);align-self:center">${ico('chevron')}</span></div><div id="ann-stat">${annStatHTML(d)}</div>
     <h2>Bibliothèque</h2>
     <div class="biblio">${carteLivre('livret')}${carteLivre('carnet')}<button class="livre" style="--c:var(--bleu)" onclick="location.hash='#recos'"><span class="dos"></span><span class="pi">${ico('doc')}</span><span class="tx"><b>Recommandations SFAR</b><small>RFE, RPP</small></span></button></div>
     <h2>Outils</h2>
@@ -2822,6 +2822,15 @@ function carteBourse(resume, nb){   // carte « Bourse aux échanges » dans les
   if(!d){ z.innerHTML = carteBourseHTML(); d = document.getElementById('carte-bourse'); }
   d.classList.toggle('bourse-clign', !!resume);   // quelque chose à voir pour moi : la carte clignote aussi (20/12/2026)
   d.innerHTML = `<span class="pi" style="background:rgba(255,179,0,.18);color:rgb(255,179,0)">${ico('equipe')}</span><div style="flex:1"><b>Bourse aux échanges</b><small>${esc(resume || 'Céder ou reprendre un poste')}</small></div>${nb ? `<span class="bourse-nb" title="Annonces en cours">${nb}</span>` : ''}<span style="color:var(--doux);align-self:center">${ico('chevron')}</span>`;   // compteur des annonces en cours (20/12/2026)
+}
+// carte « ma prochaine astreinte / garde » sur l'accueil, sous la bourse (21/12/2026)
+async function majMesGardes(){
+  const z = document.getElementById('mes-gardes'), ini = localStorage.getItem('pl_ini'); if(!z || !ini) return;
+  try{
+    const pp = await prochainsPostes(ini);
+    const l = (n, x) => `<div class="geste-l" style="margin-top:4px;color:#e8edf3">${n} : ${x ? `<b style="color:#ff8a80">le ${esc(dloc(x.j).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }))}</b>${/^(garde|astreinte)$/i.test(x.t) ? '' : ' · ' + esc(x.t)}` : '<span style="color:var(--doux)">pas dans les plannings reçus</span>'}</div>`;
+    z.innerHTML = `<div class="annonce-mini" style="cursor:pointer" onclick="location.hash='#planning/moi'"><span class="pi" style="background:rgba(var(--rouge),.2);color:#ff8a80">${ico('alerte')}</span><div style="flex:1"><b>Mes prochaines gardes</b>${l('Ma prochaine astreinte', pp.astreinte)}${l('Ma prochaine garde', pp.garde)}</div><span style="color:var(--doux);align-self:center">${ico('chevron')}</span></div>`;
+  }catch(e){}
 }
 async function annonceEchanges(){   // bandeau clignotant en haut de l'accueil s'il y a un échange ouvert d'un collègue (19/12/2026)
   carteBourse();
