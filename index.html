@@ -713,7 +713,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-21-192';
+const VERSION = '2026-12-21-193';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -3539,13 +3539,20 @@ async function remplirAnnonces(Z0){
       if(dat.date === auj && dat.liste && dat.liste.length)
         h += `<div class="annonce-mini geste"><span class="pi">${ico('alerte')}</span><div><b>Midline / VVP à poser</b><small>Aujourd'hui, jusqu'à 17h</small>${dat.liste.slice().reverse().map(x => `<div class="geste-l">${esc(x.texte)}</div>`).join('')}</div></div>`;
     }
-    // Remarques du bas du planning : la prochaine date concernée (aujourd'hui avant 17h, sinon à partir de demain)
+    // Remarques du bas du planning (21/12/2026, Laurent) : UNE seule date. Aujourd'hui jusqu'à la fin de mon service,
+    // puis demain ; pas de service aujourd'hui → demain. Rien s'il n'y a pas de remarque ce jour-là (jamais J+2, J+3…).
     await initListe();
-    const cible = avant17 ? auj : iso(new Date(maintenant.getTime() + 864e5));
+    const ini = localStorage.getItem('pl_ini'), nowMin = maintenant.getHours()*60 + maintenant.getMinutes();
+    let finService = null;
+    for(let i = 0; i < PL.liste.length && finService === null; i++){ const p = await chargerSemaine(i);
+      if(semaineJours(p).includes(auj)){ const mes = ini ? postesDuJour(p, auj).filter(x => x.initiales === ini && !x.decale) : [];
+        finService = mes.length ? Math.max(...mes.map(x => { const b = bornesPoste(x); return b ? b.fin : 17*60 + 12; })) : -1; } }
+    if(finService === null) finService = avant17 ? 17*60 : -1;
+    const cible = nowMin < finService ? auj : iso(new Date(maintenant.getTime() + 864e5));
     const parDate = {};
     for(let i = 0; i < PL.liste.length; i++){
       const p = await chargerSemaine(i), an = (p.du || auj).slice(0,4);
-      (p.notes || []).forEach(n => datesDeNote(n, an).forEach(dt => { if(dt >= cible) (parDate[dt] = parDate[dt] || new Set()).add(n); }));
+      (p.notes || []).forEach(n => datesDeNote(n, an).forEach(dt => { if(dt === cible) (parDate[dt] = parDate[dt] || new Set()).add(n); }));
     }
     const prochaine = Object.keys(parDate).sort()[0];
     if(prochaine){
