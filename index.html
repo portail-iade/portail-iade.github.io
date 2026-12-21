@@ -299,6 +299,8 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .acar-dicte{font-style:italic;color:#ffcdd2;margin:2px 0 6px;font-size:14px}
 .acar-journal div{padding:3px 0;border-bottom:1px solid var(--ligne)}
 .acar-fin{width:100%;padding:12px;border-radius:14px;border:1px solid var(--ligne);background:none;color:var(--doux);font-weight:700;cursor:pointer}
+/* Ma semaine : suite avec le planning du mois */
+.mj-inc{opacity:.55}
 /* Annuaire modifiable (admins) */
 .ann-ed{flex:none;background:none;border:0;font-size:18px;padding:4px 6px;cursor:pointer;opacity:.75}
 /* MAR dans le planning de l'équipe (21/12/2026) */
@@ -694,7 +696,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-21-179';
+const VERSION = '2026-12-21-180';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -3274,13 +3276,29 @@ async function vuePlanning(C, id){
     const vus = tout.slice(d0);
     const moisC = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
     let kPrec = -1;
+    // au-delà des semaines publiées : le planning du MOIS (gardes, nuits, astreintes, congés relevés), tant qu'il y a des dates (21/12/2026)
+    let suiteMois = '';
+    try{
+      const g = await chargerGN(), J = g.jours || {}, finSem = tout.length ? tout[tout.length - 1].j : iso(new Date(Date.now() - 864e5));
+      const finMois = (g.sources || []).map(x => x.au).filter(Boolean).sort().pop() || '';
+      const LIB = { G:['Garde','239,83,80'], N:['Nuit','120,144,156'], AJ:['Astreinte jour','255,167,38'], AN:['Astreinte nuit','255,167,38'],
+        CA:['Congé annuel','102,187,106'], Car:['Congé (reliquat)','102,187,106'], CAN:['Congé ancienneté','102,187,106'], RFr:['Férié récupéré','102,187,106'] };
+      let mPrec = '';
+      for(let x = dloc(finSem), n = 0; n < 120; n++){
+        x = new Date(x.getFullYear(), x.getMonth(), x.getDate() + 1); const j = isoL(x); if(!finMois || j > finMois) break;
+        const t = Object.keys(LIB).filter(k => ((J[j] || {})[k] || []).includes(ini));
+        if(j.slice(0, 7) !== mPrec){ mPrec = j.slice(0, 7); suiteMois += `<div class="pl-sep">Planning du mois · ${MOIS[x.getMonth()]} ${x.getFullYear()}</div>`; }
+        const ti = t.length ? t.map(k => LIB[k][0]).join(' + ') : '—', sc = t.length ? LIB[t[0]][1] : '154,165,177';
+        suiteMois += `<div class="mj ${t.length ? '' : 'mj-inc'}" style="--sc:${sc}"><div class="tag"></div><div class="d"><small>${JS[x.getDay()]}</small><b>${x.getDate()}</b></div><div class="p"><b>${esc(ti)}</b><span>${t.length ? '' : 'poste du jour connu avec le planning de la semaine'}</span></div></div>`;
+      }
+    }catch(e){}
     corps = (vus.length ? vus.map((x, n) => {
       let h = '';
       if(n === 0 && travaille(x)) h += '<div class="pl-sep">Prochain poste</div>';
       else if(x.k !== kPrec || n === 1) h += `<div class="pl-sep">${esc(ps[x.k].titre || 'Semaine')}</div>`;
       kPrec = x.k;
       return h + carte(x.p, x.j, x.ix);
-    }).join('') : '<div class="vide">Aucun jour à venir sur les plannings publiés.</div>') + `<button class="bouton-plein" onclick="plAgenda()">📅 Ajouter mes postes à mon agenda</button><div class="calc-note" style="text-align:center" onclick="plChoisirPrefixe()">Dans l'agenda : « ${esc(plPrefixe())}Salle 3 » · <u>changer</u></div>${!moi.initiales || estResp() ? `<button class="bouton-plein" onclick="localStorage.removeItem('pl_ini');afficher()">Initiales : ${esc(ini)} · changer</button>` : `<div class="calc-note" style="text-align:center">Initiales : ${esc(ini)} · pour les changer, demande à un administrateur</div>`}`;
+    }).join('') + suiteMois : (suiteMois || '<div class="vide">Aucun jour à venir sur les plannings publiés.</div>')) + `<button class="bouton-plein" onclick="plAgenda()">📅 Ajouter mes postes à mon agenda</button><div class="calc-note" style="text-align:center" onclick="plChoisirPrefixe()">Dans l'agenda : « ${esc(plPrefixe())}Salle 3 » · <u>changer</u></div>${!moi.initiales || estResp() ? `<button class="bouton-plein" onclick="localStorage.removeItem('pl_ini');afficher()">Initiales : ${esc(ini)} · changer</button>` : `<div class="calc-note" style="text-align:center">Initiales : ${esc(ini)} · pour les changer, demande à un administrateur</div>`}`;
   } else {
     const barreJ = `<div class="jours">${jours.map(j=>{ const d=dloc(j); const moi=postesDuJour(p,j).some(x=>x.initiales===ini); return `<button class="${j===PL.jour?'on':''} ${j===auj?'auj':''} ${moi?'moi':''}" onclick="PL.jour='${j}';afficher()"><small>${JS[d.getDay()]}</small><b>${d.getDate()}</b></button>`; }).join('')}</div>`;
     const j = PL.jour, tous = postesDuJour(p,j);
