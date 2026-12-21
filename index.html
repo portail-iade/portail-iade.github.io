@@ -667,8 +667,8 @@ body{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
     <a href="#accueil" data-v="accueil"><span data-i="maison"></span>Accueil</a>
     <a href="#annuaire" data-v="annuaire"><span data-i="tel"></span>Annuaire</a>
     <a href="#urgence" data-v="urgence" class="urg"><span data-i="coeur"></span>Urgence</a>
-    <a href="#planning" data-v="moi" onclick="PL.mode='moi';localStorage.setItem('pl_mode','moi');if(location.hash==='#planning')setTimeout(afficher,0)"><span data-i="cal"></span>Planning</a>
-    <a href="#planning" data-v="jour" onclick="PL.mode='jour';localStorage.setItem('pl_mode','jour');if(location.hash==='#planning')setTimeout(afficher,0)"><span data-i="equipe"></span>Équipe</a>
+    <a href="#page/antibioprophylaxie" data-v="antibio"><span data-i="bouclier"></span>Antibio</a>
+    <a href="https://www.vidal.fr/" target="_blank" rel="noopener" data-v="vidal" onclick="return ouvrirVidal()"><span data-i="pilule"></span>Vidal</a>
   </nav>
 </section>
 
@@ -679,7 +679,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-21-152';
+const VERSION = '2026-12-21-153';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -886,7 +886,7 @@ async function afficher(){
   if(!moi) return;
   horsLigneDepuis = 0; $('#bandeau-hl').classList.add('cache');
   { const v0 = (location.hash.slice(1) || 'accueil').split('/')[0];
-    const cle = v0 === 'planning' ? (PL.mode === 'jour' ? 'jour' : 'moi') : v0;
+    const cle = v0 === 'page' && /^antibioprophylaxie/.test(location.hash.split('/')[1] || '') ? 'antibio' : v0;   // 21/12 : nav Antibio + Vidal
     document.querySelectorAll('#nav-bas a').forEach(a => a.classList.toggle('on', a.dataset.v === cle)); }
   const [vue, id, p3] = (location.hash.slice(1) || 'accueil').split('/');
   const C = $('#contenu');
@@ -977,10 +977,6 @@ async function accueilRendu(C, garde){
     <div class="entete"><div class="av">${esc(ini2)}</div><div class="tx"><b>Bonjour ${esc(moi.prenom)}</b><small>${date.charAt(0).toUpperCase()+date.slice(1)}</small></div><button class="loupe-acc" onclick="window.__focusQ=true;location.hash='#chercher'" aria-label="Rechercher dans tout le portail">${ico('loupe')}</button></div>
     <a id="ech-alerte" class="ech-alerte cache" href="#echanges"></a><div id="pl-neuf"></div>
     <div id="hero" class="hero" style="--hc:66,165,245" onclick="PL.mode='moi';localStorage.setItem('pl_mode','moi');location.hash='#planning'"><div class="lb">Mon planning</div><div class="gros">…</div></div>
-    <div class="rapides2">
-      <button onclick="location.hash='#page/antibioprophylaxie'" style="--c:var(--vert)"><span class="rd">${ico('bouclier')}</span><span class="tx"><b>Antibio&shy;prophylaxie</b><small>Par chirurgie</small></span></button>
-      <a href="https://www.vidal.fr/" target="_blank" rel="noopener" onclick="return ouvrirVidal()" style="--c:var(--sarcelle)"><span class="rd">${ico('pilule')}</span><span class="tx"><b>Vidal</b><small>Médicaments</small></span></a>
-    </div>
     <h2>Annonces</h2><div id="annonces-dyn"></div><div id="bourse-zone">${carteBourseHTML(lireGarde('echanges|'))}</div><div id="mes-gardes"></div><div class="annonce-mini" style="cursor:pointer" onclick="location.hash='#desid'"><span class="pi" style="background:rgba(var(--violet),.18);color:rgb(var(--violet))">${ico('cal')}</span><div style="flex:1"><b>Mes désidératas</b><small>Noter mes souhaits, jour par jour</small></div><span style="color:var(--doux);align-self:center">${ico('chevron')}</span></div><div id="ann-stat">${annStatHTML(d)}</div>
     <h2>Bibliothèque</h2>
     <div class="biblio">${carteLivre('livret')}${carteLivre('carnet')}<button class="livre" style="--c:var(--bleu)" onclick="location.hash='#recos'"><span class="dos"></span><span class="pi">${ico('doc')}</span><span class="tx"><b>Recommandations SFAR</b><small>RFE, RPP</small></span></button></div>
