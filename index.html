@@ -684,7 +684,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-21-167';
+const VERSION = '2026-12-21-168';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -1567,7 +1567,7 @@ async function vuePharmaco(C, id){
     <div class="ph-chips"><button data-f="" class="${PH.fam ? '' : 'on'}" style="--fc:154,165,177">Tous</button>${fams.map(c => `<button data-f="${c}" class="${PH.fam === c ? 'on' : ''}" style="--fc:${ETQ_RGB[c]}">${esc(ETQ[c])}</button>`).join('')}</div>
     <div id="ph-res"></div>
     <button class="bouton-plein" onclick="location.hash='#livre/livret'">Ouvrir le livret PDF d'origine</button>
-    <div class="ph-src">Livret de pharmacologie élaboré et enrichi par les promotions successives d'étudiants IADE (édition juillet 2026).</div>`;
+    <div class="ph-src">Livret de pharmacologie amélioré petit à petit par les promotions de l'école d'IADE (édition juillet 2026), adapté à notre établissement : présentations et préparations des médicaments d'urgence de l'établissement, qui font foi.</div>`;
   const rendre = () => {
     const q = sansAccent($('#q-ph').value.trim());
     let l = d.fiches.filter(f => !PH.fam || etqCode(f.id) === PH.fam);
