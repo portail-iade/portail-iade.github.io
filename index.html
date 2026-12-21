@@ -673,7 +673,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-21-147';
+const VERSION = '2026-12-21-148';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -1627,6 +1627,39 @@ const ADMIN = [
   <ul><li>Le planning est <b>lu automatiquement</b> dès que la photo de la feuille de la semaine arrive sur le groupe Signal de l'équipe (ou qu'un administrateur l'envoie).</li>
   <li>Une erreur de lecture (initiales, case jaune…) : la signaler à l'administrateur principal, qui la fait corriger.</li>
   <li>Les règles d'horaires (7h30 / 8h, SSPI, maternité…) sont dans le Mode d'emploi.</li></ul>`],
+ ['--vert', 'cal', 'Couleurs des postes dans Google Agenda', `
+  <p>Pour un collègue qui le demande : un petit script dans <b>son propre compte Google</b> colore tout seul les postes importés avec « Ajouter mes postes à mon agenda » : <b>vert</b> = jour de travail, <b>rouge</b> = garde, astreinte ou nuit. Ses autres rendez-vous ne bougent pas (le script ne touche que les événements dont la note contient « Portail IADE »). Gratuit, rien ne passe par le portail.</p>
+  <p><b>Installation (une seule fois, 5 minutes, sur un ordinateur)</b></p>
+  <ol><li>Copier le script ci-dessous (bouton « Copier le script ») et se l'envoyer (mail, Signal…) pour l'avoir sur l'ordinateur.</li>
+  <li>Sur l'ordinateur, aller sur <b>script.google.com</b> avec le compte Google de son agenda.</li>
+  <li><b>« Nouveau projet »</b> (en haut à gauche), puis renommer « Projet sans titre » en <b>Couleurs agenda</b>.</li>
+  <li>Effacer tout le code affiché, coller le script.</li>
+  <li>Cliquer sur la <b>disquette</b> (Enregistrer).</li>
+  <li>En haut, dans la liste des fonctions, choisir <b>installer</b>, puis <b>Exécuter</b>.</li>
+  <li>Autorisation Google : <b>« Examiner les autorisations »</b> → son compte → <b>« Paramètres avancés »</b> (en bas à gauche) → <b>« Accéder à Couleurs agenda (non sécurisé) »</b> → <b>« Autoriser »</b>. C'est normal : le script est le sien, Google ne l'a simplement pas vérifié.</li>
+  <li>Attendre <b>« Exécution terminée »</b> : les postes déjà importés changent de couleur.</li></ol>
+  <p>Ensuite plus rien à faire : le script repasse <b>toutes les heures</b> (de la semaine passée à 4 mois devant). Après un import, les couleurs arrivent dans l'heure. Pour l'arrêter : script.google.com → le projet → icône réveil (Déclencheurs) → supprimer.</p>
+  <textarea id="script-couleurs" readonly style="width:100%;height:220px;font:12px/1.4 monospace;background:var(--carte,#111);color:inherit;border:1px solid rgba(127,127,127,.35);border-radius:10px;padding:8px;box-sizing:border-box">// Couleurs des postes du portail dans Google Agenda : vert = travail, rouge = garde / astreinte / nuit
+const ROUGE = /garde|astreinte|nuit/i;
+
+function colorer() {
+  const debut = new Date(); debut.setDate(debut.getDate() - 7);
+  const fin = new Date(); fin.setDate(fin.getDate() + 120);
+  CalendarApp.getAllOwnedCalendars().forEach(cal =&gt; {
+    cal.getEvents(debut, fin).forEach(e =&gt; {
+      if (!/Portail IADE/.test(e.getDescription())) return;   // seulement les postes importés du portail
+      const c = ROUGE.test(e.getTitle()) ? CalendarApp.EventColor.RED : CalendarApp.EventColor.GREEN;
+      if (e.getColor() !== c) e.setColor(c);
+    });
+  });
+}
+
+function installer() {
+  ScriptApp.getProjectTriggers().forEach(t =&gt; ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('colorer').timeBased().everyHours(1).create();
+  colorer();
+}</textarea>
+  <button class="bouton-plein" onclick="navigator.clipboard.writeText(document.getElementById('script-couleurs').value).then(()=>dialogue('Script copié.'),()=>dialogue('Copie impossible : sélectionne le texte à la main.'))">Copier le script</button>`],
  ['--ambre', 'equipe', 'Bourse aux échanges', `
   <p>Onglet <b>Echanges</b>. Pour retirer une annonce erronée : mettre <b>Statut</b> = <i>retiré</i>. Un échange accepté (statut <i>accepté</i>) modifie le planning affiché des deux personnes. La validation par le cadre reste nécessaire pour les gardes et astreintes.</p>`],
  ['--violet', 'doc', 'Protocoles et documents', `
