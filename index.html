@@ -680,7 +680,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-21-158';
+const VERSION = '2026-12-21-159';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -1941,7 +1941,7 @@ async function vueMoi(){
       <div class="cpt-t">Mon compteur</div>
       <div class="cpt-g cpt-pris">${[['CA ' + pris.an, 'pris', pris.CA], ['Fériés', 'pris', pris.RFr], ['CAN', 'posés', pris.CAN]].map(([t, v, n]) => `<div><small>${t} ${v}</small><b>${n}</b></div>`).join('')}</div>
       ${pris.Car ? `<div class="cpt-att" style="color:var(--doux)">+ ${pris.Car} jour${pris.Car > 1 ? 's' : ''} de CA ${pris.an - 1} (reliquat) posé${pris.Car > 1 ? 's' : ''} en ${pris.an}</div>` : ''}
-      <div class="cpt-att" style="margin-bottom:10px">Ne pas tenir compte pour l'instant : on attend le nouveau planning pour que ça marche correctement</div>
+      <div class="cpt-att" style="margin-bottom:10px;color:#ff6b6b">Ne pas tenir compte pour l'instant : on attend le nouveau planning pour que ça marche correctement</div>
       <div class="cpt-g">${['CA', 'Fériés', 'CAN'].map(t => `<div><small>${t} restants</small><b>—</b></div>`).join('')}</div>
       <div class="cpt-att">En attente de validation du nouveau logiciel de planning</div>
       <div class="cpt-l"><span>Astreintes (déplacements) · ${MOIS[auj.getMonth()]}</span><b>${dureeAst(tm)}${nm ? ` <small>(${nm})</small>` : ''}</b></div>
