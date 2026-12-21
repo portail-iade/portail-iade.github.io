@@ -673,7 +673,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-20-146';
+const VERSION = '2026-12-21-147';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -2948,7 +2948,7 @@ async function vuePlanning(C, id){
       else if(x.k !== kPrec || n === 1) h += `<div class="pl-sep">${esc(ps[x.k].titre || 'Semaine')}</div>`;
       kPrec = x.k;
       return h + carte(x.p, x.j, x.ix);
-    }).join('') : '<div class="vide">Aucun jour à venir sur les plannings publiés.</div>') + `<button class="bouton-plein" onclick="plAgenda()">📅 Ajouter mes postes à mon agenda</button>${!moi.initiales || estResp() ? `<button class="bouton-plein" onclick="localStorage.removeItem('pl_ini');afficher()">Initiales : ${esc(ini)} · changer</button>` : `<div class="calc-note" style="text-align:center">Initiales : ${esc(ini)} · pour les changer, demande à un administrateur</div>`}`;
+    }).join('') : '<div class="vide">Aucun jour à venir sur les plannings publiés.</div>') + `<button class="bouton-plein" onclick="plAgenda()">📅 Ajouter mes postes à mon agenda</button><div class="calc-note" style="text-align:center" onclick="plChoisirPrefixe()">Dans l'agenda : « ${esc(plPrefixe())}Salle 3 » · <u>changer</u></div>${!moi.initiales || estResp() ? `<button class="bouton-plein" onclick="localStorage.removeItem('pl_ini');afficher()">Initiales : ${esc(ini)} · changer</button>` : `<div class="calc-note" style="text-align:center">Initiales : ${esc(ini)} · pour les changer, demande à un administrateur</div>`}`;
   } else {
     const barreJ = `<div class="jours">${jours.map(j=>{ const d=dloc(j); const moi=postesDuJour(p,j).some(x=>x.initiales===ini); return `<button class="${j===PL.jour?'on':''} ${j===auj?'auj':''} ${moi?'moi':''}" onclick="PL.jour='${j}';afficher()"><small>${JS[d.getDay()]}</small><b>${d.getDate()}</b></button>`; }).join('')}</div>`;
     const j = PL.jour, tous = postesDuJour(p,j);
@@ -3019,13 +3019,18 @@ function plBornes(x){
   if(!m) return null;
   return { d: +m[1]*60 + (+m[2]||0), f: +m[3]*60 + (+m[4]||0), txt: /ou/.test(h) ? 'Horaire possible : ' + h : '' };
 }
+// mot devant le poste dans l'agenda : choisi par chacun, gardé sur son téléphone seulement (21/12/2026)
+function plPrefixe(){ const m = localStorage.getItem('pl_prefixe'); const v = m === null ? 'Travail' : m.trim(); return v ? v + ' · ' : ''; }
+function plChoisirPrefixe(){
+  const m = localStorage.getItem('pl_prefixe'), v = prompt('Mot affiché devant le poste dans ton agenda (ex. Travail, Bloc…). Laisse vide pour n\'afficher que le poste.', m === null ? 'Travail' : m);
+  if(v === null) return; localStorage.setItem('pl_prefixe', v.trim().slice(0, 20)); afficher(); }
 function plEvenements(ini){
   const auj = iso(new Date()), l = [];
   (PL.liste || []).forEach((f, i) => { const p = PL.data[f.id]; if(!p) return;
     for(const j of semaineJours(p)){ if(j < auj) continue;
       const mes = postesDuJour(p, j).filter(x => x.initiales === ini); if(!mes.length) continue;
       const x = mes[0], b = plBornes(x);
-      l.push({ j, titre: 'IADE · ' + mes.map(m => m.decale ? (/^(garde|nuit|astreinte)/i.test(m.sect) ? m.sect : 'Horaire ' + libDecale(m.sect)) : m.sect).join(' puis '),
+      l.push({ j, titre: plPrefixe() + mes.map(m => m.decale ? (/^(garde|nuit|astreinte)/i.test(m.sect) ? m.sect : 'Horaire ' + libDecale(m.sect)) : m.sect).join(' puis '),
                b, note: [b && b.txt, x.surlignage === 'bleu' ? 'Pédiatrie' : '', x.echange ? 'Échange avec ' + x.echange : '', 'Portail IADE : en cas de doute, la feuille affichée au bloc fait foi.'].filter(Boolean).join('\n') }); } });
   return l.sort((a, b) => a.j.localeCompare(b.j));
 }
