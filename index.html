@@ -722,7 +722,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-21-201';
+const VERSION = '2026-12-21-202';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -2105,7 +2105,7 @@ async function vueMoi(){
       <div class="cpt-l"><span>Astreintes (déplacements) · ${a0}</span><b>${dureeAst(ta)}</b></div>
       <div class="cpt-l"><span>Heures sup. · ${new Date().getFullYear()}</span><b>${hl.length ? dureeHS(hT) + ` <small>(validées ${dureeHS(hV)})</small>` : '0h00'}</b></div>
     </div>
-    <button class="bouton-plein moi-b" onclick="location.hash='#astreintes'">${ico('alerte')}Mes astreintes · noter un déplacement</button>
+    <button class="bouton-plein moi-b" onclick="location.hash='#astreintes'">${ico('tel')}Mes astreintes</button>
     <button class="bouton-plein moi-b" onclick="location.hash='#heures'">${ico('tendance')}Mes heures supplémentaires</button>
     <button class="bouton-plein moi-b" onclick="location.hash='#desid'">${ico('cal')}Mes désidératas</button>
     ${estResp() ? `<div class="rub">Équipe (administrateurs et cadre)</div>
