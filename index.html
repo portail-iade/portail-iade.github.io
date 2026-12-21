@@ -690,7 +690,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-21-172';
+const VERSION = '2026-12-21-173';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -1003,7 +1003,7 @@ async function accueilRendu(C, garde){
     <div class="entete"><div class="av">${esc(ini2)}</div><div class="tx"><b>Bonjour ${esc(moi.prenom)}</b><small>${date.charAt(0).toUpperCase()+date.slice(1)}</small></div><button class="loupe-acc" onclick="window.__focusQ=true;location.hash='#chercher'" aria-label="Rechercher dans tout le portail">${ico('loupe')}</button></div>
     <a id="ech-alerte" class="ech-alerte cache" href="#echanges"></a><div id="pl-neuf"></div>
     <div id="hero" class="hero" style="--hc:66,165,245" onclick="PL.mode='moi';localStorage.setItem('pl_mode','moi');location.hash='#planning'"><div class="lb">Mon planning</div><div class="gros">…</div></div>
-    <h2>Annonces</h2><div id="annonces-dyn"></div><div id="bourse-zone">${localStorage.getItem('api_acc_bourse') || carteBourseHTML(lireGarde('echanges|'))}</div><div id="mes-gardes">${localStorage.getItem('api_acc_gardes') || ''}</div><div class="annonce-mini" style="cursor:pointer" onclick="location.hash='#desid'"><span class="pi" style="background:rgba(var(--violet),.18);color:rgb(var(--violet))">${ico('cal')}</span><div style="flex:1"><b>Mes désidératas</b><small>Noter mes souhaits, jour par jour</small></div><span style="color:var(--doux);align-self:center">${ico('chevron')}</span></div><div id="ann-stat">${annStatHTML(d)}</div>
+    <h2>Annonces</h2><div id="annonces-dyn"></div><div id="bourse-zone">${localStorage.getItem('api_acc_bourse') || carteBourseHTML(lireGarde('echanges|'))}</div><div id="mes-gardes">${localStorage.getItem('api_acc_gardes') || ''}</div><div id="ann-stat">${annStatHTML(d)}</div>
     <h2>Bibliothèque</h2>
     <div class="biblio">${carteLivre('livret')}${carteLivre('carnet')}<button class="livre" style="--c:var(--bleu)" onclick="location.hash='#recos'"><span class="dos"></span><span class="pi">${ico('doc')}</span><span class="tx"><b>Recommandations SFAR</b><small>RFE, RPP</small></span></button></div>
     <h2>Outils</h2>
@@ -1981,7 +1981,6 @@ async function vueMoi(){
   const l = a.lignes || [], auj = new Date(), m0 = isoL(auj).slice(0, 7), a0 = String(auj.getFullYear());
   const tot = f => l.filter(f).reduce((s, x) => s + x.minutes, 0);
   const tm = tot(x => x.date.startsWith(m0)), ta = tot(x => x.date.startsWith(a0)), nm = l.filter(x => x.date.startsWith(m0)).length;
-  const prochain = x => x ? `<b>${esc(dCourt(x.j))}</b> · ${esc(x.t)}` : '<span class="doux">pas dans les plannings reçus</span>';
   // déjà pris / posés (20/12/2026) : d'après les plannings du mois ou de l'année reçus ; « Car » = CA de l'année d'avant non posés (reliquat)
   let pris = { an: auj.getFullYear(), CA: 0, RFr: 0, CAN: 0, Car: 0 };
   try{ const g = await chargerGN(), J = g.jours || {}, ks = Object.keys(J).filter(k => ['CA','Car','CAN','RFr'].some(t => (J[k][t] || []).includes(ini)));
@@ -1989,7 +1988,7 @@ async function vueMoi(){
     pris.an = an;
     ks.filter(k => +k.slice(0, 4) === an).forEach(k => ['CA','Car','CAN','RFr'].forEach(t => { if((J[k][t] || []).includes(ini)) pris[t]++; }));
   }catch(e){}
-  return `<div class="cpt">
+  return `<div style="margin-bottom:12px">${carteGardesHTML(pp, false)}</div><div class="cpt">
       <div class="cpt-t">Mon compteur</div>
       <div class="cpt-g cpt-pris">${[['CA ' + pris.an, 'pris', pris.CA], ['Fériés', 'pris', pris.RFr], ['CAN', 'posés', pris.CAN]].map(([t, v, n]) => `<div><small>${t} ${v}</small><b>${n}</b></div>`).join('')}</div>
       ${pris.Car ? `<div class="cpt-att" style="color:var(--doux)">+ ${pris.Car} jour${pris.Car > 1 ? 's' : ''} de CA ${pris.an - 1} (reliquat) posé${pris.Car > 1 ? 's' : ''} en ${pris.an}</div>` : ''}
@@ -1999,8 +1998,6 @@ async function vueMoi(){
       <div class="cpt-l"><span>Astreintes (déplacements) · ${MOIS[auj.getMonth()]}</span><b>${dureeAst(tm)}${nm ? ` <small>(${nm})</small>` : ''}</b></div>
       <div class="cpt-l"><span>Astreintes (déplacements) · ${a0}</span><b>${dureeAst(ta)}</b></div>
       <div class="cpt-l"><span>Heures sup. · ${new Date().getFullYear()}</span><b>${hl.length ? dureeHS(hT) + ` <small>(validées ${dureeHS(hV)})</small>` : '0h00'}</b></div>
-      <div class="cpt-l"><span>Prochaine astreinte</span><span>${prochain(pp.astreinte)}</span></div>
-      <div class="cpt-l"><span>Prochaine garde</span><span>${prochain(pp.garde)}</span></div>
     </div>
     <button class="bouton-plein moi-b" onclick="location.hash='#astreintes'">🚑 Mes astreintes · noter un déplacement</button>
     <button class="bouton-plein moi-b" onclick="location.hash='#desid'">🗓 Mes désidératas</button>
@@ -3005,13 +3002,16 @@ function carteBourse(resume, nb){   // carte « Bourse aux échanges » dans les
   try{ localStorage.setItem('api_acc_bourse', z.innerHTML); }catch(e){}   // affichée tout de suite à la prochaine ouverture (21/12/2026)
 }
 // carte « ma prochaine astreinte / garde » sur l'accueil, sous la bourse (21/12/2026)
+// Carte « Prochaines gardes et astreintes » : accueil (avec lien vers Mon suivi) et Mon suivi (21/12/2026)
+function carteGardesHTML(pp, lien){
+  const t = (n, x) => { const q = x && (/nuit/i.test(x.t) ? ' nuit' : /jour/i.test(x.t) ? ' jour' : '');
+    return `<div class="mg-l">${n} : ${x ? `<b>${esc(dloc(x.j).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, ''))}</b>${q}` : '—'}</div>`; };
+  return `<div class="annonce-mini" style="${lien ? 'cursor:pointer;' : ''}flex-wrap:wrap;row-gap:6px"${lien ? ` onclick="location.hash='#planning/moi'"` : ''}><span class="pi" style="background:rgba(var(--bleu),.16);color:rgb(var(--bleu))">${ico('cal')}</span><div style="flex:1;min-width:0;align-self:center"><b>Prochaines gardes et astreintes</b></div>${lien ? `<span style="color:var(--doux);align-self:center">${ico('chevron')}</span>` : ''}<div class="mg">${t('Garde', (pp || {}).garde)}${t('Astreinte', (pp || {}).astreinte)}</div></div>`;
+}
 async function majMesGardes(){   // 21/12 : carte sobre, 2 lignes courtes Garde / Astreinte
   const z = document.getElementById('mes-gardes'), ini = localStorage.getItem('pl_ini'); if(!z || !ini) return;
   try{
-    const pp = await prochainsPostes(ini);
-    const t = (n, x) => { const q = x && (/nuit/i.test(x.t) ? ' nuit' : /jour/i.test(x.t) ? ' jour' : '');
-      return `<div class="mg-l">${n} : ${x ? `<b>${esc(dloc(x.j).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, ''))}</b>${q}` : '—'}</div>`; };
-    z.innerHTML = `<div class="annonce-mini" style="cursor:pointer;flex-wrap:wrap;row-gap:6px" onclick="location.hash='#planning/moi'"><span class="pi" style="background:rgba(var(--bleu),.16);color:rgb(var(--bleu))">${ico('cal')}</span><div style="flex:1;min-width:0;align-self:center"><b>Prochaines gardes et astreintes</b></div><span style="color:var(--doux);align-self:center">${ico('chevron')}</span><div class="mg">${t('Garde', pp.garde)}${t('Astreinte', pp.astreinte)}</div></div>`;
+    z.innerHTML = carteGardesHTML(await prochainsPostes(ini), true);
     try{ localStorage.setItem('api_acc_gardes', z.innerHTML); }catch(e){}   // affichée tout de suite à la prochaine ouverture (21/12/2026)
   }catch(e){}
 }
