@@ -680,7 +680,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-21-154';
+const VERSION = '2026-12-21-155';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -2829,7 +2829,7 @@ async function majMesGardes(){   // 21/12 : carte sobre, 2 lignes courtes Garde 
     const pp = await prochainsPostes(ini);
     const t = (n, x) => { const q = x && (/nuit/i.test(x.t) ? ' nuit' : /jour/i.test(x.t) ? ' jour' : '');
       return `<div class="mg-l">${n} : ${x ? `<b>${esc(dloc(x.j).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, ''))}</b>${q}` : '—'}</div>`; };
-    z.innerHTML = `<div class="annonce-mini" style="cursor:pointer;flex-wrap:wrap;row-gap:6px" onclick="location.hash='#planning/moi'"><span class="pi" style="background:rgba(var(--bleu),.16);color:rgb(var(--bleu))">${ico('cal')}</span><div style="flex:1;min-width:0;align-self:center"><b>Mes prochaines gardes et astreintes</b></div><span style="color:var(--doux);align-self:center">${ico('chevron')}</span><div class="mg">${t('Garde', pp.garde)}${t('Astreinte', pp.astreinte)}</div></div>`;
+    z.innerHTML = `<div class="annonce-mini" style="cursor:pointer;flex-wrap:wrap;row-gap:6px" onclick="location.hash='#planning/moi'"><span class="pi" style="background:rgba(var(--bleu),.16);color:rgb(var(--bleu))">${ico('cal')}</span><div style="flex:1;min-width:0;align-self:center"><b>Prochaines gardes et astreintes</b></div><span style="color:var(--doux);align-self:center">${ico('chevron')}</span><div class="mg">${t('Garde', pp.garde)}${t('Astreinte', pp.astreinte)}</div></div>`;
   }catch(e){}
 }
 async function annonceEchanges(){   // bandeau clignotant en haut de l'accueil s'il y a un échange ouvert d'un collègue (19/12/2026)
