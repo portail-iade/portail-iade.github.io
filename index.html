@@ -705,6 +705,7 @@ body{padding-bottom:calc(130px + env(safe-area-inset-bottom))}
 .ms-r{display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;border:0;border-top:1px solid var(--ligne);background:none;color:var(--txt);font:600 15.5px system-ui;text-align:left;cursor:pointer}.ms-r:first-child{border-top:0}
 .ms-r .ms-ri{margin:0;width:32px;height:32px}.ms-rt{flex:1}.ms-r>.ico:last-child{width:18px;height:18px;color:var(--doux)}
 .ms-prive{display:flex;align-items:center;justify-content:center;gap:7px;margin:16px 0 4px;font-size:12.5px;color:var(--doux)}.ms-prive .ico{width:15px;height:15px}
+.version-pied{text-align:center;font-size:11.5px;color:var(--doux);opacity:.6;margin:2px 0 8px;letter-spacing:.03em}
 </style>
 </head>
 <body>
@@ -747,7 +748,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-21-204';
+const VERSION = '2026-12-21-205';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -1099,7 +1100,8 @@ async function accueilRendu(C, garde){
       <span style="--c:var(--violet)">${ico('cal')}<b>Nuits 2028</b></span>
       <span style="--c:var(--ambre);grid-column:1/-1">${ico('calc')}<span style="display:block;padding:0;border:0;opacity:1"><b style="display:block">Vérifie ton salaire</b><small>En fonction de tes gardes et astreintes</small></span></span>
     </div>
-    <a href="#guide" style="display:flex;align-items:center;justify-content:center;gap:6px;margin:18px 0 6px;color:var(--doux);font-size:13.5px;text-decoration:none">${ico('info','gd-i')}<span>Mode d'emploi du portail</span></a>`;
+    <a href="#guide" style="display:flex;align-items:center;justify-content:center;gap:6px;margin:18px 0 6px;color:var(--doux);font-size:13.5px;text-decoration:none">${ico('info','gd-i')}<span>Mode d'emploi du portail</span></a>
+    <div class="version-pied">Version ${VERSION.split('-').pop()} · ${VERSION.slice(8,10)}/${VERSION.slice(5,7)}/${VERSION.slice(0,4)}</div>`;
   majHorloge(); majPlNeuf();
   const pH = remplirHero(), pA = remplirAnnonces();
   if(garde) await Promise.all([pH, pA]); else pA.then(annonceEchanges);
