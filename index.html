@@ -696,7 +696,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-21-181';
+const VERSION = '2026-12-21-182';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -1035,15 +1035,13 @@ async function accueilRendu(C, garde){
   if(garde) await Promise.all([pH, pA]); else pA.then(annonceEchanges);
 }
 
-// SSPI BOV du soir : vrais horaires 12h → 21h22, sans les 10 min d'habillage retirées (Laurent, 21/12/2026)
-const sspiSoir = (x, debut) => /sspi\s*bov/i.test(x.sect || '') && debut >= 12 * 60;
 function horairesTexte(x){
   if(!x) return '';
   if(x.decale) return '';   // horaire décalé : seul le début est affiché (dans le titre du poste)
   if(x.horaire){   // « 8H/17H22 9H/16H30 » → « 8h → 17h12 ou 9h → 16h20 » (journée de 9h22 : fin − 10 min d'habillage)
     const long = estLong(x), paires = [...String(x.horaire).toLowerCase().matchAll(/(\d{1,2}h\d{0,2})\s*[\/-]\s*(\d{1,2})h(\d{0,2})/g)];
     if(!paires.length) return x.horaire;
-    return paires.map(m => { const [dh,dm] = m[1].split('h').map(Number), d = dh*60 + (dm||0), f = +m[2]*60 + (+m[3]||0), t = f - (f - d >= 560 && !sspiSoir(x, d) ? 10 : 0); return `${m[1]} → ${Math.floor(t/60)}h${t%60 ? String(t%60).padStart(2,'0') : ''}`; }).join(' ou ');
+    return paires.map(m => { const [dh,dm] = m[1].split('h').map(Number), d = dh*60 + (dm||0), f = +m[2]*60 + (+m[3]||0), t = f - (f - d >= 560 ? 10 : 0); return `${m[1]} → ${Math.floor(t/60)}h${t%60 ? String(t%60).padStart(2,'0') : ''}`; }).join(' ou ');
   }
   if(/sspi/i.test(x.sect)) return '';
   if(x.debut){ const [h,m] = x.debut.split('h').map(Number), t = h*60 + (m||0) + (estLong(x) ? 552 : 442); return `${x.debut} → ${Math.floor(t/60)}h${String(t%60).padStart(2,'0')}`; }
@@ -1057,7 +1055,7 @@ function bornesPoste(x){
   if(t.length < 2 || (!x.decale && /journée de/i.test(horairesTexte(x)))) return null;
   // 10 min gagnées pour s'habiller : 11h30 → 20h42, 12h → 21h12 (fin de la feuille − 10) ; 14h → 14h10 (début + 10, fin 21h30)
   if(x.decale && !/^\s*14h(?!\d)/i.test(x.sect)) t[1] -= 10;
-  if(!x.decale && x.horaire && (estLong(x) || t[1] - t[0] >= 560) && !sspiSoir(x, t[0])) t[1] -= 10;   // journée de 9h22 avec horaire : 9h → 18h12, 8h → 17h12
+  if(!x.decale && x.horaire && (estLong(x) || t[1] - t[0] >= 560)) t[1] -= 10;   // journée de 9h22 avec horaire : 9h → 18h12, 8h → 17h12
   return { deb: t[0], fin: t[1] > t[0] ? t[1] : t[1] + 1440 };
 }
 function dureeTxt(m){ m = Math.max(0, Math.round(m)); const h = Math.floor(m/60), r = m%60; return h ? `${h} h ${String(r).padStart(2,'0')}` : `${r} min`; }
