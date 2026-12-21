@@ -53,7 +53,7 @@ h2{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--do
 .num.multi{flex-wrap:wrap}
 .num.multi .n{flex:1 0 100%}
 .num .n small{display:block;color:var(--doux);font-size:12.5px}
-.num a{flex:none;text-decoration:none;color:#06222a;background:rgb(var(--sarcelle));font-weight:800;border-radius:12px;padding:8px 12px;font-size:16px}
+.num a{flex:none;text-decoration:none;color:rgb(var(--sarcelle));background:rgba(var(--sarcelle),.1);font-weight:800;border-radius:12px;padding:8px 12px;font-size:17px;font-variant-numeric:tabular-nums;cursor:text;user-select:text}
 .vide{color:var(--doux);text-align:center;padding:30px 10px}
 iframe.page{width:100%;border:0;border-radius:16px;background:var(--bg);height:calc(100vh - 90px)}
 .fichier{display:flex;align-items:center;gap:12px;background:var(--carte);border:1px solid var(--ligne);border-radius:16px;padding:12px 14px;margin-bottom:8px;cursor:pointer;width:100%;text-align:left}
@@ -774,7 +774,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-22-216';
+const VERSION = '2026-12-22-217';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -1321,7 +1321,7 @@ async function vueAnnuaire(C){
       if(x['Rubrique'] !== rub){ rub = x['Rubrique']; html += `<div class="rub">${esc(rub)}</div>`; }
       const nums = String(x['Numéro']).split('/').map(s=>s.trim()).filter(Boolean);
       const ed = admin && ANN.edit && x._r;
-      html += `<div class="num${nums.length > 2 ? ' multi' : ''}${ed ? ' ann-mod' : ''}"${ed ? ` onclick="annEditer(${d.lignes.indexOf(x)})"` : ''}><div class="n">${esc(x['Nom'])}${x['Note']?`<small>${esc(x['Note'])}</small>`:''}</div>${nums.map(n => ed ? `<a>${esc(n)}</a>` : `<a href="tel:${esc(n.replace(/\s/g,''))}">${esc(n)}</a>`).join('')}</div>`;
+      html += `<div class="num${nums.length > 2 ? ' multi' : ''}${ed ? ' ann-mod' : ''}"${ed ? ` onclick="annEditer(${d.lignes.indexOf(x)})"` : ''}><div class="n">${esc(x['Nom'])}${x['Note']?`<small>${esc(x['Note'])}</small>`:''}</div>${nums.map(n => ed ? `<a>${esc(n)}</a>` : ` <a>${esc(n)}</a>`).join('')}</div>`;
     }
     $('#liste').innerHTML = html || '<div class="vide">Aucun résultat</div>';
   };
@@ -2481,7 +2481,7 @@ const GUIDE = [
   <p><b>La page Arrêt cardiaque est-elle validée ?</b><br>Pas encore : c'est un brouillon d'après l'ERC 2021 et la SFAR, en cours de validation par un médecin anesthésiste (bandeau jaune en haut de la page).</p>
   <p><b>Une idée, une erreur ?</b><br>Participer → Axes d'amélioration · Portail IADE.</p>`, 'Démarrer'],
  ['--sarcelle', 'loupe', 'Rechercher dans tout le portail', `
-  <p>La <b>loupe</b> en haut à droite de l'accueil cherche partout à la fois : <b>outils</b>, <b>annuaire</b> (numéros cliquables), <b>médicaments du livret</b>, <b>carnet magique</b>, <b>ACAR</b>, <b>recommandations SFAR</b> et <b>protocoles</b>. Le micro permet de dicter.</p>
+  <p>La <b>loupe</b> en haut à droite de l'accueil cherche partout à la fois : <b>outils</b>, <b>annuaire</b>, <b>médicaments du livret</b>, <b>carnet magique</b>, <b>ACAR</b>, <b>recommandations SFAR</b> et <b>protocoles</b>. Le micro permet de dicter.</p>
   <ul><li>Les résultats sont rangés par rubrique (3 par rubrique, « Voir les … résultats » pour tout afficher). Un mot présent seulement dans le texte d'une fiche est signalé « cité dans le texte ».</li>
   <li>Elle marche <b>sans réseau</b> sur ce qui a déjà été ouvert sur le téléphone ; seuls les documents de la SFAR demandent du réseau pour s'ouvrir.</li>
   <li><b>Planning</b> : « je fais quoi le 25 », « que fait CES le 26 décembre », « qui est de garde samedi », « demain », ou juste des initiales (« CES planning ») pour ses prochains jours. Les <b>prénoms</b> marchent aussi (« que fait Julie lundi ») pour chaque collègue qui a choisi ses initiales dans le portail.</li>
@@ -2519,7 +2519,7 @@ const GUIDE = [
   <p><b>Deux bourses séparées :</b> les IADE ne voient et n'échangent qu'entre IADE, les aides-soignants qu'entre aides-soignants. Le planning de l'équipe est quand même corrigé pour tout le monde après un échange accepté.</p>`, 'Planning'],
  ['--rouge', 'coeur', 'Urgence et arrêt cardiaque', `
   <p><b>Une seule adresse pour chaque chose :</b> l'urgence est dans le bouton rouge, l'antibioprophylaxie et Vidal dans la barre du bas, les fiches, recommandations et protocoles dans la <b>Bibliothèque</b>, le calcul des doses dans <b>Calculs</b> (et dans le bouton rouge).</p>
-  <p>Sur la page Urgence, le gros bouton rouge <b>Arrêt cardiaque</b> est en haut ; les numéros sont en dessous : <b>un appui sur le numéro appelle</b>. Sur la page Arrêt cardiaque, « Démarrer l'arrêt » reste en bas de l'écran pendant qu'on lit l'algorithme, et les <b>4H 4T</b> se cochent au doigt.</p>
+  <p>Sur la page Urgence, le gros bouton rouge <b>Arrêt cardiaque</b> est en haut ; les numéros utiles sont en dessous (affichés seulement, sans appel direct). Sur la page Arrêt cardiaque, « Démarrer l'arrêt » reste en bas de l'écran pendant qu'on lit l'algorithme, et les <b>4H 4T</b> se cochent au doigt.</p>
   <p>Le bouton rouge du bas ouvre la page <b>Urgence</b> : arrêt cardiaque (chrono, chocs, adrénaline, dictée au micro), aides cognitives SFAR, médicaments d'urgence, calcul des doses, numéros utiles.</p>
   <p>La page Arrêt cardiaque suit les recommandations ERC 2021 et les aides cognitives SFAR ; elle reste un <b>outil d'aide</b> et doit être validée par un médecin anesthésiste.</p>`, 'Urgence'],
  ['--rouge', 'livre', 'ACAR SFAR — aides cognitives', `
@@ -2709,7 +2709,7 @@ async function vueChercher(C){
     // Annuaire : numéros directement cliquables
     if(S.annuaire){ const l = S.annuaire.lignes.filter(x => gsTout(x['Rubrique'] + ' ' + x['Nom'] + ' ' + x['Numéro'] + ' ' + (x['Note'] || ''), q)).map(x => {
         const nums = String(x['Numéro']).split('/').map(s => s.trim()).filter(Boolean);
-        return `<div class="num${nums.length > 2 ? ' multi' : ''}"><div class="n">${esc(x['Nom'])}<small>${esc(x['Rubrique'])}${x['Note'] ? ' · ' + esc(x['Note']) : ''}</small></div>${nums.map(n => `<a href="tel:${esc(n.replace(/\s/g, ''))}">${esc(n)}</a>`).join('')}</div>`; });
+        return `<div class="num${nums.length > 2 ? ' multi' : ''}"><div class="n">${esc(x['Nom'])}<small>${esc(x['Rubrique'])}${x['Note'] ? ' · ' + esc(x['Note']) : ''}</small></div>${nums.map(n => ` <a>${esc(n)}</a>`).join('')}</div>`; });
       groupes.push(['Annuaire', l, true]); } else groupes.push(['Annuaire', S.annuaire]);
     if(S.pharmaco){ const F = S.pharmaco.fiches, a = F.filter(f => gsTout(phTexte(f), q)), b = F.filter(f => !a.includes(f) && gsTout(JSON.stringify(f.sections), q));
       groupes.push(['Médicaments (livret)', [...a.map(f => it('#pharmaco/' + f.id, f.nom, f.dci || f.sous || '', '', '102,187,106')), ...b.map(f => it('#pharmaco/' + f.id, f.nom, 'Cité dans le texte', '', '102,187,106'))], true]); } else groupes.push(['Médicaments (livret)', S.pharmaco]);
@@ -3039,7 +3039,7 @@ async function vueUrgence(C){
     const d = await api('annuaire');
     const l = d.lignes.filter(x => /urgences? vitales?/i.test(x['Rubrique']||'') || /^(Réanimation|Urgences|Labo|Pharmacie distribution|Chambre de garde IADE|MAR SDN.*|CTS|USCC.*)$/i.test(x['Nom']||''));
     const z = document.getElementById('urg-nums'); if(!z) return;
-    z.innerHTML = l.map(x => `<div class="urg-num"><div class="n">${esc(x['Nom'])}</div>${String(x['Numéro']||'').split('/').map(n => n.trim()).filter(Boolean).map(n => `<a href="tel:${esc(n.replace(/\s/g,''))}" aria-label="Appeler ${esc(n)}"><span class="tel">${ico('tel')}</span>${esc(n)}</a>`).join('')}</div>`).join('') || '<div class="vide">Aucun numéro trouvé dans l\'annuaire.</div>';
+    z.innerHTML = l.map(x => `<div class="urg-num"><div class="n">${esc(x['Nom'])}</div>${String(x['Numéro']||'').split('/').map(n => n.trim()).filter(Boolean).map(n => ` <a>${esc(n)}</a>`).join('')}</div>`).join('') || '<div class="vide">Aucun numéro trouvé dans l\'annuaire.</div>';
   }catch(e){ const z = document.getElementById('urg-nums'); if(z) z.innerHTML = `<div class="msg">${esc(e.message)}</div>`; }
 }
 
