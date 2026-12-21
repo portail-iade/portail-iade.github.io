@@ -721,7 +721,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-21-198';
+const VERSION = '2026-12-21-199';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -2744,7 +2744,7 @@ async function vueRecos(C, id){
   C.innerHTML = `<div class="recherche"><input id="q-rc" type="search" placeholder="Anticoagulants, sepsis, ALR, intubation…" autocomplete="off"${Reco ? ' class="avec-micro"' : ''}>${Reco ? '<button class="micro" id="micro-rc" aria-label="Recherche vocale"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z"/></svg></button>' : ''}</div>
     <div class="ph-chips"><button data-t="" class="${RC.t ? '' : 'on'}" style="--fc:154,165,177">Toutes</button>${themes.map(t => `<button data-t="${esc(t)}" class="${RC.t === t ? 'on' : ''}" style="--fc:66,165,245">${esc(t)}</button>`).join('')}</div>
     <div id="rc-res"></div>
-    <a class="bouton-plein" style="display:block;text-align:center;text-decoration:none" href="https://sfar.org/" target="_blank" rel="noopener" onclick="return rcEnLigne()">Site de la SFAR</a>
+    <a class="bouton-plein" style="display:block;text-align:center;text-decoration:none;color:#fff" href="https://sfar.org/" target="_blank" rel="noopener" onclick="return rcEnLigne()">Site de la SFAR</a>
     <div class="ph-src">${esc(d.source)} · les documents s'ouvrent sur le site de la SFAR (réseau nécessaire). Liste vérifiée chaque jour (dernière vérification : ${esc(rcDate(String(d.verifie || '').split(' ')[0]))}).</div>`;
   const carte = (r, m) => `<button class="rc-carte" onclick="location.hash='#recos/${r.id}'"><b>${esc(r.titre)}</b><small>${rcAn(r) ? rcAn(r) + ' · ' : ''}${esc(r.themes.join(' · ') || 'SFAR')}${r.docs.length > 1 ? ' · ' + r.docs.length + ' documents' : ''}${r.ajout > premier && Date.now() - new Date(r.ajout) < 60 * 864e5 ? ' · <span class="ac-neuf">Nouveau</span>' : ''}</small>${m ? `<span class="extrait">${rcExtrait(r.texte || '', m)}</span>` : ''}</button>`;
   const rendre = () => {
@@ -2776,7 +2776,7 @@ function rcFiche(C, d, id){
   C.innerHTML = `<div class="rc-tete"><h1>${esc(r.titre)}</h1><small>${r.date ? 'Publiée le ' + rcDate(r.date) : ''}${r.maj && r.maj !== r.date ? ' · page mise à jour le ' + rcDate(r.maj) : ''}${r.themes.length ? '<br>' + esc(r.themes.join(' · ')) : ''}${r.retiree ? '<br>Retirée du site de la SFAR' : ''}</small></div>
     <div class="rub">Documents</div>
     ${r.docs.map(x => `<a class="rc-doc" href="${esc(x.url)}" target="_blank" rel="noopener" onclick="return rcEnLigne()"><span class="ic">${ico('doc')}</span><b>${esc(x.titre)}</b></a>`).join('') || '<div class="vide">Pas de document téléchargeable : voir la page de la SFAR.</div>'}
-    <a class="bouton-plein" style="display:block;text-align:center;text-decoration:none" href="${esc(r.url)}" target="_blank" rel="noopener" onclick="return rcEnLigne()">Page de la recommandation sur sfar.org</a>
+    <a class="bouton-plein" style="display:block;text-align:center;text-decoration:none;color:#fff" href="${esc(r.url)}" target="_blank" rel="noopener" onclick="return rcEnLigne()">Page de la recommandation sur sfar.org</a>
     ${r.texte ? `<div class="rub" style="margin-top:12px">Début du texte (pour la recherche)</div><div class="rc-txt">${esc(r.texte.slice(0, 2500))}…</div>` : ''}`;
 }
 
@@ -2811,10 +2811,10 @@ async function vueSfar(C, id){
   const rubs = Object.keys(AC_RUB).filter(r => d.fiches.some(f => f.rubriques.includes(r)));
   const datesAjout = d.fiches.map(f => f.ajout).sort(), premier = datesAjout[0];
   const neuf = f => f.ajout > premier && (Date.now() - new Date(f.ajout)) < 45 * 864e5;
-  C.innerHTML = `<div class="recherche"><input id="q-ac" type="search" placeholder="Anaphylaxie, désaturation, adrénaline…" autocomplete="off"${Reco ? ' class="avec-micro"' : ''}>${Reco ? '<button class="micro" id="micro-ac" aria-label="Recherche vocale"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z"/></svg></button>' : ''}</div>
+  C.innerHTML = `<div class="recherche"><input id="q-ac" type="search" placeholder="Anaphylaxie, désaturation…" autocomplete="off"${Reco ? ' class="avec-micro"' : ''}>${Reco ? '<button class="micro" id="micro-ac" aria-label="Recherche vocale"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z"/></svg></button>' : ''}</div>
     <div class="ph-chips"><button data-r="" class="${AC.r ? '' : 'on'}" style="--fc:154,165,177">Toutes</button>${rubs.map(r => `<button data-r="${esc(r)}" class="${AC.r === r ? 'on' : ''}" style="--fc:${AC_RUB[r]}">${esc(r)}</button>`).join('')}</div>
     <div id="ac-res"></div>
-    <a class="bouton-plein" style="display:block;text-align:center;text-decoration:none" href="https://sfar.org/espace-professionel-anesthesiste-reanimateur/outils-professionnels/boite-a-outils/aides-cognitives-en-anesthesie-reanimation/" target="_blank" rel="noopener">Ouvrir la page de la SFAR</a>
+    <a class="bouton-plein" style="display:block;text-align:center;text-decoration:none;color:#fff" href="https://sfar.org/espace-professionel-anesthesiste-reanimateur/outils-professionnels/boite-a-outils/aides-cognitives-en-anesthesie-reanimation/" target="_blank" rel="noopener">Ouvrir la page de la SFAR</a>
     <div class="ph-src">${esc(d.source)} · liste vérifiée chaque jour, nouvelles fiches ajoutées automatiquement (dernière vérification : ${esc(String(d.verifie || '').split(' ')[0].split('-').reverse().join('/'))}).</div>`;
   const garde = new Set();
   const cartes = (l, q) => `<div class="ac-liste">${l.map(f => {
@@ -2840,7 +2840,7 @@ async function vueSfar(C, id){
       b.classList.add('ecoute'); $('#q-ac').value = ''; $('#q-ac').placeholder = 'Je vous écoute…'; rendre();
       r.onresult = e => { $('#q-ac').value = Array.from(e.results).map(x => x[0].transcript).join(' ').replace(/[.?!]$/, ''); rendre(); };
       r.onerror = e => { if(e.error === 'not-allowed') dialogue('Autorise le micro pour ce site dans Chrome (cadenas à gauche de l\'adresse).'); };
-      r.onend = () => { b.classList.remove('ecoute'); $('#q-ac').placeholder = 'Anaphylaxie, désaturation, adrénaline…'; r = null; };
+      r.onend = () => { b.classList.remove('ecoute'); $('#q-ac').placeholder = 'Anaphylaxie, désaturation…'; r = null; };
       r.start();
     };
   }
