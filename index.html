@@ -748,7 +748,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-21-206';
+const VERSION = '2026-12-21-207';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -3386,7 +3386,7 @@ async function vuePlanning(C, id){
         titre = mes.map(m=>libPoste(m)).join(' puis ');
         const soir = x.decale && /^\s*\d/.test(libDecale(x.sect)) ? bornesPoste(x) : null;   // 11h30, 12h, 14h : horaire complet (21/12/2026)
         if(soir) titre = 'Horaire de soir';
-        const coll = postesDuJour(p,j).filter(y=>y.sect===x.sect && y.initiales!==ini && estSspiBloc(y)===estSspiBloc(x)).map(y=>y.initiales);
+        const coll = postesDuJour(p,j).filter(y=>y.sect===x.sect && y.initiales!==ini).map(y=>y.initiales);   // SSPI ortho/ORL : avec les collègues de tout le bloc (Laurent, 21/12/2026)
         // gestes de RI (chocs CEE, ECT, ETO) : aussi pour la SSPI du matin au viscéral, IADE et AS (19/12/2026)
         const ri = ((p.secteurs||[]).find(s=>/^\s*RI\b/i.test(s.nom))?.lignes||[]).find(l=>l.date===j);
         const debutMin = y => { const m = String(y.horaire||'').match(/(\d{1,2})h(\d{0,2})/i); return m ? +m[1]*60 + (+m[2]||0) : null; };
