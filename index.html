@@ -508,7 +508,17 @@ mark.ph{background:rgba(255,213,79,.35);color:inherit;border-radius:3px}
 .urg-gros small{display:block;opacity:.9;font-size:13.5px}
 .urg-num{display:flex;align-items:center;gap:10px;background:var(--carte);border:1px solid var(--ligne);border-left:4px solid rgb(var(--rouge));border-radius:14px;padding:10px 12px;margin-bottom:8px}
 .urg-num .n{flex:1;min-width:0;font-weight:700;font-size:15px}
-.urg-num a{flex:none;font:800 20px ui-monospace,Menlo,monospace;color:#fff;text-decoration:none;padding:4px 6px}
+.urg-num a{flex:none;display:flex;align-items:center;gap:8px;font:800 20px ui-monospace,Menlo,monospace;color:#fff;text-decoration:none;padding:4px 6px}
+.urg-num .tel{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:rgba(102,187,106,.18);color:#66bb6a}.urg-num .tel .ico{width:17px;height:17px}
+/* Urgence (21/12/2026) : arrêt cardiaque dominant, 3 tuiles compactes, numéros visibles sans défiler */
+.urg-acr{display:flex;align-items:center;gap:16px;padding:22px 18px;border-radius:20px;margin-bottom:10px;text-decoration:none;color:#fff;background:linear-gradient(135deg,#e53935,#b71c1c);box-shadow:0 6px 24px rgba(229,57,53,.35)}
+.urg-acr b{display:block;font-size:24px;line-height:1.15}.urg-acr small{display:block;font-size:14px;color:#ffe3e0;margin-top:3px}
+.urg-acr .coeur{flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.18)}.urg-acr .coeur .ico{width:32px;height:32px;animation:urg-bat 1.1s ease-in-out infinite}
+@keyframes urg-bat{0%,100%{transform:scale(1)}15%{transform:scale(1.16)}30%{transform:scale(1)}45%{transform:scale(1.1)}}
+@media (prefers-reduced-motion:reduce){.urg-acr .coeur .ico{animation:none}}
+.urg-3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}
+.urg-3 a{display:flex;flex-direction:column;gap:3px;padding:12px 10px;border-radius:16px;text-decoration:none;color:rgb(var(--c));background:linear-gradient(180deg,#05080a,#0a1014);border:1px solid rgba(var(--c),.55)}
+.urg-3 .ico{width:26px;height:26px;margin-bottom:4px}.urg-3 b{font-size:14.5px;line-height:1.2}.urg-3 small{font-size:12px;color:#9fb0b8;line-height:1.25}
 /* Autonomie O2 + Bourse aux échanges (19/12/2026) */
 .calc-bloc{background:var(--carte);border:1px solid var(--ligne);border-radius:18px;padding:14px;margin-bottom:10px}
 .calc-bloc label{display:block;font-size:13px;color:var(--doux);font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin:0 0 6px}
@@ -697,7 +707,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-21-190';
+const VERSION = '2026-12-21-191';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -748,6 +758,7 @@ const IC = {
   images:'<rect x="3" y="5" width="15" height="13" rx="2"/><path d="M6.5 21h12.5a2 2 0 0 0 2-2V8.5"/><path d="M3 15l4-4 3.5 3.5 2-2 5.5 5"/><circle cx="13.5" cy="9" r="1.3"/>',
   tendance:'<path d="M3 17.5l6-6 4 4 8-8"/><path d="M15 7.5h6v6"/>',
   valide:'<path d="M14 2.5H6.5a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8z"/><path d="M14 2.5V8h5.5M8.5 14.5l2.5 2.5 4.5-5"/>',
+  flacon:'<path d="M9.5 2.5h5M10 2.5v4.2L7.2 11a2 2 0 0 0-.2.9v7.6a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-7.6a2 2 0 0 0-.2-.9L14 6.7V2.5"/><path d="M7 14h10"/>',
   boite:'<path d="M3.5 7.5L12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5L12 12l8.5-4.5M12 12v9"/>',
 };
 const ico = (n, cls) => `<svg class="ico ${cls||''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
@@ -2890,16 +2901,18 @@ async function vueUrgence(C){
   barre('Urgence', 'Accès en un geste', true);
   const SFAR = 'https://sfar.org/espace-professionel-anesthesiste-reanimateur/outils-professionnels/boite-a-outils/aides-cognitives-en-anesthesie-reanimation/';
   C.innerHTML = `
-    <a class="urg-gros" style="--c:255,107,107" href="#acar">${ico('coeur')}<span><b>Arrêt cardiaque</b><small>Chronos, chocs, adrénaline, journal</small></span></a>
-    <a class="urg-gros" style="--c:125,249,255" href="#sfar">${ico('livre')}<span><b>ACAR SFAR — aides cognitives</b><small>Toutes les fiches, recherche par mot ou au micro</small></span></a>
-    <a class="urg-gros" style="--c:255,213,79" href="#page/medicaments">${ico('seringue')}<span><b>Médicaments d'urgence</b><small>Guide pratique</small></span></a>
-    <a class="urg-gros" style="--c:105,240,174" href="#page/doses">${ico('calc')}<span><b>Calcul des doses</b><small>Au poids</small></span></a>
+    <a class="urg-acr" href="#acar"><span class="coeur">${ico('coeur')}</span><span><b>Arrêt cardiaque</b><small>Chronos, chocs, adrénaline, journal</small></span></a>
+    <div class="urg-3">
+      <a style="--c:125,249,255" href="#sfar">${ico('livre')}<b>ACAR SFAR</b><small>Fiches, recherche vocale</small></a>
+      <a style="--c:179,157,219" href="#page/medicaments">${ico('flacon')}<b>Médicaments d'urgence</b><small>Guide pratique</small></a>
+      <a style="--c:255,179,0" href="#page/doses">${ico('seringue')}<b>Calcul des doses</b><small>Au poids</small></a>
+    </div>
     <h2>Numéros d'urgence</h2><div id="urg-nums">${CHARGE}</div>`;
   try{
     const d = await api('annuaire');
     const l = d.lignes.filter(x => /urgences? vitales?/i.test(x['Rubrique']||'') || /^(Réanimation|Urgences|Labo|Pharmacie distribution|Chambre de garde IADE|MAR SDN.*|CTS|USCC.*)$/i.test(x['Nom']||''));
     const z = document.getElementById('urg-nums'); if(!z) return;
-    z.innerHTML = l.map(x => `<div class="urg-num"><div class="n">${esc(x['Nom'])}</div>${String(x['Numéro']||'').split('/').map(n => n.trim()).filter(Boolean).map(n => `<a href="tel:${esc(n.replace(/\s/g,''))}">${esc(n)}</a>`).join('')}</div>`).join('') || '<div class="vide">Aucun numéro trouvé dans l\'annuaire.</div>';
+    z.innerHTML = l.map(x => `<div class="urg-num"><div class="n">${esc(x['Nom'])}</div>${String(x['Numéro']||'').split('/').map(n => n.trim()).filter(Boolean).map(n => `<a href="tel:${esc(n.replace(/\s/g,''))}" aria-label="Appeler ${esc(n)}"><span class="tel">${ico('tel')}</span>${esc(n)}</a>`).join('')}</div>`).join('') || '<div class="vide">Aucun numéro trouvé dans l\'annuaire.</div>';
   }catch(e){ const z = document.getElementById('urg-nums'); if(z) z.innerHTML = `<div class="msg">${esc(e.message)}</div>`; }
 }
 
