@@ -680,7 +680,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-21-163';
+const VERSION = '2026-12-21-164';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -3037,7 +3037,10 @@ async function vuePlanning(C, id){
     const mj=(p.mention_jour||[]).find(x=>x.date===j);
     let h = mj?`<div class="alerte-note">${esc(mj.texte)}</div>`:'';
     const dd = dloc(j), jj = String(dd.getDate()).padStart(2,'0')+'/'+String(dd.getMonth()+1).padStart(2,'0');
-    (p.notes||[]).filter(n=>n.includes(jj)||n.includes(String(dd.getDate())+'/')).forEach(n=> h += `<div class="alerte-note">${esc(n)}</div>`);
+    { const ns = (p.notes||[]).filter(n=>n.includes(jj)||n.includes(String(dd.getDate())+'/'));   // remarques du même jour regroupées dans une seule carte (21/12/2026)
+      if(ns.length === 1) h += `<div class="alerte-note">${esc(ns[0])}</div>`;
+      else if(ns.length > 1){ const sans = n => n.replace(/^\s*le\s+\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\s*:?\s*/i, '');
+        h += `<div class="alerte-note"><b>Le ${esc(jj)}</b><ul style="margin:6px 0 0;padding-left:20px">${ns.map(n => `<li style="margin-bottom:4px">${esc(sans(n))}</li>`).join('')}</ul></div>`; } }
     const blocs = {}; tous.filter(x=>!x.decale).forEach(x=>(blocs[x.sect]=blocs[x.sect]||[]).push(x));
     // secteurs côte à côte sur une même ligne (20/12/2026) : ortho + sa SSPI, ORL + sa SSPI, cardio + interventionnel, RI + midline
     const duo = n => /ortho/i.test(n) ? 'ortho' : /orl|oph/i.test(n) ? 'orl' : /cardio|interv/i.test(n) ? 'cardio' : /^\s*ri\b|midl/i.test(n) ? 'ri' : /mater/i.test(n) ? 'mater' : null;
