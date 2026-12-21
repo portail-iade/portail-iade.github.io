@@ -318,7 +318,7 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 /* Annuaire modifiable (admins) */
 .ann-ed{flex:none;background:none;border:0;font-size:18px;padding:4px 6px;cursor:pointer;opacity:.75}
 /* MAR dans le planning de l'équipe (21/12/2026) */
-.mar-l{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:7px;font-size:14px;color:var(--doux)}.mar-l b{font-size:13px;letter-spacing:.04em;color:var(--doux);margin-right:2px}.mar-l i{font-style:normal;font-size:13px;margin-left:4px}.pu-mar{padding:3px 9px;border-radius:8px;border:1px dashed rgba(255,255,255,.35);color:var(--txt);font-weight:700;font-size:16px}
+.mar-l{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:7px;font-size:14px;color:var(--doux)}.mar-l b{font-size:13px;letter-spacing:.04em;color:var(--doux);margin-right:2px}.mar-l i{font-style:normal;font-size:13px;margin-left:4px}.pu-mar small{font-size:11px;font-weight:600;color:var(--doux);margin-left:5px}.pu-mar{padding:3px 9px;border-radius:8px;border:1px dashed rgba(255,255,255,.35);color:var(--txt);font-weight:700;font-size:16px}
 /* Calculatrice (21/12/2026) */
 .calcu{max-width:440px;margin:0 auto}.calcu-h{min-height:22px;text-align:right;color:var(--doux);font-size:16px;word-break:break-all}.calcu-e{text-align:right;font:700 40px system-ui;word-break:break-all;margin:4px 0}.calcu-r{min-height:26px;text-align:right;color:rgb(var(--sarcelle));font-size:20px;margin-bottom:10px}.calcu-g{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.calcu-g button{padding:18px 0;border-radius:16px;border:1px solid var(--ligne);background:var(--carte2);color:var(--txt);font:700 26px system-ui;cursor:pointer}.calcu-g button.op{color:rgb(var(--sarcelle))}.calcu-g button.eg{background:rgb(var(--bleu));color:#fff}.calcu-g button.ef{color:rgb(var(--rouge))}.calcu-x{grid-column:1/-1;font-size:18px!important}
 /* Fait sur les propositions HM / portail (21/12/2026) */
@@ -563,6 +563,7 @@ mark.ph{background:rgba(255,213,79,.35);color:inherit;border-radius:3px}
 .cpt-g div{background:var(--carte2);border-radius:12px;padding:8px;text-align:center}
 .cpt-g small{display:block;color:var(--doux);font-size:12px}.cpt-g b{font-size:22px}
 .cpt-pris b{color:rgb(var(--sarcelle))}
+.moi-b{display:flex;align-items:center;justify-content:center;gap:10px}.moi-b .ico{flex:none;width:22px;height:22px;color:rgb(var(--sarcelle))}
 .cpt-att{font-size:13px;color:rgb(var(--ambre));text-align:center;margin:6px 0 4px}
 .cpt-l{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--ligne);font-size:15px}
 .cpt-l:first-child{border-top:0}.doux{color:var(--doux)}
@@ -721,7 +722,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-21-199';
+const VERSION = '2026-12-21-200';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -2098,16 +2099,15 @@ async function vueMoi(){
       <div class="cpt-t">Mon compteur</div>
       <div class="cpt-g cpt-pris">${[['CA ' + pris.an, 'pris', pris.CA], ['Fériés', 'pris', pris.RFr], ['CAN', 'posés', pris.CAN]].map(([t, v, n]) => `<div><small>${t} ${v}</small><b>${n}</b></div>`).join('')}</div>
       ${pris.Car ? `<div class="cpt-att" style="color:var(--doux)">+ ${pris.Car} jour${pris.Car > 1 ? 's' : ''} de CA ${pris.an - 1} (reliquat) posé${pris.Car > 1 ? 's' : ''} en ${pris.an}</div>` : ''}
-      <div class="cpt-att" style="margin-bottom:10px;color:#ff6b6b">Ne pas tenir compte pour l'instant : on attend le nouveau logiciel de planning pour que ça marche correctement</div>
       <div class="cpt-g">${['CA', 'Fériés', 'CAN'].map(t => `<div><small>${t} restants</small><b>—</b></div>`).join('')}</div>
-      <div class="cpt-att">En attente de validation du nouveau logiciel de planning</div>
+      <div class="cpt-att">Ne pas tenir compte pour l'instant : chiffres à confirmer avec le nouveau logiciel de planning</div>
       <div class="cpt-l"><span>Astreintes (déplacements) · ${MOIS[auj.getMonth()]}</span><b>${dureeAst(tm)}${nm ? ` <small>(${nm})</small>` : ''}</b></div>
       <div class="cpt-l"><span>Astreintes (déplacements) · ${a0}</span><b>${dureeAst(ta)}</b></div>
       <div class="cpt-l"><span>Heures sup. · ${new Date().getFullYear()}</span><b>${hl.length ? dureeHS(hT) + ` <small>(validées ${dureeHS(hV)})</small>` : '0h00'}</b></div>
     </div>
-    <button class="bouton-plein moi-b" onclick="location.hash='#astreintes'">🚑 Mes astreintes · noter un déplacement</button>
-    <button class="bouton-plein moi-b" onclick="location.hash='#heures'">⏱ Mes heures supplémentaires</button>
-    <button class="bouton-plein moi-b" onclick="location.hash='#desid'">🗓 Mes désidératas</button>
+    <button class="bouton-plein moi-b" onclick="location.hash='#astreintes'">${ico('alerte')}Mes astreintes · noter un déplacement</button>
+    <button class="bouton-plein moi-b" onclick="location.hash='#heures'">${ico('tendance')}Mes heures supplémentaires</button>
+    <button class="bouton-plein moi-b" onclick="location.hash='#desid'">${ico('cal')}Mes désidératas</button>
     ${estResp() ? `<div class="rub">Équipe (administrateurs et cadre)</div>
     <button class="bouton-plein moi-b" style="background:var(--carte2)" onclick="location.hash='#desid/tous'">Désidératas de l'équipe</button>
     <button class="bouton-plein moi-b" style="background:var(--carte2)" onclick="location.hash='#astreintes/tous'">Astreintes de l'équipe</button>
@@ -3302,8 +3302,10 @@ function marHTML(code, j){
   const l = code && marLigne(code, j); if(!l) return '';
   const m = l.matin || [], a = l.apres_midi || []; if(!m.length && !a.length) return '';
   const pu = x => `<span class="pu-mar">${esc(x)}</span>`;
-  const meme = m.length === a.length && m.every(x => a.includes(x));
-  return `<div class="mar-l"><b>MAR</b>${meme ? m.map(pu).join('') : `${m.length ? `<i>matin</i>${m.map(pu).join('')}` : ''}${a.length ? `<i>ap.-midi</i>${a.map(pu).join('')}` : ''}`}</div>`;
+  // 21/12/2026 : chaque MAR une seule fois ; « matin » / « ap.-midi » en petit seulement pour ceux qui ne font qu'une demi-journée
+  const tous = [...new Set([...m, ...a])];
+  const pu2 = x => m.includes(x) && a.includes(x) ? pu(x) : `<span class="pu-mar">${esc(x)}<small>${m.includes(x) ? 'matin' : 'ap.-midi'}</small></span>`;
+  return `<div class="mar-l"><b>MAR</b>${tous.map(pu2).join('')}</div>`;
 }
 function marAutresHTML(j){   // réa, DVI, pédiatrie… (pas de secteur IADE) + gardes des MAR
   const w = (PL.mar && PL.mar.semaines || []).find(x => x.du <= j && j <= x.au); if(!w) return '';
@@ -3350,6 +3352,8 @@ async function vuePlanning(C, id){
       if(mes.length){
         const x = mes[0]; sc = coul(x.sect);
         titre = mes.map(m=>m.decale?libDecale(m.sect):m.sect).join(' puis ');
+        const soir = x.decale && /^\s*\d/.test(libDecale(x.sect)) ? bornesPoste(x) : null;   // 11h30, 12h, 14h : horaire complet (21/12/2026)
+        if(soir) titre = 'Horaire de soir';
         const coll = postesDuJour(p,j).filter(y=>y.sect===x.sect && y.initiales!==ini).map(y=>y.initiales);
         // gestes de RI (chocs CEE, ECT, ETO) : aussi pour la SSPI du matin au viscéral, IADE et AS (19/12/2026)
         const ri = ((p.secteurs||[]).find(s=>/^\s*RI\b/i.test(s.nom))?.lignes||[]).find(l=>l.date===j);
@@ -3358,10 +3362,10 @@ async function vuePlanning(C, id){
         const gesteRI = ri && ri.note && /ECT|ETO|CEE|choc/i.test(ri.note) && /sspi\s*bov/i.test(x.sect) && matin ? 'RI : ' + ri.note : '';
         const autrePerso = postesDuJour(p,j).some(y => y.sect===x.sect && y.notePerso && y.initiales!==ini);
         const voitNote = x.notePerso || (!autrePerso && !(/ortho/i.test(x.sect) && x.horaire));   // DVI : seulement la personne en salle, pas la SSPI ortho (19/12/2026)
-        detail = [horairesTexte(x), x.echange ? 'échange avec ' + x.echange : '', x.surlignage==='bleu' ? 'pédiatrie' : '', voitNote ? x.note : '', gesteRI, coll.length?'avec '+coll.join(', '):''].filter(Boolean).join(' · ');
-      } else if(enRepos(p,j,ini)){ titre='Repos'; detail=''; sc='102,187,106'; }
+        detail = [soir ? `${hm(soir.deb)} → ${hm(soir.fin)}` : horairesTexte(x), x.echange ? 'échange avec ' + x.echange : '', x.surlignage==='bleu' ? 'pédiatrie' : '', voitNote ? x.note : '', gesteRI, coll.length?'avec '+coll.join(', '):''].filter(Boolean).join(' · ');
+      } else if(enRepos(p,j,ini)){ titre='Repos'; detail=''; sc='154,165,177'; }   // gris : plus confondu avec l'ortho (21/12/2026)
       else if(mj){ titre=mj.texte; detail=''; sc='255,179,0'; }
-      else { titre='Repos'; detail=''; sc='102,187,106'; }   // rien sur sa ligne = repos (19/12/2026)
+      else { titre='Repos'; detail=''; sc='154,165,177'; }   // rien sur sa ligne = repos (19/12/2026)
       return `<div class="mj ${j===auj?'auj':''}" style="--sc:${sc}" onclick="PL.mode='jour';PL.idx=${ix};PL.jour='${j}';afficher()"><div class="tag"></div><div class="d"><small>${JS[d.getDay()]}</small><b>${d.getDate()}</b></div><div class="p"><b>${titre==='Repos'&&!mes.length?SOLEIL_MINI:''}${esc(titre)}</b><span>${esc(detail)}</span></div></div>`;
     };
     const sems = PL.liste.map((f, i) => ({ i, m: f.nom.match(/(\d{4}-\d\d-\d\d)_(\d{4}-\d\d-\d\d)/) })).filter(o => o.m && o.m[2] >= auj).sort((x, y) => x.m[1].localeCompare(y.m[1]));
@@ -3369,7 +3373,10 @@ async function vuePlanning(C, id){
     const tout = [];
     sems.forEach((o, k) => { const q = ps[k]; if(!q) return; plMarquerVu(PL.liste[o.i].id); semaineJours(q).filter(j => j >= auj).forEach(j => tout.push({ p: q, j, k, ix: o.i })); });
     const travaille = x => postesDuJour(x.p, x.j).some(y => y.initiales === ini);
-    let d0 = tout.findIndex(travaille); if(d0 < 0) d0 = 0;
+    // 21/12/2026 : le poste d'aujourd'hui terminé n'est plus le « prochain poste »
+    const nowMin = new Date().getHours()*60 + new Date().getMinutes();
+    const fini = x => x.j === auj && postesDuJour(x.p, x.j).filter(y => y.initiales === ini).every(y => { const b = bornesPoste(y); return b ? nowMin >= b.fin : !y.decale && nowMin >= 17*60 + 12; });
+    let d0 = tout.findIndex(x => travaille(x) && !fini(x)); if(d0 < 0) d0 = 0;
     const vus = tout.slice(d0);
     const moisC = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
     let kPrec = -1;
@@ -3419,7 +3426,7 @@ async function vuePlanning(C, id){
       if(jourOff(j) && !tousS.length) continue;   // week-end et jours fériés : seulement les secteurs où quelqu'un est affecté, + nuit · gardes · astreintes (21/12/2026)
       if(!tousS.length && !(l&&l.note) && !/midl|interv/i.test(s.nom)) continue;   // midline et interventionnel : toujours affichés, vides si personne
       // en-têtes courts dans les cases côte à côte : « ORTHO », « ORL » (sans « Bloc » ni « /OPH ») pour garder des cases égales (20/12/2026)
-      const nomC = duo(s.nom) ? s.nom.replace(/^\s*bloc\s*/i, '').replace(/\s*\/\s*oph\b/i, '') : s.nom;
+      const nomC = /^\s*midl/i.test(s.nom) ? 'Midline' : duo(s.nom) ? s.nom.replace(/^\s*bloc\s*/i, '').replace(/\s*\/\s*oph\b/i, '') : s.nom;
       cases.push({ g: duo(s.nom), html: `<div class="sect" style="--sc:${coul(s.nom)}"><h3>${esc(nomC)}${l&&l.salles?`<small>${esc(texteSalles(l.salles))}</small>`:''}</h3><div class="puces">${ps.map(puce).join('')}</div>${marHTML(MAR_SECT(s.nom), j)}${l&&l.note?`<div class="nt">${esc(l.note)}</div>`:''}</div>` });
       if(sspi.length) cases.push({ g: duo(s.nom), html: `<div class="sect" style="--sc:${coul(s.nom)}"><h3>SSPI ${esc(nomC)}</h3><div class="puces">${sspi.map(puce).join('')}</div></div>` });
     }
