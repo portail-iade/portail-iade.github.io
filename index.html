@@ -690,7 +690,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-21-174';
+const VERSION = '2026-12-21-175';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -927,6 +927,7 @@ async function afficher(){
     if(vue === 'urgence') return await vueUrgence(C);
     if(vue === 'o2') return vueO2(C);
     if(vue === 'calculatrice') return vueCalculatrice(C);
+    if(vue === 'planning-photo') return vuePlanningPhoto(C);
     if(vue === 'echanges') return await vueEchanges(C);
     if(vue === 'echange-nouveau') return await vueEchangeNouveau(C);
     if(vue === 'pharmaco') return await vuePharmaco(C, id);
@@ -1010,6 +1011,7 @@ async function accueilRendu(C, garde){
     <div class="biblio">
       ${ligneOutil('--violet','doc','Protocoles','Procédures du service, Midline','#dossier/protocoles')}
       ${ligneOutil('--bleu','cal','Feuilles de planning','Photos semaine, mois, année','#dossier/planning')}
+      ${moi && moi.role === 'admin' ? ligneOutil('--bleu','cal','Photographier le planning','Réservé aux administrateurs','#planning-photo') : ''}
       ${ligneOutil('--ambre','calc','Calcul des doses','Selon le poids du patient','#page/doses')}
       ${ligneOutil('--bleu','calc','Calculatrice','Calcul simple','#calculatrice')}
       ${ligneOutil('--sarcelle','calc','Autonomie bouteille O2','Pour un transfert','#o2')}
@@ -1705,6 +1707,8 @@ function installer() {
   <li><b>Une personne ne peut pas se connecter</b> : vérifier son adresse Gmail exacte et « Actif = oui » dans l'onglet Acces.</li>
   <li><b>Le site lui-même</b> (présentation, nouvelles fonctions) est modifié par l'administrateur principal avec Claude ; une nouvelle version arrive seule sur les téléphones.</li>
   <li><b>Sauvegarde</b> : chaque nuit, tout le classeur (accès, annuaire, échanges, axes d'amélioration d'HM…) est copié hors de Google, chez l'administrateur principal ; le journal des connexions est limité à 3 mois.</li></ul>`],
+ ['--bleu', 'cal', 'Photographier le planning (administrateurs)', `
+  <p>Outils → <b>Photographier le planning</b> (visible seulement des administrateurs) : prendre la feuille entière, à plat, de face, puis « Envoyer le planning ». La photo attend dans le dossier Drive <b>« Planning à lire »</b> ; la maison la récupère dans les 5 minutes et la lit exactement comme une photo reçue sur Signal : <b>le dernier planning reçu fait foi</b> (planning de l'équipe, feuille d'origine dans « Feuilles de planning »). Une photo qui n'est pas un planning est ignorée. Serveur v18. En attendant que le planning soit proposé directement depuis le portail.</p>`],
  ['--violet', 'cal', 'Désidératas, astreintes et rôle cadre', `
   <p>Onglets <b>Desiderata</b>, <b>Astreintes</b> et <b>Heures</b> du classeur (créés tout seuls). Chacun ne voit que les siens ; les admins et la <b>cadre</b> voient ceux de toute l'équipe (Planning → Moi → « Désidératas / Astreintes / Heures supplémentaires de l'équipe », avec export). Heures supplémentaires (serveur v17) : seule la <b>cadre</b> coche « Validé / pris en compte » ; les admins lisent sans pouvoir valider. Pour donner le rôle cadre : Gérer l'équipe → « Rôle cadre » sous son nom (elle doit d'abord être ajoutée comme collègue).</p><p><b>Gardes et nuits</b> : fichier « gardes-nuits.json » du dossier Planning, tenu par la maison de Laurent (mis à jour à chaque planning de la semaine ; un planning du mois est relevé à la main). Serveur v14 : seuls les admins et la cadre le lisent en entier, chacun ne reçoit que ses dates ; les initiales choisies ne peuvent être changées que par un admin ou la cadre (colonne Initiales de l'onglet Acces, à corriger à la main si besoin).</p><p><b>Flux pour l'application des anesthésistes</b> (serveur v16) : adresse du serveur + <code>?flux=planning&amp;cle=…</code> renvoie en lecture seule le planning de la semaine en cours et des suivantes (initiales seulement). La clé est la constante CLE_FLUX du code serveur : la changer (puis nouvelle version) coupe cet accès. Chaque lecture est notée dans le Journal.</p>`],
  ['--vert', 'alerte', 'Axes d\'amélioration d\'HM', `
@@ -2841,6 +2845,43 @@ async function vueUrgence(C){
 
 // ---------- Autonomie d'une bouteille d'O2 (19/12/2026) : volume (L) × pression (bar) ÷ débit (L/min) ----------
 const O2 = { v: +(localStorage.getItem('o2_v') || 5), p: 200, d: 6, t: '' };
+// ---------- Photo du planning prise dans le portail (administrateurs) — serveur v18, 21/12/2026 ----------
+// La photo part dans « Planning à lire » ; la maison la lit dans les 5 minutes comme une photo reçue sur Signal :
+// le dernier planning reçu fait foi (planning de l'équipe, feuille d'origine, agendas).
+const PPH = { img: null };
+function vuePlanningPhoto(C){
+  if(!moi || moi.role !== 'admin'){ location.hash = 'accueil'; return; }
+  barre('Photographier le planning', 'Réservé aux administrateurs', true);
+  C.innerHTML = `<div class="calc-note" style="margin:0 0 12px">Prends la feuille <b>entière, bien à plat, de face et nette</b> (semaine ou mois). Elle sera lue automatiquement dans les 5 minutes, comme d'habitude : <b>le dernier planning reçu fait foi</b>.</div>
+    <input type="file" id="pph-f" accept="image/*" capture="environment" hidden>
+    <div id="pph-z"></div>`;
+  const zone = () => {
+    $('#pph-z').innerHTML = PPH.img
+      ? `<div class="hm-apercu" style="margin-bottom:12px"><img alt="Photo du planning" src="${PPH.img}" style="max-height:none"></div>
+         <div class="ech-seg"><button id="pph-re">📷 Reprendre</button><button class="on" id="pph-ok">Envoyer le planning</button></div>`
+      : `<button class="bouton-plein" id="pph-prendre" style="padding:22px 0;font-size:20px">📷 Prendre la photo du planning</button>`;
+    const pr = $('#pph-prendre'), re = $('#pph-re'), ok = $('#pph-ok');
+    if(pr) pr.onclick = () => $('#pph-f').click();
+    if(re) re.onclick = () => $('#pph-f').click();
+    if(ok) ok.onclick = async () => {
+      ok.disabled = true; ok.textContent = 'Envoi…';
+      try{ await apiAction('planning_photo', JSON.stringify({ image: PPH.img })); PPH.img = null;
+        $('#pph-z').innerHTML = `<div class="vide">✔ Photo envoyée.<br>Le planning sera lu et mis à jour dans le portail d'ici 5 à 10 minutes.</div><button class="bouton-plein" style="margin-top:12px;background:var(--carte2)" onclick="location.hash='#planning'">Voir le planning</button>`; }
+      catch(e){ ok.disabled = false; ok.textContent = 'Envoyer le planning'; dialogue(e.message === 'action' ? 'Bientôt disponible : mise à jour du serveur en attente.' : e.message); }
+    };
+  };
+  $('#pph-f').onchange = async e => {
+    const f = e.target.files[0]; e.target.value = ''; if(!f) return;
+    try{
+      const bmp = await createImageBitmap(f);   // 3000 px au plus : assez net pour lire les initiales, ≈ 1-2 Mo
+      const k = Math.min(1, 3000 / Math.max(bmp.width, bmp.height));
+      const cv = document.createElement('canvas'); cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
+      cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
+      PPH.img = cv.toDataURL('image/jpeg', .88); zone();
+    }catch(err){ dialogue('Photo illisible, recommence.'); }
+  };
+  zone();
+}
 // ---------- Calculatrice simple (21/12/2026) : + − × ÷, parenthèses, %, sans eval ----------
 const CALC = { e: '', h: '' };
 function calcEval(x){
