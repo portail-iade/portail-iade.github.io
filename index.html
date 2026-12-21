@@ -727,6 +727,11 @@ body{padding-bottom:calc(130px + env(safe-area-inset-bottom))}
 .cm-rub i{width:9px;height:9px;border-radius:50%;background:rgb(var(--fc))}.cm-rub small{margin-left:auto;font-size:12px;color:var(--doux);font-weight:700;letter-spacing:0}
 input[type=date],input[type=time]{color-scheme:dark}
 .ech-qui{display:flex;align-items:baseline;gap:8px;margin-top:4px}.ech-qui b{font-size:15px}.ech-qui span{font-size:13px;color:var(--doux)}
+.ann-adm{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 10px;padding:10px 14px;border-radius:14px;border:1px dashed rgba(239,83,80,.5);background:rgba(239,83,80,.06);color:var(--doux);font:500 14px system-ui;text-align:left;cursor:pointer}
+.ann-adm .ico{width:17px;height:17px;color:#ef5350;flex:none}.ann-adm b{color:#ef9a9a}
+.ann-adm.on{border-style:solid;background:rgba(239,83,80,.12);cursor:default}.ann-adm.on div{flex:1;min-width:0}.ann-adm.on b{display:block;color:#fff;font-size:15px}.ann-adm.on small{color:var(--doux);font-size:12.5px}
+.ann-adm.on button{flex:none;padding:9px 12px;border-radius:12px;border:0;background:#ef5350;color:#fff;font:700 14px system-ui}.ann-adm.on button.fin{background:var(--carte2);color:var(--txt);border:1px solid var(--ligne)}
+.num.ann-mod{cursor:pointer;outline:1px dashed rgba(239,83,80,.45);outline-offset:-1px}.num.ann-mod a{opacity:.6}
 </style>
 </head>
 <body>
@@ -769,7 +774,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-22-215';
+const VERSION = '2026-12-22-216';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -1269,7 +1274,7 @@ function dicterAccueil(b){
 }
 
 // ---- Annuaire : ajout / modification / retrait par les administrateurs (serveur v19, 21/12/2026)
-const ANN = { l: [], C: null };
+const ANN = { edit:false,  l: [], C: null };
 function annEditer(i){
   const x = i >= 0 ? ANN.l[i] : null, rubs = [...new Set(ANN.l.map(y => y['Rubrique']).filter(Boolean))];
   const f = feuille(`<h3>${x ? 'Modifier le numéro' : 'Ajouter un numéro'}</h3>
@@ -1301,7 +1306,11 @@ async function vueAnnuaire(C){
   const d = await api('annuaire');
   const admin = moi && moi.role === 'admin'; ANN.l = d.lignes; ANN.C = C;
   const Reco = window.SpeechRecognition || window.webkitSpeechRecognition;
-  C.innerHTML = (admin ? `<button class="bouton-plein" style="margin:0 0 10px;background:var(--carte2)" onclick="annEditer(-1)">+ Ajouter un numéro</button>` : '') + `<div class="recherche"><input id="q" type="search" placeholder="Nom, service ou numéro…" autocomplete="off"${Reco?' class="avec-micro"':''}>${Reco?'<button class="micro" id="micro" aria-label="Recherche vocale"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z"/></svg></button>':''}</div><div id="liste"></div>`;
+  // 22/12/2026 : plus de crayon par ligne ; en haut, pour les admins, un mode « Gérer l'annuaire » (toucher une ligne = la modifier ou la retirer)
+  const barreAdm = () => !admin ? '' : ANN.edit
+    ? `<div class="ann-adm on"><div><b>Mode modification</b><small>Touche un nom pour le modifier ou le retirer</small></div><button onclick="annEditer(-1)">+ Ajouter</button><button class="fin" onclick="ANN.edit=false;vueAnnuaire(ANN.C)">Terminer</button></div>`
+    : `<button class="ann-adm" onclick="ANN.edit=true;vueAnnuaire(ANN.C)">${ico('cle')}<span><b>Admin</b> · ajouter, modifier ou retirer un numéro</span></button>`;
+  C.innerHTML = barreAdm() + `<div class="recherche"><input id="q" type="search" placeholder="Nom, service ou numéro…" autocomplete="off"${Reco?' class="avec-micro"':''}>${Reco?'<button class="micro" id="micro" aria-label="Recherche vocale"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z"/></svg></button>':''}</div><div id="liste"></div>`;
   const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
   const rendre = () => {
     const q = norm($('#q').value.trim()); let html = '', rub = '';
@@ -1311,7 +1320,8 @@ async function vueAnnuaire(C){
     for(const x of l){
       if(x['Rubrique'] !== rub){ rub = x['Rubrique']; html += `<div class="rub">${esc(rub)}</div>`; }
       const nums = String(x['Numéro']).split('/').map(s=>s.trim()).filter(Boolean);
-      html += `<div class="num${nums.length > 2 ? ' multi' : ''}"><div class="n">${esc(x['Nom'])}${x['Note']?`<small>${esc(x['Note'])}</small>`:''}</div>${nums.map(n=>`<a href="tel:${esc(n.replace(/\s/g,''))}">${esc(n)}</a>`).join('')}${admin && x._r ? `<button class="ann-ed" aria-label="Modifier" onclick="annEditer(${d.lignes.indexOf(x)})">✏️</button>` : ''}</div>`;
+      const ed = admin && ANN.edit && x._r;
+      html += `<div class="num${nums.length > 2 ? ' multi' : ''}${ed ? ' ann-mod' : ''}"${ed ? ` onclick="annEditer(${d.lignes.indexOf(x)})"` : ''}><div class="n">${esc(x['Nom'])}${x['Note']?`<small>${esc(x['Note'])}</small>`:''}</div>${nums.map(n => ed ? `<a>${esc(n)}</a>` : `<a href="tel:${esc(n.replace(/\s/g,''))}">${esc(n)}</a>`).join('')}</div>`;
     }
     $('#liste').innerHTML = html || '<div class="vide">Aucun résultat</div>';
   };
