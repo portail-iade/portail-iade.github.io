@@ -696,7 +696,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-21-183';
+const VERSION = '2026-12-21-184';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -1947,14 +1947,15 @@ async function vueEquipe(C){
   C.innerHTML = `<div class="calc-bloc"><label>Ajouter un collègue</label>
       <input id="eq-mail" type="email" placeholder="adresse Gmail" autocomplete="off" style="font-size:17px;margin-bottom:8px">
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input id="eq-pre" type="text" placeholder="Prénom" style="font-size:17px"><input id="eq-nom" type="text" placeholder="Nom" style="font-size:17px"></div>
+      <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:16px"><input id="eq-as" type="checkbox" style="width:22px;height:22px"> Aide-soignant(e)</label>
       <button class="bouton-plein" id="eq-ok" style="margin-top:10px">Ajouter</button></div>
     <div class="rub">${actifs} personne${actifs > 1 ? 's' : ''} avec accès</div>`
     + l.map(x => { const ec = !x.actif ? '154,165,177' : x.role === 'admin' ? '239,83,80' : '38,198,218', moiM = x.email === mm;
-      return `<div class="ech" style="--ec:${ec}${x.actif ? '' : ';opacity:.7'}"><div class="h"><b>${esc((x.prenom + ' ' + x.nom).trim() || x.email)}</b>${x.role === 'admin' ? '<span class="tag">admin</span>' : x.role === 'cadre' ? '<span class="tag">cadre</span>' : ''}${x.actif ? '' : '<span class="tag">accès coupé</span>'}</div>
+      return `<div class="ech" style="--ec:${ec}${x.actif ? '' : ';opacity:.7'}"><div class="h"><b>${esc((x.prenom + ' ' + x.nom).trim() || x.email)}</b>${x.role === 'admin' ? '<span class="tag">admin</span>' : x.role === 'cadre' ? '<span class="tag">cadre</span>' : ''}${x.metier === 'AS' ? '<span class="tag">aide-soignant</span>' : ''}${x.actif ? '' : '<span class="tag">accès coupé</span>'}</div>
         <div class="n">${esc(x.email)}</div>
         <div class="n">${x.derniere ? 'Dernière utilisation : ' + dfr(x.derniere) : 'Jamais connecté(e)'}${x.coupe ? ' · téléphones déconnectés le ' + dfr(x.coupe) : ''}</div>
         ${moiM ? '' : `<div class="a">${x.actif
-          ? `<button onclick="eqAction('${esc(x.email)}','couper')">Couper l'accès</button><button style="background:none" onclick="eqAction('${esc(x.email)}','deconnecter')">Déconnecter ses téléphones</button>${x.role === 'admin' ? '' : `<button style="background:none" onclick="eqRole('${esc(x.email)}','${x.role === 'cadre' ? 'iade' : 'cadre'}')">${x.role === 'cadre' ? 'Retirer le rôle cadre' : 'Rôle cadre'}</button>`}`
+          ? `<button onclick="eqAction('${esc(x.email)}','couper')">Couper l'accès</button><button style="background:none" onclick="eqAction('${esc(x.email)}','deconnecter')">Déconnecter ses téléphones</button>${x.role === 'admin' ? '' : `<button style="background:none" onclick="eqRole('${esc(x.email)}','${x.role === 'cadre' ? 'iade' : 'cadre'}')">${x.role === 'cadre' ? 'Retirer le rôle cadre' : 'Rôle cadre'}</button>`}<button style="background:none" onclick="eqMetier('${esc(x.email)}','${x.metier === 'AS' ? 'IADE' : 'AS'}')">${x.metier === 'AS' ? 'Passer en IADE' : 'Aide-soignant(e)'}</button>`
           : `<button onclick="eqAction('${esc(x.email)}','retablir')">Rétablir l'accès</button>`}</div>`}</div>`; }).join('')
     + `<div class="calc-note" style="margin-top:12px"><b>Couper l'accès</b> (départ, téléphone perdu ou volé) : le portail se ferme sur tous ses téléphones à leur ouverture suivante. <b>Rétablir</b> : il ou elle se reconnecte avec Google ; un ancien téléphone reste fermé. <b>Déconnecter ses téléphones</b> : l'accès est gardé, mais il faut se reconnecter avec Google.</div>`;
   $('#eq-ok').onclick = async () => {
@@ -1962,11 +1963,15 @@ async function vueEquipe(C){
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return dialogue('Adresse mail invalide.');
     if(!/@(gmail|googlemail)\.com$/.test(email) && !(await dialogue('Ce n\'est pas une adresse Gmail : la connexion ne marchera que si c\'est un compte Google. Ajouter quand même ?', true))) return;
     const b = $('#eq-ok'); b.disabled = true; b.textContent = 'Ajout…';
-    try{ const r = await apiAction('equipe_ajout', JSON.stringify({ email, prenom: $('#eq-pre').value, nom: $('#eq-nom').value }));
+    try{ const r = await apiAction('equipe_ajout', JSON.stringify({ email, prenom: $('#eq-pre').value, nom: $('#eq-nom').value, metier: $('#eq-as').checked ? 'AS' : 'IADE' }));
       await dialogue(r.deja ? 'Cette personne était déjà dans la liste : son accès est rétabli.' : 'Ajouté(e). Envoie-lui maintenant l\'adresse portail-iade.github.io : se connecter avec Google, puis ajouter le portail à l\'écran d\'accueil.');
       vueEquipe(C); }
     catch(e){ dialogue(e.message); b.disabled = false; b.textContent = 'Ajouter'; }
   };
+}
+async function eqMetier(email, metier){   // v20 : la bourse aux échanges est séparée IADE / aides-soignants
+  if(!(await dialogue(metier === 'AS' ? `${email} est aide-soignant(e) ?\n\nIl ou elle ne verra plus que la bourse aux échanges des aides-soignants.` : `Repasser ${email} en IADE ?\n\nIl ou elle verra la bourse aux échanges des IADE.`, true))) return;
+  try{ await apiAction('equipe_acces', JSON.stringify({ email, quoi: 'metier', metier })); vueEquipe($('#contenu')); }catch(e){ dialogue(e.message); }
 }
 async function eqRole(email, role){
   if(!(await dialogue(role === 'cadre' ? `Donner le rôle cadre à ${email} ?\n\nIl ou elle verra les désidératas et les astreintes de toute l'équipe.` : `Retirer le rôle cadre à ${email} ?`, true))) return;
@@ -2988,7 +2993,7 @@ async function vueEchanges(C){
   barre('Bourse aux échanges', 'Proposer ou reprendre un poste', true);
   C.innerHTML = CHARGE;
   let l;
-  try{ oublierEchanges(); l = (await api('echanges')).lignes; }
+  try{ oublierEchanges(); l = (await api('echanges')).lignes.filter(e => !e.autre); }   // v20 : jamais la bourse de l'autre métier
   catch(e){ C.innerHTML = `<div class="msg">La bourse aux échanges n'est pas encore active sur le serveur (mise à jour v7 à installer).<br><small>${esc(e.message)}</small></div>`; return; }
   const ini = localStorage.getItem('pl_ini') || '';
   l.sort((a, b) => String(a.date).localeCompare(String(b.date)));
@@ -3026,7 +3031,7 @@ async function rafraichirEchanges(force){
   if(!moi || document.hidden) return;
   try{
     oublierEchanges();
-    const l = (await api('echanges')).lignes;
+    const l = (await api('echanges')).lignes.filter(e => !e.autre);
     const sig = JSON.stringify(l.map(e => [e.id, e.statut, (e.reponses||[]).length, e.reprisIni]));
     if(sig === echSig && !force) return;
     const premier = echSig === null; echSig = sig;
@@ -3093,7 +3098,7 @@ async function annonceEchanges(){   // bandeau clignotant en haut de l'accueil s
   if(!document.getElementById('carte-bourse')) carteBourse();   // sinon on garde la carte mémorisée jusqu'à la réponse (21/12/2026)
   try{
     oublierEchanges();
-    const tout = (await api('echanges')).lignes.filter(e => e.statut === 'ouvert'), mm = String(moi.email).toLowerCase();
+    const tout = (await api('echanges')).lignes.filter(e => e.statut === 'ouvert' && !e.autre), mm = String(moi.email).toLowerCase();
     const l = tout.filter(e => String(e.email).toLowerCase() !== mm && !(e.reponses || []).some(r => String(r.email).toLowerCase() === mm));
     const miennes = tout.filter(e => String(e.email).toLowerCase() === mm && (e.reponses || []).length);
     carteBourse(undefined, tout.length);
