@@ -747,6 +747,7 @@ input[type=date],input[type=time]{color-scheme:dark}
 .calcu-ecran .calcu-e{font-size:46px!important}.calcu-ecran .calcu-r{color:#ffb300!important;font-size:20px!important;font-weight:800}
 .calcu-g .op{color:#ffb300!important}.calcu-g .eg{grid-column:1/-1;background:#ffb300!important;color:#1b1300!important;font-size:30px!important}
 .calcu-g .ef{color:#ef5350!important}
+.o2-info{margin-top:12px}.o2-info summary{display:flex;align-items:center;justify-content:center;gap:6px;color:var(--doux);font-size:13.5px;cursor:pointer;list-style:none;padding:6px}.o2-info summary::-webkit-details-marker{display:none}.o2-info summary .ico{width:16px;height:16px}
 </style>
 </head>
 <body>
@@ -789,7 +790,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-22-222';
+const VERSION = '2026-12-22-223';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -3158,7 +3159,7 @@ function vueO2(C){
       <div class="o2-l"><label>Débit <small>L/min</small></label><div class="o2-r"><input id="o2-d" type="number" inputmode="decimal" step="0.5" value="${O2.d}">${ch('o2-dc', [3,6,9,12,15], O2.d, '')}</div></div>
       <div class="o2-l"><label>Durée du transfert <small>min, facultatif</small></label><div class="o2-r"><input id="o2-t" type="number" inputmode="numeric" placeholder="—" value="${O2.t}">${ch('o2-tc', [15,30,60,90], O2.t, '')}</div></div>
     </div>
-    <div class="calc-note">Calcul : volume de la bouteille (L) × pression (bar) = litres d'O2 disponibles, divisés par le débit (L/min). La marge de 20 % couvre les imprécisions du manomètre et les imprévus. Sur respirateur de transport, ajouter la consommation propre de l'appareil (voir sa notice).</div>`;
+    <details class="o2-info"><summary>${ico('info')}Comment c'est calculé</summary><div class="calc-note">Calcul : volume de la bouteille (L) × pression (bar) = litres d'O2 disponibles, divisés par le débit (L/min). La marge de 20 % couvre les imprécisions du manomètre et les imprévus. Sur respirateur de transport, ajouter la consommation propre de l'appareil (voir sa notice).</div></details>`;
   const lire = () => { O2.p = +$('#o2-p').value; O2.d = +$('#o2-d').value; O2.t = $('#o2-t').value; if($('#o2-vi').style.display !== 'none') O2.v = +$('#o2-vi').value; localStorage.setItem('o2_v', O2.v);
     [['#o2-pc', O2.p], ['#o2-dc', O2.d], ['#o2-tc', +O2.t]].forEach(([c, v]) => C.querySelectorAll(c + ' button').forEach(b => b.classList.toggle('on', +b.dataset.x === v))); rendre(); };
   C.querySelectorAll('#o2-v button').forEach(b => b.onclick = () => {
