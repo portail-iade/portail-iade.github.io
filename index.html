@@ -288,9 +288,15 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .acar-bloc h3{margin:0 0 6px;font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--doux)}
 .acar-bloc ul{margin:0;padding-left:18px}
 .acar-bloc li{margin:3px 0}
-.acar-4h4t{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}
-.acar-4h4t span{cursor:pointer}
-.acar-4h4t span.fait{color:var(--doux);text-decoration:line-through}
+.acar-4h4t{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.acar-4h4t button{display:flex;align-items:center;gap:9px;min-height:48px;padding:8px 10px;border-radius:12px;border:1px solid var(--ligne);background:var(--carte2);color:var(--txt);font:600 15px system-ui;text-align:left;cursor:pointer}
+.acar-4h4t .bx{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:7px;border:2px solid var(--doux);color:transparent}.acar-4h4t .bx .ico{width:18px;height:18px}
+.acar-4h4t button.fait{color:var(--doux);background:rgba(102,187,106,.12);border-color:rgba(102,187,106,.5)}.acar-4h4t button.fait .bx{border-color:#66bb6a;background:#66bb6a;color:#0a0d11}
+.acar-go.fixe{position:fixed;left:14px;right:14px;width:auto;bottom:calc(108px + env(safe-area-inset-bottom));z-index:19;margin:0;box-shadow:0 8px 28px rgba(229,57,53,.45),0 0 0 4px var(--bg)}
+.acar-bloc.choc{border-color:rgba(255,152,0,.6);border-left:5px solid #ff9800}.acar-bloc.choc h3{color:#ffb74d}
+.acar-bloc.nonchoc{border-color:rgba(66,165,245,.6);border-left:5px solid #42a5f5}.acar-bloc.nonchoc h3{color:#90caf9}
+.acar-bloc.choc h3,.acar-bloc.nonchoc h3{display:flex;align-items:center;gap:7px}.acar-bloc h3 .ico{flex:none;width:18px;height:18px}
+.acar-bloc .dose{color:#ffd54f;font-weight:800}
 .acar-journal{font-variant-numeric:tabular-nums;font-size:14.5px}
 .acar-jt{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
 .acar-jt h3{margin:0}
@@ -707,7 +713,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-21-191';
+const VERSION = '2026-12-21-192';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -759,6 +765,8 @@ const IC = {
   tendance:'<path d="M3 17.5l6-6 4 4 8-8"/><path d="M15 7.5h6v6"/>',
   valide:'<path d="M14 2.5H6.5a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8z"/><path d="M14 2.5V8h5.5M8.5 14.5l2.5 2.5 4.5-5"/>',
   flacon:'<path d="M9.5 2.5h5M10 2.5v4.2L7.2 11a2 2 0 0 0-.2.9v7.6a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-7.6a2 2 0 0 0-.2-.9L14 6.7V2.5"/><path d="M7 14h10"/>',
+  v:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  eclair:'<path d="M13 2.5L4.5 13.5H12l-1 8 8.5-11H12z"/>',
   boite:'<path d="M3.5 7.5L12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5L12 12l8.5-4.5M12 12v9"/>',
 };
 const ico = (n, cls) => `<svg class="ico ${cls||''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
@@ -1558,8 +1566,9 @@ function acarMaj(){
     <div class="acar-bloc"><div class="acar-jt"><h3>Journal</h3>${(window.SpeechRecognition||window.webkitSpeechRecognition) ? `<button class="acar-micro ${ACAR.reco ? 'ecoute' : ''}" aria-label="Dicter dans le journal" onclick="acarDicter()"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z"/></svg></button>` : ''}</div>${ACAR.reco ? `<div class="acar-dicte">${ACAR.interim ? esc(ACAR.interim) : 'Je t\'écoute… parle, chaque phrase est notée avec l\'heure'}</div>` : ''}<div class="acar-journal">${ACAR.journal.map(e => `<div><b>${acarHm(e.t - ACAR.t0)}</b> · ${new Date(e.t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})} · ${esc(e.txt)}</div>`).join('')}</div></div>`;
 }
 function acar4h4t(){
-  const L = [['Hypoxie','H1'],['Thrombose coronaire / embolie','T1'],['Hypovolémie','H2'],['Tamponnade','T2'],['Hypo/hyperkaliémie, métabolique','H3'],['Toxiques (AL : intralipide)','T3'],['Hypothermie','H4'],['PneumoThorax compressif','T4']];
-  return `<div class="acar-4h4t">${L.map(([t,k]) => `<span class="${ACAR.fait[k]?'fait':''}" onclick="ACAR.fait['${k}']=!ACAR.fait['${k}'];this.classList.toggle('fait');this.firstChild.textContent=ACAR.fait['${k}']?'☑ ':'☐ '"><i style="font-style:normal">${ACAR.fait[k]?'☑ ':'☐ '}</i>${t}</span>`).join('')}</div>`;
+  // 21/12/2026 : vraies cases à toucher (grande zone), libellés courts
+  const L = [['Hypoxie','H1'],['Thrombose (coro, EP)','T1'],['Hypovolémie','H2'],['Tamponnade','T2'],['Kaliémie, métabolique','H3'],['Toxiques (AL : Intralipide)','T3'],['Hypothermie','H4'],['Pneumothorax','T4']];
+  return `<div class="acar-4h4t">${L.map(([t,k]) => `<button class="${ACAR.fait[k]?'fait':''}" aria-pressed="${!!ACAR.fait[k]}" onclick="ACAR.fait['${k}']=!ACAR.fait['${k}'];this.classList.toggle('fait');this.setAttribute('aria-pressed',!!ACAR.fait['${k}'])"><span class="bx">${ico('v')}</span><span>${t}</span></button>`).join('')}</div>`;
 }
 function vueAcar(C){
   barre('Arrêt cardiaque', 'ACAR · adulte', true);
@@ -1571,17 +1580,18 @@ function vueAcar(C){
       <li>Massage 100–120/min, 5–6 cm, relâchement complet, relais toutes les 2 min</li>
       <li>EtCO2 : reflet de la qualité du massage ; hausse brutale = RACS probable</li>
     </ul></div>
-    <div class="acar-bloc"><h3>Choquable (FV / TV sans pouls)</h3><ul>
-      <li>Choc, puis RCP 2 min sans attendre</li>
-      <li>Après le 3e choc : adrénaline 1 mg + amiodarone 300 mg</li>
-      <li>Adrénaline toutes les 3–5 min ; amiodarone 150 mg après le 5e choc</li>
+    <div class="acar-bloc choc"><h3>${ico('eclair')}Choquable (FV / TV sans pouls)</h3><ul>
+      <li>Choc, puis RCP <b class="dose">2 min</b> sans attendre</li>
+      <li>Après le <b class="dose">3e choc</b> : adrénaline <b class="dose">1 mg</b> + amiodarone <b class="dose">300 mg</b></li>
+      <li>Adrénaline toutes les <b class="dose">3–5 min</b> ; amiodarone <b class="dose">150 mg</b> après le <b class="dose">5e choc</b></li>
     </ul></div>
-    <div class="acar-bloc"><h3>Non choquable (asystolie / AESP)</h3><ul>
-      <li>Adrénaline 1 mg dès que possible, puis toutes les 3–5 min</li>
-      <li>RCP 2 min entre chaque analyse</li>
+    <div class="acar-bloc nonchoc"><h3>${ico('stop')}Non choquable (asystolie / AESP)</h3><ul>
+      <li>Adrénaline <b class="dose">1 mg</b> dès que possible, puis toutes les <b class="dose">3–5 min</b></li>
+      <li>RCP <b class="dose">2 min</b> entre chaque analyse</li>
     </ul></div>
     <div class="acar-bloc"><h3>Causes réversibles · 4H 4T</h3>${acar4h4t()}</div>`;
-  if(!ACAR.t0){ C.innerHTML = avert + `<button class="acar-go" onclick="acarDemarrer()">Démarrer l'arrêt</button>` + memo; return; }
+  // 21/12/2026 : « Démarrer l'arrêt » reste fixé en bas de l'écran pendant qu'on lit l'algorithme
+  if(!ACAR.t0){ C.innerHTML = avert + memo + `<div style="height:96px"></div><button class="acar-go fixe" onclick="acarDemarrer()">Démarrer l'arrêt</button>`; return; }
   C.innerHTML = avert + `<div id="acar-vivant"></div>` + memo + `<button class="acar-fin" onclick="acarFin()">Terminer et effacer</button>`;
   acarMaj(); clearInterval(ACAR.timer); ACAR.timer = setInterval(acarMaj, 1000);
 }
