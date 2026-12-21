@@ -218,8 +218,9 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .annonce-mini{display:flex;gap:12px;align-items:flex-start;background:var(--carte);border:1px solid var(--ligne);border-radius:18px;padding:13px 14px;margin-bottom:8px}
 .annonce-mini .pi{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:rgba(var(--ambre),.16);color:rgb(var(--ambre))}
 .annonce-mini .pi .ico{width:20px;height:20px}
-.mg-l{font-size:13.5px;color:var(--doux);margin-top:2px}
-.annonce-mini .mg-l b{display:inline;font-size:13.5px;color:#e8edf3}
+.mg{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:2px 16px}
+.mg-l{font-size:14px;color:var(--doux);white-space:nowrap}
+.annonce-mini .mg-l b{display:inline;font-size:14px;color:#e8edf3}
 .annonce-mini b{display:block;font-size:15.5px}
 .annonce-mini small{color:var(--doux);font-size:12.5px}
 .annonce-mini p{margin:5px 0 0;font-size:14px;color:#c9d1db;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -679,7 +680,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-21-153';
+const VERSION = '2026-12-21-154';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if(!v || v === VERSION) return;
@@ -2826,9 +2827,9 @@ async function majMesGardes(){   // 21/12 : carte sobre, 2 lignes courtes Garde 
   const z = document.getElementById('mes-gardes'), ini = localStorage.getItem('pl_ini'); if(!z || !ini) return;
   try{
     const pp = await prochainsPostes(ini);
-    const t = (n, x) => { const q = x && (/nuit/i.test(x.t) ? ' · nuit' : /jour/i.test(x.t) ? ' · jour' : '');
+    const t = (n, x) => { const q = x && (/nuit/i.test(x.t) ? ' nuit' : /jour/i.test(x.t) ? ' jour' : '');
       return `<div class="mg-l">${n} : ${x ? `<b>${esc(dloc(x.j).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, ''))}</b>${q}` : '—'}</div>`; };
-    z.innerHTML = `<div class="annonce-mini" style="cursor:pointer" onclick="location.hash='#planning/moi'"><span class="pi" style="background:rgba(var(--bleu),.16);color:rgb(var(--bleu))">${ico('cal')}</span><div style="flex:1;min-width:0"><b>Mes prochaines gardes et astreintes</b>${t('Garde', pp.garde)}${t('Astreinte', pp.astreinte)}</div><span style="color:var(--doux);align-self:center">${ico('chevron')}</span></div>`;
+    z.innerHTML = `<div class="annonce-mini" style="cursor:pointer;flex-wrap:wrap;row-gap:6px" onclick="location.hash='#planning/moi'"><span class="pi" style="background:rgba(var(--bleu),.16);color:rgb(var(--bleu))">${ico('cal')}</span><div style="flex:1;min-width:0;align-self:center"><b>Mes prochaines gardes et astreintes</b></div><span style="color:var(--doux);align-self:center">${ico('chevron')}</span><div class="mg">${t('Garde', pp.garde)}${t('Astreinte', pp.astreinte)}</div></div>`;
   }catch(e){}
 }
 async function annonceEchanges(){   // bandeau clignotant en haut de l'accueil s'il y a un échange ouvert d'un collègue (19/12/2026)
