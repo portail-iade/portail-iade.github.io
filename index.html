@@ -764,7 +764,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-22-211';
+const VERSION = '2026-12-22-212';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -1334,12 +1334,12 @@ async function vuePage(C, id){
   const cle = 'page_' + id; let d = null;
   try{ d = JSON.parse(localStorage.getItem(cle) || 'null'); }catch(e){}
   const frais = () => api('page', id).then(r => { try{ localStorage.setItem(cle, JSON.stringify({ t: Date.now(), html: r.html })); }catch(e){} return r; });
-  if(d && d.html){ if(Date.now() - d.t > 6*3600e3) frais().catch(()=>{}); }
-  else { C.innerHTML = CHARGE; d = await frais(); }
-  C.innerHTML = '';
-  const f = document.createElement('iframe');
-  f.className = 'page'; f.setAttribute('sandbox', 'allow-scripts allow-popups allow-popups-to-escape-sandbox');
-  f.srcdoc = d.html; C.appendChild(f);
+  const montrer = html => { C.innerHTML = ''; const f = document.createElement('iframe');
+    f.className = 'page'; f.setAttribute('sandbox', 'allow-scripts allow-popups allow-popups-to-escape-sandbox');
+    f.srcdoc = html; C.appendChild(f); };
+  // 22/12/2026 : à chaque ouverture, la version du serveur est vérifiée en arrière-plan ; si elle a changé, la page se recharge
+  if(d && d.html){ montrer(d.html); frais().then(r => { if(r && r.html && r.html !== d.html && location.hash.includes(id)) montrer(r.html); }).catch(()=>{}); }
+  else { C.innerHTML = CHARGE; d = await frais(); montrer(d.html); }
 }
 
 async function vueDossier(C, id){
