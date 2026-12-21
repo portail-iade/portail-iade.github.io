@@ -296,6 +296,7 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .acar-bloc.choc{border-color:rgba(255,152,0,.6);border-left:5px solid #ff9800}.acar-bloc.choc h3{color:#ffb74d}
 .acar-bloc.nonchoc{border-color:rgba(66,165,245,.6);border-left:5px solid #42a5f5}.acar-bloc.nonchoc h3{color:#90caf9}
 .acar-bloc.choc h3,.acar-bloc.nonchoc h3{display:flex;align-items:center;gap:7px}.acar-bloc h3 .ico{flex:none;width:18px;height:18px}
+.acar-brouillon.petit{font-size:12.5px;padding:6px 10px;margin-top:10px;opacity:.85}
 .acar-bloc .dose{color:#ffd54f;font-weight:800}
 .acar-journal{font-variant-numeric:tabular-nums;font-size:14.5px}
 .acar-jt{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
@@ -713,7 +714,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-21-195';
+const VERSION = '2026-12-21-196';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -1507,7 +1508,7 @@ function acarBip(f, d){ try{ ACAR.ctx = ACAR.ctx || new (window.AudioContext||wi
 async function acarEveil(){ try{ if('wakeLock' in navigator && !ACAR.lock) ACAR.lock = await navigator.wakeLock.request('screen'); }catch(e){} }
 function acarDemarrer(){
   ACAR.t0 = ACAR.cycle0 = Date.now(); ACAR.adre = 0; ACAR.chocs = 0; ACAR.adreN = 0; ACAR.adre1 = 0; ACAR.amio = 0; ACAR.journal = []; ACAR.fait = {}; ACAR.alerte = false;
-  acarEveil(); acarBip(880, .15); vueAcar($('#contenu')); acarLog("Début de l'arrêt · RCP 30:2");
+  acarEveil(); acarBip(880, .15); vueAcar($('#contenu')); acarLog("Début de l'arrêt · massage continu + 10 insufflations/min (intubé)");
 }
 function acarCycle(){ ACAR.cycle0 = Date.now(); ACAR.alerte = false; acarLog('Analyse du rythme · nouveau cycle de 2 min'); }
 function acarChoc(){ ACAR.chocs++; ACAR.cycle0 = Date.now(); ACAR.alerte = false; acarLog(`Choc n° ${ACAR.chocs} · RCP reprise aussitôt`); }
@@ -1541,7 +1542,7 @@ function acarConseil(){
   if(ACAR.chocs >= 3 && ACAR.adreN === 0) l.push('Choquable : adrénaline 1 mg après le 3e choc');
   if(ACAR.chocs >= 3 && ACAR.amio === 0) l.push('Amiodarone 300 mg après le 3e choc');
   if(ACAR.chocs >= 5 && ACAR.amio === 1) l.push('Amiodarone 150 mg après le 5e choc');
-  if(ACAR.chocs === 0 && ACAR.adreN === 0) l.push('Non choquable : adrénaline 1 mg dès que possible');
+  if(ACAR.chocs === 0 && ACAR.adreN === 0) l.push('Analyser le rythme : choquable → choc ; non choquable → adrénaline 1 mg');   // 21/12/2026 : rythme pas encore connu
   if(depuisAdre !== null && depuisAdre >= 180000) l.push(`Adrénaline : ${acarHm(depuisAdre)} depuis la dernière (toutes les 3 à 5 min)`);
   return l.map(x => `<div class="acar-conseil">${esc(x)}</div>`).join('');
 }
@@ -1578,6 +1579,7 @@ function vueAcar(C){
       <li>Appeler à l'aide, chariot d'urgence + défibrillateur</li>
       <li>Arrêter les agents anesthésiques, FiO2 100 %</li>
       <li>Massage 100–120/min, 5–6 cm, relâchement complet, relais toutes les 2 min</li>
+      <li>Patient <b>intubé</b> (cas habituel au bloc) : massage <b>continu</b> + <b>10 insufflations/min</b>, sans pause ; non intubé : 30:2</li>
       <li>EtCO2 : reflet de la qualité du massage ; hausse brutale = RACS probable</li>
     </ul></div>
     <div class="acar-bloc choc"><h3>${ico('eclair')}Choquable (FV / TV sans pouls)</h3><ul>
@@ -1592,7 +1594,8 @@ function vueAcar(C){
     <div class="acar-bloc"><h3>Causes réversibles · 4H 4T</h3>${acar4h4t()}</div>`;
   // 21/12/2026 : « Démarrer l'arrêt » reste fixé en bas de l'écran pendant qu'on lit l'algorithme
   if(!ACAR.t0){ C.innerHTML = avert + memo + `<div style="height:96px"></div><button class="acar-go fixe" onclick="acarDemarrer()">Démarrer l'arrêt</button>`; return; }
-  C.innerHTML = avert + `<div id="acar-vivant"></div>` + memo + `<button class="acar-fin" onclick="acarFin()">Terminer et effacer</button>`;
+  // 21/12/2026 : pendant l'arrêt, les chronos d'abord ; le bandeau « brouillon » passe en petite ligne en bas
+  C.innerHTML = `<div id="acar-vivant"></div>` + memo + `<button class="acar-fin" onclick="acarFin()">Terminer et effacer</button><div class="acar-brouillon petit">Brouillon ERC 2021 / SFAR, à faire valider par un MAR.</div>`;
   acarMaj(); clearInterval(ACAR.timer); ACAR.timer = setInterval(acarMaj, 1000);
 }
 
