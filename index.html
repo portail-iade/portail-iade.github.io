@@ -597,7 +597,7 @@ mark.ph{background:rgba(255,213,79,.35);color:inherit;border-radius:3px}
 .hm-rep{margin-top:8px;padding:8px 10px;border-left:3px solid var(--ligne);background:rgba(255,255,255,.03);border-radius:0 10px 10px 0;font-size:14.5px}
 .hm-rep.aut{border-left-color:rgba(var(--ec),.7)}
 .hm-rep small{display:block;color:var(--doux);font-size:12.5px;margin-bottom:2px}
-.hm-rep small a{text-decoration:underline;cursor:pointer}
+.hm-rep-x{margin-top:6px;padding:5px 10px;border-radius:10px;border:1px solid var(--ligne);background:none;color:var(--doux);font:600 13px system-ui;cursor:pointer}
 .ech .hm-voir{margin-top:8px;padding:8px 12px;border-radius:12px;border:1px solid var(--ligne);background:var(--carte2);color:var(--txt);font:700 14px system-ui;cursor:pointer}
 .hm-aide{margin-top:4px;color:var(--doux);font-size:13px;text-align:right}
 .ech-seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -684,7 +684,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-21-166';
+const VERSION = '2026-12-21-167';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -1780,7 +1780,7 @@ async function vueHM(C){
       ${x.image ? `<button class="hm-voir fichier" data-id="${esc(x.image)}" data-type="image/jpeg">🖼 Voir la capture d'écran</button>` : ''}
       <div class="n">${esc(x.auteur || '')} · ${dfr(x.date)}</div>
       ${(reps[x.id] || []).map(r => { const auteur = String(r.email).toLowerCase() === String(x.email).toLowerCase();
-        return `<div class="hm-rep ${auteur ? 'aut' : ''}"><small>${auteur ? 'Complément' : 'Commentaire'} · ${esc(r.auteur || '')} · ${dfr(r.date)}${String(r.email).toLowerCase() === mm || admin ? ` · <a onclick="hmRetirer('${esc(r.id)}', true)">retirer</a>` : ''}</small><div style="white-space:pre-wrap">${esc(r.t)}</div></div>`; }).join('')}
+        return `<div class="hm-rep ${auteur ? 'aut' : ''}"><small>${auteur ? 'Complément' : 'Commentaire'} · ${esc(r.auteur || '')} · ${dfr(r.date)}</small><div style="white-space:pre-wrap">${esc(r.t)}</div>${String(r.email).toLowerCase() === mm || admin ? `<button class="hm-rep-x" onclick="hmRetirer('${esc(r.id)}', true)">Retirer ${auteur ? 'ce complément' : 'ce commentaire'}</button>` : ''}</div>`; }).join('')}
       <div class="hm-zone" id="hmz-${esc(x.id)}"></div>
       <div class="a"><button onclick="hmRepondre('${esc(x.id)}', ${mien})">${mien ? '✏️ Compléter' : '💬 Commenter'}</button>${mien || admin ? `<button style="background:none;flex:none;padding:6px 12px" onclick="hmRetirer('${esc(x.id)}')">Retirer</button>` : ''}</div></div>`; }).join('')
       : '<div class="vide">Aucune proposition pour le moment.<br>' + (P ? 'Sois le premier à proposer une amélioration du portail.' : 'Sois le premier à proposer une amélioration d\'HM.') + '</div>')
