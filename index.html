@@ -774,7 +774,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-22-217';
+const VERSION = '2026-12-22-218';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -1304,6 +1304,9 @@ async function vueAnnuaire(C){
   barre('Annuaire', 'Taper un nom, un service ou un numéro', true);
   C.innerHTML = CHARGE;
   const d = await api('annuaire');
+  // 22/12/2026 : dans chaque rubrique, les médecins (Dr / Pr) par ordre alphabétique du nom ; les autres lignes gardent leur ordre, après
+  { const ordreRub = [...new Set(d.lignes.map(x => x['Rubrique']))], med = x => /^(dr|pr)\.?\s/i.test(x['Nom'] || ''), nomTri = x => String(x['Nom']).replace(/^(dr|pr)\.?\s+/i, '').toLowerCase();
+    d.lignes = ordreRub.flatMap(r => { const l = d.lignes.filter(x => x['Rubrique'] === r); return [...l.filter(med).sort((a, b) => nomTri(a).localeCompare(nomTri(b), 'fr')), ...l.filter(x => !med(x))]; }); }
   const admin = moi && moi.role === 'admin'; ANN.l = d.lignes; ANN.C = C;
   const Reco = window.SpeechRecognition || window.webkitSpeechRecognition;
   // 22/12/2026 : plus de crayon par ligne ; en haut, pour les admins, un mode « Gérer l'annuaire » (toucher une ligne = la modifier ou la retirer)
