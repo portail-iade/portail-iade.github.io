@@ -748,7 +748,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-21-205';
+const VERSION = '2026-12-21-206';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -1121,6 +1121,9 @@ function horairesTexte(x){
 }
 
 // ---- Seringue électrique : avancement du poste du jour (18/12/2026)
+// 21/12/2026 : en ortho et en ORL, un poste avec horaire (9h…) ou marqué SSPI = la SSPI de ce bloc, pas la salle
+function estSspiBloc(m){ return !m.decale && m.role !== 'AS' && /ortho|orl|oph/i.test(m.sect) && !!(m.horaire || m.sspi); }
+function libPoste(m){ if(m.decale) return libDecale(m.sect); if(estSspiBloc(m)) return 'SSPI ' + m.sect.replace(/^\s*bloc\s*/i, '').replace(/\s*\/\s*oph\b/i, ''); return m.sect; }
 function bornesPoste(x){
   const src = x.decale ? x.sect.replace(/^\s*14h(?!\d)/i, '14h10') : (x.horaire || horairesTexte(x));
   const t = [...src.matchAll(/(\d{1,2})h(\d{2})?/gi)].map(m => +m[1]*60 + (+m[2]||0));
@@ -1204,13 +1207,13 @@ async function remplirHero(H0){
     const long = estLong(x);
     H.style.setProperty('--hc', coul(x.sect));
     const bornes = prochain.j === auj ? bornesPoste(x) : null;
-    const libJ = prochain.tous.map(m=>m.decale?libDecale(m.sect):m.sect).join(' puis ');
+    const libJ = prochain.tous.map(m=>libPoste(m)).join(' puis ');
     if(prochain.j === auj){
       // le jour travaillé, la carte du dessous montre déjà le poste : le bandeau annonce demain (19/12/2026)
       const dem = iso(new Date(Date.now() + 864e5)); let txt = 'Demain : rien de prévu', rgb = '154,165,177';
       for(const i of ordre){ const p = await chargerSemaine(i); if(semaineJours(p).includes(dem)){
         const md = postesDuJour(p, dem).filter(y => y.initiales === ini);
-        if(md.length){ txt = 'Demain : ' + md.map(m => m.decale ? libDecale(m.sect) : m.sect).join(' puis '); rgb = coul(md[0].sect); }
+        if(md.length){ txt = 'Demain : ' + md.map(m => libPoste(m)).join(' puis '); rgb = coul(md[0].sect); }
         else if(enRepos(p, dem, ini)){ txt = 'Demain : repos'; rgb = '102,187,106'; }
         break; } }
       statutJour(txt, rgb);
@@ -1222,7 +1225,7 @@ async function remplirHero(H0){
       <div class="hero-l${bornes ? ' avec-ser' : ''}">
         ${bornes ? seringueHTML(bornes) : ''}
         <div class="hero-t">${bornes ? lbPoste : ''}
-          <div class="gros2">${esc(quand)} : <span>${esc(prochain.tous.map(m=>m.decale?libDecale(m.sect):m.sect).join(' puis '))}</span></div>
+          <div class="gros2">${esc(quand)} : <span>${esc(prochain.tous.map(m=>libPoste(m)).join(' puis '))}</span></div>
           <div class="hr2">${horairesTexte(x) ? `<span>${esc(horairesTexte(x))}</span>` : ''}${x.decale && !long ? '' : `<span class="pastille ${long?'':'court'}">${long?'9h22':'7h22'}</span>`}</div>
         </div>
       </div>`;
@@ -2616,7 +2619,7 @@ function gsNoms(){ const g = lireGarde('accueil|'); return (g && g.d && g.d.noms
 function gsLigneJour(p, j, ini){
   const mes = postesDuJour(p, j).filter(x => x.initiales === ini), mj = (p.mention_jour || []).find(x => x.date === j);
   const bp = mes.length && mes[0].decale ? bornesPoste(mes[0]) : null;
-  if(mes.length) return { t: mes.map(m => m.decale ? libDecale(m.sect) : m.sect).join(' puis '), d: [bp ? hm(bp.deb) + ' → ' + hm(bp.fin) : horairesTexte(mes[0]), mes[0].echange ? 'échange avec ' + mes[0].echange : ''].filter(Boolean).join(' · '), c: coul(mes[0].sect) };
+  if(mes.length) return { t: mes.map(m => libPoste(m)).join(' puis '), d: [bp ? hm(bp.deb) + ' → ' + hm(bp.fin) : horairesTexte(mes[0]), mes[0].echange ? 'échange avec ' + mes[0].echange : ''].filter(Boolean).join(' · '), c: coul(mes[0].sect) };
   if(enRepos(p, j, ini)) return { t: 'Repos', d: '', c: '102,187,106' };
   if(mj) return { t: mj.texte, d: 'rien d\'autre sur la feuille', c: '255,179,0' };
   return { t: 'Repos', d: '', c: '102,187,106' };
@@ -3380,10 +3383,10 @@ async function vuePlanning(C, id){
       let titre, detail, sc;
       if(mes.length){
         const x = mes[0]; sc = coul(x.sect);
-        titre = mes.map(m=>m.decale?libDecale(m.sect):m.sect).join(' puis ');
+        titre = mes.map(m=>libPoste(m)).join(' puis ');
         const soir = x.decale && /^\s*\d/.test(libDecale(x.sect)) ? bornesPoste(x) : null;   // 11h30, 12h, 14h : horaire complet (21/12/2026)
         if(soir) titre = 'Horaire de soir';
-        const coll = postesDuJour(p,j).filter(y=>y.sect===x.sect && y.initiales!==ini).map(y=>y.initiales);
+        const coll = postesDuJour(p,j).filter(y=>y.sect===x.sect && y.initiales!==ini && estSspiBloc(y)===estSspiBloc(x)).map(y=>y.initiales);
         // gestes de RI (chocs CEE, ECT, ETO) : aussi pour la SSPI du matin au viscéral, IADE et AS (19/12/2026)
         const ri = ((p.secteurs||[]).find(s=>/^\s*RI\b/i.test(s.nom))?.lignes||[]).find(l=>l.date===j);
         const debutMin = y => { const m = String(y.horaire||'').match(/(\d{1,2})h(\d{0,2})/i); return m ? +m[1]*60 + (+m[2]||0) : null; };
@@ -3518,7 +3521,7 @@ function plEvenements(ini){
     for(const j of semaineJours(p)){ if(j < auj) continue;
       const mes = postesDuJour(p, j).filter(x => x.initiales === ini); if(!mes.length) continue;
       const x = mes[0], b = plBornes(x);
-      l.push({ j, titre: plPrefixe() + mes.map(m => m.decale ? (/^(garde|nuit|astreinte)/i.test(m.sect) ? m.sect : 'Horaire ' + libDecale(m.sect)) : m.sect).join(' puis '),
+      l.push({ j, titre: plPrefixe() + mes.map(m => m.decale ? (/^(garde|nuit|astreinte)/i.test(m.sect) ? m.sect : 'Horaire ' + libDecale(m.sect)) : libPoste(m)).join(' puis '),
                b, note: [b && b.txt, x.surlignage === 'bleu' ? 'Pédiatrie' : '', x.echange ? 'Échange avec ' + x.echange : '', 'Portail IADE : en cas de doute, la feuille affichée au bloc fait foi.'].filter(Boolean).join('\n') }); } });
   return l.sort((a, b) => a.j.localeCompare(b.j));
 }
@@ -3566,7 +3569,7 @@ async function initListe(){
 }
 function libelleJour(p, j, ini){
   const mes = postesDuJour(p,j).filter(x=>x.initiales===ini);
-  if(mes.length) return mes.map(m => (m.decale ? libDecale(m.sect) : m.sect) + (m.horaire ? ' ' + m.horaire : '')).join(' puis ');
+  if(mes.length) return mes.map(m => (libPoste(m)) + (m.horaire ? ' ' + m.horaire : '')).join(' puis ');
   if(enRepos(p,j,ini)) return 'Repos';
   const mj = (p.mention_jour||[]).find(x=>x.date===j); return mj ? mj.texte : null;
 }
