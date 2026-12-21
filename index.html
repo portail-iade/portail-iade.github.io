@@ -697,7 +697,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-21-188';
+const VERSION = '2026-12-21-189';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -1026,9 +1026,9 @@ async function accueilRendu(C, garde){
       ${outil('--ambre','calc','Calculatrice','','#calculatrice')}
       ${outil('--ambre','bouteille','Autonomie O2','Pour un transfert','#o2')}
       ${outil('--violet','doc','Protocoles','Procédures, Midline','#dossier/protocoles')}
+      ${outil('--vert','tendance','Axes d\'amélioration','Hôpital Manager','#hm')}
+      ${outil('--vert','tendance','Axes d\'amélioration','Portail IADE','#ameliorer')}
       ${outil('--bleu','images','Feuilles de planning','Semaine, mois, année','#dossier/planning')}
-      ${outil('--vert','ampoule','Améliorer le portail','Une idée pour l\'appli','#ameliorer')}
-      ${outil('--vert','tendance','Axes d\'amélioration d\'HM','Hôpital Manager','#hm')}
       ${moi && moi.role === 'admin' ? outil('--rouge','cle','Administration','Administrateurs','#admin') : ''}
       ${moi && moi.role === 'admin' ? outil('--rouge','photo','Photographier le planning','Administrateurs','#planning-photo') : ''}
     </div>
