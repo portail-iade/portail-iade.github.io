@@ -732,11 +732,17 @@ input[type=date],input[type=time]{color-scheme:dark}
 .ann-adm.on{border-style:solid;background:rgba(239,83,80,.12);cursor:default}.ann-adm.on div{flex:1;min-width:0}.ann-adm.on b{display:block;color:#fff;font-size:15px}.ann-adm.on small{color:var(--doux);font-size:12.5px}
 .ann-adm.on button{flex:none;padding:9px 12px;border-radius:12px;border:0;background:#ef5350;color:#fff;font:700 14px system-ui}.ann-adm.on button.fin{background:var(--carte2);color:var(--txt);border:1px solid var(--ligne)}
 .num.ann-mod{cursor:pointer;outline:1px dashed rgba(239,83,80,.45);outline-offset:-1px}.num.ann-mod a{opacity:.6}
-.o2-res{position:sticky;top:66px;z-index:3;margin-bottom:12px;background:var(--bg);border-radius:20px}.o2-res .calc-res{margin:0}.o2-res .grand{font-size:44px!important}
-.o2-form{border-radius:20px;border:1px solid var(--ligne);background:var(--carte);overflow:hidden}
-.o2-l{padding:12px 14px;border-top:1px solid var(--ligne)}.o2-l:first-child{border-top:0}
-.o2-l label{display:block;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--doux);margin-bottom:8px}.o2-l label small{text-transform:none;letter-spacing:0;font-weight:500;margin-left:6px}
-.o2-l input{width:100%;font:800 22px system-ui;padding:10px 12px;border-radius:12px;border:1px solid var(--ligne);background:var(--carte2);color:var(--txt);margin-bottom:8px}
+.o2-res{margin-bottom:10px}.o2-res .calc-res{margin:0}
+.o2-c{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:center;padding:12px 14px!important}
+.o2-g small{display:block;font-size:12.5px;color:#cfe;opacity:.85}.o2-g b{display:block;font-size:36px;line-height:1.05;font-weight:800;font-variant-numeric:tabular-nums}
+.o2-d{display:flex;flex-direction:column;gap:3px;font-size:13px;color:#cfd8dc}.o2-d b{color:#fff;font-size:16px;margin-left:4px}
+.o2-v{grid-column:1/-1;font-weight:800;font-size:14px;margin-top:4px}
+.o2-form{border-radius:18px;border:1px solid var(--ligne);background:var(--carte);overflow:hidden}
+.o2-l{padding:9px 12px 10px;border-top:1px solid var(--ligne)}.o2-l:first-child{border-top:0}
+.o2-l label{display:block;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--doux);margin-bottom:6px}.o2-l label small{text-transform:none;letter-spacing:0;font-weight:500;margin-left:6px}
+.o2-r{display:flex;align-items:center;gap:8px}.o2-r input{flex:none;width:76px;font:800 19px system-ui;padding:7px 8px;border-radius:11px;border:1px solid var(--ligne);background:var(--carte2);color:var(--txt);text-align:center}
+.o2-r .calc-chips{flex:1;flex-wrap:nowrap;gap:6px;margin:0}.o2-r .calc-chips button,.o2-l>.calc-chips button{flex:1;min-width:0;padding:8px 0}
+.o2-l #o2-vi{width:100%;font:800 19px system-ui;padding:7px 8px;border-radius:11px;border:1px solid var(--ligne);background:var(--carte2);color:var(--txt)}
 </style>
 </head>
 <body>
@@ -779,7 +785,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-22-220';
+const VERSION = '2026-12-22-221';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -3130,10 +3136,10 @@ function vueO2(C){
     const vol = O2.v * O2.p, min = O2.d > 0 ? vol / O2.d : NaN, sur = min * 0.8, t = +O2.t;
     const ok = !t ? null : sur >= t;
     const rc = ok === false ? '239,83,80' : ok === true ? '102,187,106' : '38,198,218';
-    $('#o2-res').innerHTML = `<div class="calc-res" style="--rc:${rc}">
-      <small>Autonomie théorique</small><div class="grand">${fmt(min)}</div>
-      <div class="ligne2"><span>Avec 20 % de marge<b>${fmt(sur)}</b></span><span>O2 disponible<b>${isFinite(vol) ? Math.round(vol) + ' L' : '—'}</b></span></div>
-      ${ok === null ? '' : `<small style="margin-top:10px;font-weight:800;color:#fff">${ok ? '✓ Suffisant pour un transfert de ' + t + ' min' : '✗ Insuffisant pour ' + t + ' min : prendre une autre bouteille'}</small>`}
+    $('#o2-res').innerHTML = `<div class="calc-res o2-c" style="--rc:${rc}">
+      <div class="o2-g"><small>Autonomie</small><b>${fmt(min)}</b></div>
+      <div class="o2-d"><span>avec 20 % de marge <b>${fmt(sur)}</b></span><span>O2 disponible <b>${isFinite(vol) ? Math.round(vol) + ' L' : '—'}</b></span></div>
+      ${ok === null ? '' : `<div class="o2-v">${ok ? '✓ Suffisant pour ' + t + ' min' : '✗ Insuffisant pour ' + t + ' min : autre bouteille'}</div>`}
     </div>`;
   };
   // 22/12/2026 : résultat en haut (reste visible pendant qu'on règle), réglages regroupés dans une seule carte, raccourcis partout
@@ -3144,9 +3150,9 @@ function vueO2(C){
       <div class="o2-l"><label>Bouteille <small>volume en eau</small></label>
         <div class="calc-chips" id="o2-v">${[2,5,15].map(v => `<button data-v="${v}" class="${O2.v===v?'on':''}">${v} L</button>`).join('')}<button data-v="autre" class="${[2,5,15].includes(O2.v)?'':'on'}">Autre</button></div>
         <input id="o2-vi" type="number" inputmode="decimal" step="0.5" value="${O2.v}" style="margin-top:8px;${[2,5,15].includes(O2.v)?'display:none':''}"></div>
-      <div class="o2-l"><label>Pression <small>bar, lue au manomètre</small></label><input id="o2-p" type="number" inputmode="numeric" value="${O2.p}">${ch('o2-pc', [200,150,100,50], O2.p, '')}</div>
-      <div class="o2-l"><label>Débit <small>L/min</small></label><input id="o2-d" type="number" inputmode="decimal" step="0.5" value="${O2.d}">${ch('o2-dc', [3,6,9,12,15], O2.d, '')}</div>
-      <div class="o2-l"><label>Durée du transfert <small>min, facultatif</small></label><input id="o2-t" type="number" inputmode="numeric" placeholder="ex. 30" value="${O2.t}">${ch('o2-tc', [15,30,60,90], O2.t, '')}</div>
+      <div class="o2-l"><label>Pression <small>bar, au manomètre</small></label><div class="o2-r"><input id="o2-p" type="number" inputmode="numeric" value="${O2.p}">${ch('o2-pc', [200,150,100,50], O2.p, '')}</div></div>
+      <div class="o2-l"><label>Débit <small>L/min</small></label><div class="o2-r"><input id="o2-d" type="number" inputmode="decimal" step="0.5" value="${O2.d}">${ch('o2-dc', [3,6,9,12,15], O2.d, '')}</div></div>
+      <div class="o2-l"><label>Durée du transfert <small>min, facultatif</small></label><div class="o2-r"><input id="o2-t" type="number" inputmode="numeric" placeholder="—" value="${O2.t}">${ch('o2-tc', [15,30,60,90], O2.t, '')}</div></div>
     </div>
     <div class="calc-note">Calcul : volume de la bouteille (L) × pression (bar) = litres d'O2 disponibles, divisés par le débit (L/min). La marge de 20 % couvre les imprécisions du manomètre et les imprévus. Sur respirateur de transport, ajouter la consommation propre de l'appareil (voir sa notice).</div>`;
   const lire = () => { O2.p = +$('#o2-p').value; O2.d = +$('#o2-d').value; O2.t = $('#o2-t').value; if($('#o2-vi').style.display !== 'none') O2.v = +$('#o2-vi').value; localStorage.setItem('o2_v', O2.v);
