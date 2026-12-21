@@ -706,6 +706,11 @@ body{padding-bottom:calc(130px + env(safe-area-inset-bottom))}
 .ms-r .ms-ri{margin:0;width:32px;height:32px}.ms-rt{flex:1}.ms-r>.ico:last-child{width:18px;height:18px;color:var(--doux)}
 .ms-prive{display:flex;align-items:center;justify-content:center;gap:7px;margin:16px 0 4px;font-size:12.5px;color:var(--doux)}.ms-prive .ico{width:15px;height:15px}
 .version-pied{text-align:center;font-size:11.5px;color:var(--doux);opacity:.6;margin:2px 0 8px;letter-spacing:.03em}
+.pu-mar{cursor:pointer}
+.mt-f{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}.mt-ini{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;border:2px dashed rgba(255,255,255,.4);font:800 20px system-ui;margin-bottom:6px}
+.mt-f b{font-size:19px}.mt-f small{color:var(--doux);margin-bottom:12px}
+.mt-tel{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:14px;border-radius:16px;background:#2e7d32;color:#fff;text-decoration:none;font:800 22px ui-monospace,Menlo,monospace;margin-bottom:8px}.mt-tel .ico{width:22px;height:22px}
+.mt-ok{width:100%;padding:12px;border-radius:14px;border:1px solid var(--ligne);background:none;color:var(--doux);font:600 15px system-ui}
 </style>
 </head>
 <body>
@@ -748,7 +753,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-21-207';
+const VERSION = '2026-12-21-208';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -2465,7 +2470,7 @@ const GUIDE = [
   <li>Quand la feuille d'une <b>semaine suivante</b> arrive, un bandeau bleu <b>« Nouveau planning »</b> apparaît sur l'accueil jusqu'à ce que tu l'ouvres.</li>
   <li><b>Ajouter mes postes à mon agenda</b> (en bas de « Ma semaine ») : un fichier d'agenda part tout de suite ; Android : toucher « Ouvrir » en haut de l'écran → Agenda (« Toujours » la première fois) → « Tout ajouter » ; iPhone : « Tout ajouter ». Après un nouveau planning, ajouter seulement la nouvelle semaine. Gardes, nuits et astreintes sont ajoutées sur la journée entière.</li>
   <li>Quand ton poste du jour est <b>terminé</b>, la carte de l'accueil passe toute seule à ton <b>prochain poste</b> (« Demain : … »).</li>
-  <li>Dans « L'équipe », les <b>initiales des anesthésistes (MAR)</b> de chaque secteur apparaissent en pointillés, d'après leur propre planning (mis à jour chaque heure).</li>
+  <li>Dans « L'équipe », les <b>initiales des anesthésistes (MAR)</b> de chaque secteur apparaissent en pointillés, d'après leur propre planning (mis à jour chaque heure). <b>Toucher leurs initiales</b> affiche leur nom et leur numéro (annuaire).</li>
   <li><b>Aides-soignants :</b> ils choisissent aussi leurs initiales (rubrique « Aides-soignants » de l'écran « Qui es-tu ? ») et voient leurs postes, sans calcul d'horaires.</li>
   <li>Les photos d'origine restent consultables dans <b>Accueil → Planning → Feuilles de planning</b>. <b>En cas de doute, la feuille affichée au bloc fait foi.</b></li></ul>
   <p><b>Heures de début utilisées</b> (journée de 7h22 : 7h30 → 14h52 ou 8h → 15h22 ; journée de 9h22 en case jaune : fin − 10 min) :</p>
@@ -3333,11 +3338,21 @@ function marLigne(code, j){ const w = (PL.mar && PL.mar.semaines || []).find(x =
 function marHTML(code, j){
   const l = code && marLigne(code, j); if(!l) return '';
   const m = l.matin || [], a = l.apres_midi || []; if(!m.length && !a.length) return '';
-  const pu = x => `<span class="pu-mar">${esc(x)}</span>`;
+  const pu = x => `<span class="pu-mar" onclick="event.stopPropagation();marTel('${esc(x)}')">${esc(x)}</span>`;
   // 21/12/2026 : chaque MAR une seule fois ; « matin » / « ap.-midi » en petit seulement pour ceux qui ne font qu'une demi-journée
   const tous = [...new Set([...m, ...a])];
-  const pu2 = x => m.includes(x) && a.includes(x) ? pu(x) : `<span class="pu-mar">${esc(x)}<small>${m.includes(x) ? 'matin' : 'ap.-midi'}</small></span>`;
+  const pu2 = x => m.includes(x) && a.includes(x) ? pu(x) : `<span class="pu-mar" onclick="event.stopPropagation();marTel('${esc(x)}')">${esc(x)}<small>${m.includes(x) ? 'matin' : 'ap.-midi'}</small></span>`;
   return `<div class="mar-l"><b>MAR</b>${tous.map(pu2).join('')}</div>`;
+}
+// 21/12/2026 : toucher les initiales d'un MAR → son nom et son numéro (annuaire, rubrique Anesthésistes, « (SA) » à la fin du nom)
+async function marTel(ini){
+  let l = []; try{ l = (await api('annuaire')).lignes || []; }catch(e){}
+  const x = l.find(y => /anesth/i.test(y['Rubrique'] || '') && new RegExp('\\(' + ini.replace(/[^A-Z]/gi, '') + '\\)\\s*$', 'i').test(y['Nom'] || ''));
+  if(!x) return dialogue(`Pas de numéro pour ${ini} dans l'annuaire (rubrique Anesthésistes).`);
+  const nums = String(x['Numéro'] || '').split('/').map(n => n.trim()).filter(Boolean);
+  feuille(`<div class="mt-f"><div class="mt-ini">${esc(ini)}</div><b>${esc(String(x['Nom']).replace(/\s*\([^)]*\)\s*$/, ''))}</b><small>Médecin anesthésiste</small>
+    ${nums.map(n => `<a class="mt-tel" href="tel:${esc(n.replace(/\s/g, ''))}">${ico('tel')}<span>${esc(n)}</span></a>`).join('')}
+    <button class="mt-ok" onclick="fermerFeuille()">Fermer</button></div>`);
 }
 function marAutresHTML(j){   // réa, DVI, pédiatrie… (pas de secteur IADE) + gardes des MAR
   const w = (PL.mar && PL.mar.semaines || []).find(x => x.du <= j && j <= x.au); if(!w) return '';
@@ -3345,7 +3360,7 @@ function marAutresHTML(j){   // réa, DVI, pédiatrie… (pas de secteur IADE) +
   const g = (w.gardes || []).find(x => x.date === j) || {};
   const gl = [['Garde réa', g.garde_rea], ['Garde mater', g.garde_mater], ['Jusqu\'à 18 h', g.h18]].filter(x => x[1] && x[1].length);
   if(!autres.length && !gl.length) return '';
-  return `<div class="sect" style="--sc:120,144,156"><h3>MAR · autres secteurs et gardes</h3>${autres.map(o => o.h.replace('<b>MAR</b>', `<b>${esc(o.s.nom)}</b>`)).join('')}${gl.map(([t, l]) => `<div class="mar-l"><b>${t}</b>${l.map(x => `<span class="pu-mar">${esc(x)}</span>`).join('')}</div>`).join('')}</div>`;
+  return `<div class="sect" style="--sc:120,144,156"><h3>MAR · autres secteurs et gardes</h3>${autres.map(o => o.h.replace('<b>MAR</b>', `<b>${esc(o.s.nom)}</b>`)).join('')}${gl.map(([t, l]) => `<div class="mar-l"><b>${t}</b>${l.map(x => `<span class="pu-mar" onclick="event.stopPropagation();marTel('${esc(x)}')">${esc(x)}</span>`).join('')}</div>`).join('')}</div>`;
 }
 
 function segPlanning(){
