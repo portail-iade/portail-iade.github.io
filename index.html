@@ -284,6 +284,13 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .acar-btns button.on{background:rgb(var(--c));color:#10151b}
 .acar-btns button.on small{color:#10151b}
 .acar-conseil{background:var(--carte2);border-left:4px solid rgb(var(--rouge));border-radius:12px;padding:10px 12px;margin-bottom:10px;font-weight:700}
+.acar-rythme{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:stretch;padding:10px}
+.acar-rythme .g{display:flex;align-items:center;font-size:19px;line-height:1.2;padding:0 4px}
+.acar-rythme .d{display:flex;flex-direction:column;gap:6px}
+.acar-rythme .ch,.acar-rythme .nc{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;font-size:16px}
+.acar-rythme .ch{background:rgba(255,152,0,.15);border:1px solid rgba(255,152,0,.6);color:#ffb74d}
+.acar-rythme .nc{background:rgba(66,165,245,.15);border:1px solid rgba(66,165,245,.6);color:#90caf9}
+.acar-rythme .ico{flex:none;width:20px;height:20px}.acar-rythme b{display:block;color:#fff}
 .acar-bloc{background:var(--carte);border:1px solid var(--ligne);border-radius:18px;padding:12px 14px;margin-bottom:10px}
 .acar-bloc h3{margin:0 0 6px;font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--doux)}
 .acar-bloc ul{margin:0;padding-left:18px}
@@ -714,7 +721,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-21-196';
+const VERSION = '2026-12-21-197';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -1542,9 +1549,10 @@ function acarConseil(){
   if(ACAR.chocs >= 3 && ACAR.adreN === 0) l.push('Choquable : adrénaline 1 mg après le 3e choc');
   if(ACAR.chocs >= 3 && ACAR.amio === 0) l.push('Amiodarone 300 mg après le 3e choc');
   if(ACAR.chocs >= 5 && ACAR.amio === 1) l.push('Amiodarone 150 mg après le 5e choc');
-  if(ACAR.chocs === 0 && ACAR.adreN === 0) l.push('Analyser le rythme : choquable → choc ; non choquable → adrénaline 1 mg');   // 21/12/2026 : rythme pas encore connu
+  // 21/12/2026 : rythme pas encore connu → carte en deux parties (Laurent) : « Analyser le rythme » | choquable / non choquable
+  const debut = ACAR.chocs === 0 && ACAR.adreN === 0 ? `<div class="acar-conseil acar-rythme"><div class="g">Analyser<br>le rythme</div><div class="d"><div class="ch">${ico('eclair')}<span><b>Choquable</b>→ choc</span></div><div class="nc">${ico('stop')}<span><b>Non choquable</b>→ adrénaline 1 mg</span></div></div></div>` : '';
   if(depuisAdre !== null && depuisAdre >= 180000) l.push(`Adrénaline : ${acarHm(depuisAdre)} depuis la dernière (toutes les 3 à 5 min)`);
-  return l.map(x => `<div class="acar-conseil">${esc(x)}</div>`).join('');
+  return debut + l.map(x => `<div class="acar-conseil">${esc(x)}</div>`).join('');
 }
 function acarMaj(){
   const z = document.getElementById('acar-vivant'); if(!z){ clearInterval(ACAR.timer); ACAR.timer = null; return; }
