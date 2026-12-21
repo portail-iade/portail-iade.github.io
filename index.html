@@ -749,6 +749,12 @@ input[type=date],input[type=time]{color-scheme:dark}
 .calcu-g .op{color:#ffb300!important}.calcu-g .eg{grid-column:1/-1;background:#ffb300!important;color:#1b1300!important;font-size:30px!important}
 .calcu-g .ef{color:#ef5350!important}
 .o2-info{margin-top:12px}.o2-info summary{display:flex;align-items:center;justify-content:center;gap:6px;color:var(--doux);font-size:13.5px;cursor:pointer;list-style:none;padding:6px}.o2-info summary::-webkit-details-marker{display:none}.o2-info summary .ico{width:16px;height:16px}
+/* O2 : utilise la hauteur libérée (22/12/2026) */
+.o2-c{padding:16px 16px!important}.o2-g b{font-size:48px!important}.o2-d{font-size:14px!important}.o2-d b{font-size:18px!important}
+.o2-l{padding:13px 12px 14px!important}.o2-l label{margin-bottom:9px!important}
+.o2-r input,.o2-l #o2-vi{padding:11px 8px!important;font-size:21px!important}.o2-r .calc-chips button,.o2-l>.calc-chips button{padding:12px 0!important;font-size:17px!important}
+.o2-res{margin-bottom:14px!important}
+.o2-c{grid-template-columns:1fr!important}.o2-g b{white-space:nowrap}.o2-d{flex-direction:row!important;gap:28px!important;justify-content:flex-start;margin-top:4px}.o2-d span{display:flex;flex-direction:column;white-space:nowrap;font-size:12.5px}.o2-d b{margin:2px 0 0!important}
 </style>
 </head>
 <body>
@@ -791,7 +797,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-22-224';
+const VERSION = '2026-12-22-225';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
