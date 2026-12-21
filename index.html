@@ -594,6 +594,10 @@ mark.ph{background:rgba(255,213,79,.35);color:inherit;border-radius:3px}
 .hm-apercu{position:relative;margin-top:8px}
 .hm-apercu img{display:block;max-width:100%;max-height:260px;border-radius:12px;border:1px solid var(--ligne)}
 .hm-apercu .rond{position:absolute;top:6px;right:6px}
+.hm-rep{margin-top:8px;padding:8px 10px;border-left:3px solid var(--ligne);background:rgba(255,255,255,.03);border-radius:0 10px 10px 0;font-size:14.5px}
+.hm-rep.aut{border-left-color:rgba(var(--ec),.7)}
+.hm-rep small{display:block;color:var(--doux);font-size:12.5px;margin-bottom:2px}
+.hm-rep small a{text-decoration:underline;cursor:pointer}
 .ech .hm-voir{margin-top:8px;padding:8px 12px;border-radius:12px;border:1px solid var(--ligne);background:var(--carte2);color:var(--txt);font:700 14px system-ui;cursor:pointer}
 .hm-aide{margin-top:4px;color:var(--doux);font-size:13px;text-align:right}
 .ech-seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -680,7 +684,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-21-165';
+const VERSION = '2026-12-21-166';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -1753,7 +1757,10 @@ async function vueHM(C){
   const Reco = window.SpeechRecognition || window.webkitSpeechRecognition;
   const dfr = t => { const m = String(t).match(/^(\d{4})-(\d\d)-(\d\d)/); return m ? `${m[3]}/${m[2]}/${m[1]}` : esc(t); };
   l = l.filter(x => hmSep(x.texte).s.includes(PORT_TAG) === P).map(x => P ? Object.assign({}, x, { texte: x.texte.replace(/^\[Portail IADE(?: · )?/, '[').replace(/^\[\]\s*/, '') }) : x);
-  HMV.liste = l;
+  // compléments de l'auteur et commentaires des collègues (21/12/2026) : lignes « ↳<id du sujet> texte » rangées sous leur sujet
+  const reps = {};
+  l = l.filter(x => { const m = hmSep(x.texte).t.match(/^↳(\w{8}) ([\s\S]*)$/); if(!m) return true; (reps[m[1]] = reps[m[1]] || []).unshift(Object.assign({}, x, { t: m[2] })); return false; });
+  HMV.liste = l; HMV.reps = reps;
   C.innerHTML = (HMV.form ? `<div class="calc-bloc hm-form">
       <label>Où ?</label>
       <div class="hm-sect">${SECT.map(s => `<button data-s="${esc(s)}" class="${HMV.sect.includes(s) ? 'on' : ''}">${esc(s)}</button>`).join('')}</div>
@@ -1767,12 +1774,15 @@ async function vueHM(C){
       <div class="ech-seg" style="margin-top:8px"><button id="hm-annule">Annuler</button><button id="hm-ok" class="on">Envoyer</button></div></div>`
     : `<button class="bouton-plein" style="margin:0 0 12px" id="hm-ouvre">+ ${P ? 'Proposer une amélioration du portail' : 'Proposer une amélioration d\'HM'}</button>`)
     + (admin && l.length && !HMV.form ? `<button class="bouton-plein" style="margin:0 0 12px;background:var(--carte2)" onclick="hmCopier()">📤 ${P ? 'Exporter les idées pour le portail' : 'Exporter la liste des desiderata HM'}</button>` : '')
-    + (l.length ? l.map(x => { const d = hmSep(x.texte); return `<div class="ech" style="--ec:239,83,80">
+    + (l.length ? l.map(x => { const d = hmSep(x.texte), mien = String(x.email).toLowerCase() === mm; return `<div class="ech" style="--ec:239,83,80">
       ${d.s.length ? `<div class="h">${d.s.map(s => `<span class="tag">${esc(s)}</span>`).join('')}</div>` : ''}
       <div class="p" style="white-space:pre-wrap">${esc(d.t)}</div>
       ${x.image ? `<button class="hm-voir fichier" data-id="${esc(x.image)}" data-type="image/jpeg">🖼 Voir la capture d'écran</button>` : ''}
       <div class="n">${esc(x.auteur || '')} · ${dfr(x.date)}</div>
-      ${String(x.email).toLowerCase() === mm || admin ? `<div class="a"><button style="background:none;flex:none;padding:6px 12px" onclick="hmRetirer('${esc(x.id)}')">Retirer</button></div>` : ''}</div>`; }).join('')
+      ${(reps[x.id] || []).map(r => { const auteur = String(r.email).toLowerCase() === String(x.email).toLowerCase();
+        return `<div class="hm-rep ${auteur ? 'aut' : ''}"><small>${auteur ? 'Complément' : 'Commentaire'} · ${esc(r.auteur || '')} · ${dfr(r.date)}${String(r.email).toLowerCase() === mm || admin ? ` · <a onclick="hmRetirer('${esc(r.id)}', true)">retirer</a>` : ''}</small><div style="white-space:pre-wrap">${esc(r.t)}</div></div>`; }).join('')}
+      <div class="hm-zone" id="hmz-${esc(x.id)}"></div>
+      <div class="a"><button onclick="hmRepondre('${esc(x.id)}', ${mien})">${mien ? '✏️ Compléter' : '💬 Commenter'}</button>${mien || admin ? `<button style="background:none;flex:none;padding:6px 12px" onclick="hmRetirer('${esc(x.id)}')">Retirer</button>` : ''}</div></div>`; }).join('')
       : '<div class="vide">Aucune proposition pour le moment.<br>' + (P ? 'Sois le premier à proposer une amélioration du portail.' : 'Sois le premier à proposer une amélioration d\'HM.') + '</div>')
     + `<div class="calc-note" style="margin-top:12px">${P ? 'Les idées pour le portail sont visibles par toute l\'équipe, avec le nom et la date. Les administrateurs s\'en servent pour faire évoluer l\'appli.' : 'Les axes d\'amélioration d\'HM sont visibles par toute l\'équipe, avec le nom et la date, pour être remontés ensemble.'}</div>`;
   C.querySelectorAll('.hm-voir').forEach(b => b.onclick = () => ouvrirFichier(b.dataset.id, b));
@@ -1838,17 +1848,33 @@ async function vueHM(C){
     catch(e){ dialogue(e.message); b.disabled = false; b.textContent = 'Envoyer'; }
   };
 }
+function hmRepondre(id, mien){
+  const z = document.getElementById('hmz-' + id); if(!z) return;
+  if(z.innerHTML){ z.innerHTML = ''; return; }
+  z.innerHTML = `<textarea maxlength="1000" style="min-height:90px;margin-top:10px" placeholder="${mien ? 'Ce que tu veux ajouter à ton sujet' : 'Ton commentaire sur ce sujet'}"></textarea>
+    <div class="ech-seg" style="margin-top:8px"><button>Annuler</button><button class="on">Envoyer</button></div>`;
+  const t = z.querySelector('textarea'), [an, ok] = z.querySelectorAll('button'); t.focus();
+  an.onclick = () => { z.innerHTML = ''; };
+  ok.onclick = async () => {
+    const v = t.value.trim(); if(v.length < 2) return dialogue('Écris ton texte.');
+    ok.disabled = true; ok.textContent = 'Envoi…';
+    const texte = (HMV.mode === 'portail' ? '[' + PORT_TAG + '] ' : '') + '↳' + id + ' ' + v;
+    try{ await apiAction('hm_ajout', JSON.stringify({ texte })); Object.keys(cacheMem).forEach(k => { if(k.startsWith('hm_ajout|')) delete cacheMem[k]; }); delete cacheMem['hm|']; vueHM($('#contenu')); }
+    catch(e){ dialogue(e.message); ok.disabled = false; ok.textContent = 'Envoyer'; }
+  };
+}
 async function hmCopier(){
   const l = HMV.liste || [];
   const titre = (HMV.mode === 'portail' ? 'Idées pour le portail IADE (' : 'Desiderata HM de l\'équipe IADE (') + new Date().toLocaleDateString('fr-FR') + ')';
   const txt = titre + '\n\n'
-    + l.map((x, i) => { const d = hmSep(x.texte); return `${i + 1}. ${d.s.length ? d.s.join(', ') + ' : ' : ''}${d.t}${x.image ? ' (capture d\'écran dans le portail)' : ''}`; }).join('\n\n');
+    + l.map((x, i) => { const d = hmSep(x.texte); return `${i + 1}. ${d.s.length ? d.s.join(', ') + ' : ' : ''}${d.t}${x.image ? ' (capture d\'écran dans le portail)' : ''}`
+      + ((HMV.reps || {})[x.id] || []).map(r => `\n   - ${String(r.email).toLowerCase() === String(x.email).toLowerCase() ? 'Complément' : 'Commentaire'} : ${r.t}`).join(''); }).join('\n\n');
   if(navigator.share){ try{ await navigator.share({ title: titre, text: txt }); return; }catch(e){ if(e.name === 'AbortError') return; } }
   try{ await navigator.clipboard.writeText(txt); dialogue(`Liste copiée (${l.length}). Tu peux la coller où tu veux.`); }
   catch(e){ dialogue('Export impossible sur cet appareil.'); }
 }
-async function hmRetirer(id){
-  if(!(await dialogue(HMV.mode === 'portail' ? 'Retirer cette idée pour le portail ?' : 'Retirer cette amélioration d\'HM ?', true))) return;
+async function hmRetirer(id, rep){
+  if(!(await dialogue(rep ? 'Retirer ce message ?' : HMV.mode === 'portail' ? 'Retirer cette idée pour le portail ?' : 'Retirer cette amélioration d\'HM ?', true))) return;
   try{ await apiAction('hm_retirer', id); delete cacheMem['hm|']; vueHM($('#contenu')); }catch(e){ dialogue(e.message); }
 }
 
