@@ -644,9 +644,10 @@ mark.ph{background:rgba(255,213,79,.35);color:inherit;border-radius:3px}
 .livre b{font-size:16.5px}
 .livre small{font-size:13px}
 .tuiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tuile{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:14px 13px 13px;border-radius:18px;cursor:pointer;color:var(--txt);font:inherit;
+.tuile{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:12px 13px 12px;border-radius:18px;cursor:pointer;color:var(--txt);font:inherit;
   background:linear-gradient(150deg,rgba(var(--c),.22),rgba(var(--c),.05) 65%,var(--carte));border:1px solid rgba(var(--c),.4)}
-.tuile .pi{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:rgba(var(--c),.2);color:rgb(var(--c));margin-bottom:8px}
+.tuile .pi{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:rgba(var(--c),.2);color:rgb(var(--c));margin-bottom:5px}
+.tuiles>.tuile:last-child:nth-child(odd){grid-column:1/-1;flex-direction:row;align-items:center;gap:12px}.tuiles>.tuile:last-child:nth-child(odd) .pi{margin-bottom:0;flex:none}
 .tuile .pi .ico{width:21px;height:21px}
 .tuile b{display:block;font-size:15.5px;line-height:1.2}
 .tuile small,.livre small{display:block}
@@ -696,7 +697,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-21-187';
+const VERSION = '2026-12-21-188';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -1113,12 +1114,16 @@ async function remplirHero(H0){
     if(!ini){ statutJour('Choisis tes initiales', '255,179,0'); H.innerHTML = '<div class="lb">Mon planning</div><div class="gros" style="font-size:22px">Touche ici</div><div class="hr">pour choisir tes initiales</div>'; return; }
     const auj = iso(new Date());
     const ordre = PL.liste.map((f,i)=>i).sort((a,b)=>PL.liste[a].nom.localeCompare(PL.liste[b].nom));
-    let prochain = null, semaineAff = null;
+    let prochain = null, semaineAff = null, finiAuj = false;
+    // 21/12/2026 : une fois le poste du jour terminé, la carte passe au prochain poste (demain…)
+    const nowMin = new Date().getHours()*60 + new Date().getMinutes();
+    const termine = l => l.every(x => { const b = bornesPoste(x); if(b) return nowMin >= b.fin; return !x.decale && nowMin >= 17*60 + 12; });
     for(const i of ordre){
       const p = await chargerSemaine(i);
       for(const j of semaineJours(p)){
         if(j < auj) continue;
         const mes = postesDuJour(p,j).filter(x=>x.initiales===ini);
+        if(j === auj && mes.length && termine(mes)){ finiAuj = true; continue; }
         if(mes.length){ prochain = { j, x: mes[0], tous: mes, p }; break; }
       }
       if(prochain) break;
@@ -1147,6 +1152,7 @@ async function remplirHero(H0){
         break; } }
       statutJour(txt, rgb);
     }
+    else if(finiAuj) statutJour('Poste du jour terminé', '102,187,106');
     else statutJour(reposAuj ? 'Repos aujourd\'hui' : 'Pas de poste aujourd\'hui', reposAuj ? '102,187,106' : '154,165,177');
     const lbPoste = `<div class="lb">${prochain.j===auj?'Mon poste aujourd\'hui':'Mon prochain poste'}</div>`;  // 21/12 : titre à droite de la seringue
     H.innerHTML = (reposAuj ? reposAujHTML() : '') + `${bornes ? '' : lbPoste}
