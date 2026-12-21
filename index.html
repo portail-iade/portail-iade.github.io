@@ -304,7 +304,7 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 /* Annuaire modifiable (admins) */
 .ann-ed{flex:none;background:none;border:0;font-size:18px;padding:4px 6px;cursor:pointer;opacity:.75}
 /* MAR dans le planning de l'équipe (21/12/2026) */
-.mar-l{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:6px;font-size:12px;color:var(--doux)}.mar-l b{font-size:11px;letter-spacing:.04em;color:var(--doux);margin-right:2px}.mar-l i{font-style:normal;font-size:11px;margin-left:4px}.pu-mar{padding:2px 7px;border-radius:8px;border:1px dashed rgba(255,255,255,.35);color:var(--txt);font-weight:700;font-size:12.5px}
+.mar-l{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:7px;font-size:14px;color:var(--doux)}.mar-l b{font-size:13px;letter-spacing:.04em;color:var(--doux);margin-right:2px}.mar-l i{font-style:normal;font-size:13px;margin-left:4px}.pu-mar{padding:3px 9px;border-radius:8px;border:1px dashed rgba(255,255,255,.35);color:var(--txt);font-weight:700;font-size:16px}
 /* Calculatrice (21/12/2026) */
 .calcu{max-width:440px;margin:0 auto}.calcu-h{min-height:22px;text-align:right;color:var(--doux);font-size:16px;word-break:break-all}.calcu-e{text-align:right;font:700 40px system-ui;word-break:break-all;margin:4px 0}.calcu-r{min-height:26px;text-align:right;color:rgb(var(--sarcelle));font-size:20px;margin-bottom:10px}.calcu-g{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.calcu-g button{padding:18px 0;border-radius:16px;border:1px solid var(--ligne);background:var(--carte2);color:var(--txt);font:700 26px system-ui;cursor:pointer}.calcu-g button.op{color:rgb(var(--sarcelle))}.calcu-g button.eg{background:rgb(var(--bleu));color:#fff}.calcu-g button.ef{color:rgb(var(--rouge))}.calcu-x{grid-column:1/-1;font-size:18px!important}
 /* Fait sur les propositions HM / portail (21/12/2026) */
@@ -696,7 +696,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-21-184';
+const VERSION = '2026-12-21-185';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
