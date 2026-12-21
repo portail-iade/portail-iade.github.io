@@ -680,7 +680,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-21-160';
+const VERSION = '2026-12-21-161';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -3035,7 +3035,7 @@ async function vuePlanning(C, id){
       const l=(s.lignes||[]).find(x=>x.date===j); const tousS=blocs[s.nom]||[];
       // ortho et ORL/OPH : l'IADE de la colonne à horaire (9h/18h22, 8h/17h22…) est en SSPI → bloc « SSPI » juste dessous, comme la SSPI BOV sous le viscéral (19/12/2026)
       const aSspi = /ortho|orl|oph/i.test(s.nom), sspi = aSspi ? tousS.filter(x => x.role !== 'AS' && (x.horaire || x.sspi)) : [], ps = tousS.filter(x => !sspi.includes(x));
-      if(!tousS.length && !(l&&l.note) && !/midl|interv/i.test(s.nom)) continue;   // midline et interventionnel : toujours affichés, vides si personne
+      if(!tousS.length && (!Object.keys(blocs).length || (!(l&&l.note) && !/midl|interv/i.test(s.nom)))) continue;   // midline et interventionnel : toujours affichés, vides si personne — sauf un jour sans personne en secteur (férié, week-end : 21/12/2026)
       // en-têtes courts dans les cases côte à côte : « ORTHO », « ORL » (sans « Bloc » ni « /OPH ») pour garder des cases égales (20/12/2026)
       const nomC = duo(s.nom) ? s.nom.replace(/^\s*bloc\s*/i, '').replace(/\s*\/\s*oph\b/i, '') : s.nom;
       cases.push({ g: duo(s.nom), html: `<div class="sect" style="--sc:${coul(s.nom)}"><h3>${esc(nomC)}${l&&l.salles?`<small>${esc(texteSalles(l.salles))}</small>`:''}</h3><div class="puces">${ps.map(puce).join('')}</div>${l&&l.note?`<div class="nt">${esc(l.note)}</div>`:''}</div>` });
