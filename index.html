@@ -743,8 +743,9 @@ input[type=date],input[type=time]{color-scheme:dark}
 .o2-r{display:flex;align-items:center;gap:8px}.o2-r input{flex:none;width:76px;font:800 19px system-ui;padding:7px 8px;border-radius:11px;border:1px solid var(--ligne);background:var(--carte2);color:var(--txt);text-align:center}
 .o2-r .calc-chips{flex:1;flex-wrap:nowrap;gap:6px;margin:0}.o2-r .calc-chips button,.o2-l>.calc-chips button{flex:1;min-width:0;padding:8px 0}
 .o2-l #o2-vi{width:100%;font:800 19px system-ui;padding:7px 8px;border-radius:11px;border:1px solid var(--ligne);background:var(--carte2);color:var(--txt)}
-.calcu-ecran{background:var(--carte);border:1px solid var(--ligne);border-radius:20px;padding:14px 16px 10px;margin:4px 0 14px}
-.calcu-ecran .calcu-e{font-size:46px!important}.calcu-ecran .calcu-r{color:#ffb300!important;font-size:20px!important;font-weight:800}
+.calcu-ecran{background:var(--carte);border:1px solid var(--ligne);border-radius:20px;padding:8px 16px 6px;margin:0 0 10px}
+.calcu-ecran .calcu-h{min-height:18px;font-size:14px}.calcu-ecran .calcu-e{font-size:40px!important;margin:0!important;line-height:1.1}.calcu-ecran .calcu-r{min-height:24px;margin:0!important}
+.calcu-g{gap:8px!important}.calcu-g button{padding:14px 0!important;font-size:25px!important;border-radius:14px!important}.calcu-g .eg{padding:10px 0!important}.calcu-ecran .calcu-r{color:#ffb300!important;font-size:20px!important;font-weight:800}
 .calcu-g .op{color:#ffb300!important}.calcu-g .eg{grid-column:1/-1;background:#ffb300!important;color:#1b1300!important;font-size:30px!important}
 .calcu-g .ef{color:#ef5350!important}
 .o2-info{margin-top:12px}.o2-info summary{display:flex;align-items:center;justify-content:center;gap:6px;color:var(--doux);font-size:13.5px;cursor:pointer;list-style:none;padding:6px}.o2-info summary::-webkit-details-marker{display:none}.o2-info summary .ico{width:16px;height:16px}
@@ -790,7 +791,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-22-223';
+const VERSION = '2026-12-22-224';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
