@@ -299,6 +299,8 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .acar-dicte{font-style:italic;color:#ffcdd2;margin:2px 0 6px;font-size:14px}
 .acar-journal div{padding:3px 0;border-bottom:1px solid var(--ligne)}
 .acar-fin{width:100%;padding:12px;border-radius:14px;border:1px solid var(--ligne);background:none;color:var(--doux);font-weight:700;cursor:pointer}
+/* Calculatrice (21/12/2026) */
+.calcu{max-width:440px;margin:0 auto}.calcu-h{min-height:22px;text-align:right;color:var(--doux);font-size:16px;word-break:break-all}.calcu-e{text-align:right;font:700 40px system-ui;word-break:break-all;margin:4px 0}.calcu-r{min-height:26px;text-align:right;color:rgb(var(--sarcelle));font-size:20px;margin-bottom:10px}.calcu-g{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.calcu-g button{padding:18px 0;border-radius:16px;border:1px solid var(--ligne);background:var(--carte2);color:var(--txt);font:700 26px system-ui;cursor:pointer}.calcu-g button.op{color:rgb(var(--sarcelle))}.calcu-g button.eg{background:rgb(var(--bleu));color:#fff}.calcu-g button.ef{color:rgb(var(--rouge))}.calcu-x{grid-column:1/-1;font-size:18px!important}
 /* Fait sur les propositions HM / portail (21/12/2026) */
 .hm-fait{opacity:.92}.hm-fait-b{font-weight:700;color:rgb(102,187,106);margin-bottom:6px}.hm-fait-c{margin-top:8px}
 /* Heures supplémentaires (21/12/2026) */
@@ -688,7 +690,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-21-171';
+const VERSION = '2026-12-21-172';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -924,6 +926,7 @@ async function afficher(){
     if(vue === 'acar') return vueAcar(C);
     if(vue === 'urgence') return await vueUrgence(C);
     if(vue === 'o2') return vueO2(C);
+    if(vue === 'calculatrice') return vueCalculatrice(C);
     if(vue === 'echanges') return await vueEchanges(C);
     if(vue === 'echange-nouveau') return await vueEchangeNouveau(C);
     if(vue === 'pharmaco') return await vuePharmaco(C, id);
@@ -1008,6 +1011,7 @@ async function accueilRendu(C, garde){
       ${ligneOutil('--violet','doc','Protocoles','Procédures du service, Midline','#dossier/protocoles')}
       ${ligneOutil('--bleu','cal','Feuilles de planning','Photos semaine, mois, année','#dossier/planning')}
       ${ligneOutil('--ambre','calc','Calcul des doses','Selon le poids du patient','#page/doses')}
+      ${ligneOutil('--bleu','calc','Calculatrice','Calcul simple','#calculatrice')}
       ${ligneOutil('--sarcelle','calc','Autonomie bouteille O2','Pour un transfert','#o2')}
       ${ligneOutil('--violet','cal','Désidératas et astreintes','Mes souhaits, déplacements, heures sup., compteur','#planning/moi')}
       ${ligneOutil('--sarcelle','note','Améliorer le portail IADE','Proposer une idée pour cette appli','#ameliorer')}
@@ -2371,6 +2375,7 @@ const GS_OUTILS = [
   ['Calcul des doses', 'Selon le poids du patient', '#page/doses', 'poids dose calcul pediatrie enfant', 'doses'],
   ['Arrêt cardiaque', 'Chronos, chocs, adrénaline, 4H-4T', '#acar', 'acr rcp choc adrenaline massage defibrillation chrono', ''],
   ['Urgence', 'Accès en un geste', '#urgence', 'urgence vitale', ''],
+  ['Calculatrice', 'Calcul simple', '#calculatrice', 'calculatrice calcul calculer addition multiplication division', ''],
   ['Autonomie bouteille O2', 'Pour un transfert', '#o2', 'oxygene o2 bouteille transfert autonomie', ''],
   ['Mon planning', 'Mes postes, l\'équipe jour par jour', '#planning', 'planning poste horaire equipe semaine', ''],
   ['Feuilles de planning', 'Photos semaine, mois, année', '#dossier/planning', 'planning feuille photo mois annee', ''],
@@ -2839,6 +2844,39 @@ async function vueUrgence(C){
 
 // ---------- Autonomie d'une bouteille d'O2 (19/12/2026) : volume (L) × pression (bar) ÷ débit (L/min) ----------
 const O2 = { v: +(localStorage.getItem('o2_v') || 5), p: 200, d: 6, t: '' };
+// ---------- Calculatrice simple (21/12/2026) : + − × ÷, parenthèses, %, sans eval ----------
+const CALC = { e: '', h: '' };
+function calcEval(x){
+  const t = x.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/,/g, '.');
+  let i = 0;
+  const nb = () => { const m = t.slice(i).match(/^\d*\.?\d+(?:e[+-]?\d+)?|^\d+\.?/); if(!m) throw 0; i += m[0].length; let v = parseFloat(m[0]); if(t[i] === '%'){ i++; v /= 100; } return v; };
+  const fac = () => { if(t[i] === '-'){ i++; return -fac(); } if(t[i] === '+'){ i++; return fac(); }
+    if(t[i] === '('){ i++; const v = som(); if(t[i] === ')') i++; return v; } return nb(); };
+  const pro = () => { let v = fac(); while(t[i] === '*' || t[i] === '/'){ const o = t[i++], w = fac(); v = o === '*' ? v * w : v / w; } return v; };
+  const som = () => { let v = pro(); while(t[i] === '+' || t[i] === '-'){ const o = t[i++], w = pro(); v = o === '+' ? v + w : v - w; } return v; };
+  const v = som(); if(i < t.length) throw 0; return v;
+}
+const calcFmt = v => !isFinite(v) ? 'Erreur' : String(+v.toPrecision(12)).replace('.', ',');
+function vueCalculatrice(C){
+  barre('Calculatrice', 'Calcul simple', true);
+  const touches = ['C','(',')','÷','7','8','9','×','4','5','6','−','1','2','3','+','%','0',',','='];
+  C.innerHTML = `<div class="calcu"><div class="calcu-h" id="ca-h">${esc(CALC.h)}</div><div class="calcu-e" id="ca-e">${esc(CALC.e || '0')}</div>
+    <div class="calcu-r" id="ca-r"></div>
+    <div class="calcu-g">${touches.map(k => `<button data-k="${k}" class="${'÷×−+'.includes(k) ? 'op' : k === '=' ? 'eg' : k === 'C' ? 'ef' : ''}">${k}</button>`).join('')}
+    <button data-k="⌫" class="ef calcu-x">⌫ Effacer le dernier</button></div></div>`;
+  const maj = () => { $('#ca-e').textContent = CALC.e || '0'; $('#ca-h').textContent = CALC.h;
+    let r = ''; if(/[+\−×÷%]/.test(CALC.e.replace(/^−/, ''))){ try{ r = '= ' + calcFmt(calcEval(CALC.e)); }catch(e){} } $('#ca-r').textContent = r; };
+  C.querySelectorAll('.calcu-g button').forEach(b => b.onclick = () => {
+    const k = b.dataset.k;
+    if(k === 'C'){ CALC.e = ''; CALC.h = ''; }
+    else if(k === '⌫') CALC.e = CALC.e.slice(0, -1);
+    else if(k === '='){ if(!CALC.e) return; try{ const v = calcFmt(calcEval(CALC.e)); CALC.h = CALC.e + ' ='; CALC.e = v === 'Erreur' ? '' : v; if(v === 'Erreur') CALC.h = 'Erreur (division par 0 ?)'; }catch(e){ CALC.h = 'Calcul incomplet'; } }
+    else if('÷×−+'.includes(k)){ if(/[÷×−+]$/.test(CALC.e)) CALC.e = CALC.e.slice(0, -1); if(CALC.e || k === '−') CALC.e += k; }
+    else CALC.e = (CALC.e + k).slice(0, 60);
+    maj();
+  });
+  maj();
+}
 function vueO2(C){
   barre('Autonomie O2', 'Bouteille pour un transfert', true);
   const fmt = m => { if(!isFinite(m) || m < 0) return '—'; m = Math.floor(m); const h = Math.floor(m/60); return h ? `${h} h ${String(m%60).padStart(2,'0')}` : `${m} min`; };
