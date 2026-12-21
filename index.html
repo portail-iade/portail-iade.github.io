@@ -287,7 +287,7 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .acar-rythme{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:stretch;padding:10px}
 .acar-rythme .g{display:flex;align-items:center;font-size:19px;line-height:1.2;padding:0 4px}
 .acar-rythme .d{display:flex;flex-direction:column;gap:6px}
-.acar-rythme .ch,.acar-rythme .nc{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;font-size:16px}
+.acar-rythme .ch,.acar-rythme .nc{display:flex;align-items:center;gap:8px;padding:10px 10px;border-radius:10px;font:700 16px system-ui;text-align:left;cursor:pointer;min-height:52px}.acar-rythme button:active{transform:scale(.97)}
 .acar-rythme .ch{background:rgba(255,152,0,.15);border:1px solid rgba(255,152,0,.6);color:#ffb74d}
 .acar-rythme .nc{background:rgba(66,165,245,.15);border:1px solid rgba(66,165,245,.6);color:#90caf9}
 .acar-rythme .ico{flex:none;width:20px;height:20px}.acar-rythme b{display:block;color:#fff}
@@ -721,7 +721,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-21-197';
+const VERSION = '2026-12-21-198';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -1508,17 +1508,23 @@ async function vueAnnonces(C){
 }
 
 // ---------- ACAR : arrêt cardiaque (19/12/2026) — d'après ERC 2021 / aides cognitives SFAR, À FAIRE VALIDER PAR UN MAR ----------
-const ACAR = { t0:0, cycle0:0, adre:0, chocs:0, adreN:0, amio:0, journal:[], metro:null, ctx:null, lock:null, alerte:false, timer:null, fait:{} };
+const ACAR = { t0:0, cycle0:0, adre:0, chocs:0, adreN:0, amio:0, journal:[], metro:null, ctx:null, lock:null, alerte:false, timer:null, fait:{}, attente:true, chocAttendu:false };
 function acarHm(ms){ const s = Math.max(0, Math.floor(ms/1000)); return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); }
 function acarLog(txt){ ACAR.journal.unshift({ t: Date.now(), txt }); acarMaj(); }
 function acarBip(f, d){ try{ ACAR.ctx = ACAR.ctx || new (window.AudioContext||window.webkitAudioContext)(); const o = ACAR.ctx.createOscillator(), g = ACAR.ctx.createGain(); o.frequency.value = f; g.gain.value = .25; o.connect(g); g.connect(ACAR.ctx.destination); o.start(); o.stop(ACAR.ctx.currentTime + d); }catch(e){} }
 async function acarEveil(){ try{ if('wakeLock' in navigator && !ACAR.lock) ACAR.lock = await navigator.wakeLock.request('screen'); }catch(e){} }
 function acarDemarrer(){
-  ACAR.t0 = ACAR.cycle0 = Date.now(); ACAR.adre = 0; ACAR.chocs = 0; ACAR.adreN = 0; ACAR.adre1 = 0; ACAR.amio = 0; ACAR.journal = []; ACAR.fait = {}; ACAR.alerte = false;
+  ACAR.t0 = ACAR.cycle0 = Date.now(); ACAR.adre = 0; ACAR.chocs = 0; ACAR.adreN = 0; ACAR.adre1 = 0; ACAR.amio = 0; ACAR.journal = []; ACAR.fait = {}; ACAR.alerte = false; ACAR.attente = true; ACAR.chocAttendu = false;
   acarEveil(); acarBip(880, .15); vueAcar($('#contenu')); acarLog("Début de l'arrêt · massage continu + 10 insufflations/min (intubé)");
 }
-function acarCycle(){ ACAR.cycle0 = Date.now(); ACAR.alerte = false; acarLog('Analyse du rythme · nouveau cycle de 2 min'); }
-function acarChoc(){ ACAR.chocs++; ACAR.cycle0 = Date.now(); ACAR.alerte = false; acarLog(`Choc n° ${ACAR.chocs} · RCP reprise aussitôt`); }
+function acarCycle(){ ACAR.cycle0 = Date.now(); ACAR.alerte = false; ACAR.attente = false; acarLog('Analyse du rythme · nouveau cycle de 2 min'); }
+// 21/12/2026 : la carte « Analyser le rythme » sert vraiment — le rythme choisi est noté au journal et oriente le conseil
+function acarRythme(choc){
+  ACAR.attente = false;
+  if(choc){ ACAR.chocAttendu = true; acarLog('Analyse : rythme CHOQUABLE (FV / TV sans pouls) · choc à délivrer'); }
+  else { ACAR.chocAttendu = false; ACAR.cycle0 = Date.now(); ACAR.alerte = false; acarLog('Analyse : rythme NON choquable (asystolie / AESP) · nouveau cycle de 2 min'); }
+}
+function acarChoc(){ ACAR.chocs++; ACAR.cycle0 = Date.now(); ACAR.alerte = false; ACAR.attente = false; ACAR.chocAttendu = false; acarLog(`Choc n° ${ACAR.chocs} · RCP reprise aussitôt`); }
 function acarAdre(){ ACAR.adreN++; ACAR.adre = Date.now(); if(!ACAR.adre1) ACAR.adre1 = ACAR.adre; acarLog(ACAR.adreN === 1 ? `1re adrénaline 1 mg · délai ${acarHm(ACAR.adre1 - ACAR.t0)} depuis le début` : `Adrénaline 1 mg (n° ${ACAR.adreN})`); }
 function acarAmio(){ ACAR.amio++; acarLog(ACAR.amio === 1 ? 'Amiodarone 300 mg' : 'Amiodarone 150 mg'); }
 function acarRacs(){ acarLog("RACS · reprise d'activité circulatoire"); }
@@ -1550,14 +1556,18 @@ function acarConseil(){
   if(ACAR.chocs >= 3 && ACAR.amio === 0) l.push('Amiodarone 300 mg après le 3e choc');
   if(ACAR.chocs >= 5 && ACAR.amio === 1) l.push('Amiodarone 150 mg après le 5e choc');
   // 21/12/2026 : rythme pas encore connu → carte en deux parties (Laurent) : « Analyser le rythme » | choquable / non choquable
-  const debut = ACAR.chocs === 0 && ACAR.adreN === 0 ? `<div class="acar-conseil acar-rythme"><div class="g">Analyser<br>le rythme</div><div class="d"><div class="ch">${ico('eclair')}<span><b>Choquable</b>→ choc</span></div><div class="nc">${ico('stop')}<span><b>Non choquable</b>→ adrénaline 1 mg</span></div></div></div>` : '';
+  // carte affichée au début et à chaque fin de cycle de 2 min ; toucher le rythme le note au journal
+  const debut = ACAR.attente ? `<div class="acar-conseil acar-rythme"><div class="g">Analyser<br>le rythme</div><div class="d"><button class="ch" onclick="acarRythme(true)">${ico('eclair')}<span><b>Choquable</b>→ choc</span></button><button class="nc" onclick="acarRythme(false)">${ico('stop')}<span><b>Non choquable</b>→ adrénaline 1 mg</span></button></div></div>`
+    : ACAR.chocAttendu ? `<div class="acar-conseil" style="border-left-color:#ff9800">⚡ Choquable : délivrer le choc, puis toucher « Choc délivré »</div>` : '';
+  const nonChocSansAdre = !ACAR.attente && !ACAR.chocAttendu && ACAR.chocs === 0 && ACAR.adreN === 0 && ACAR.journal.some(j => /NON choquable/.test(j.txt));
+  if(nonChocSansAdre) l.push('Non choquable : adrénaline 1 mg maintenant');
   if(depuisAdre !== null && depuisAdre >= 180000) l.push(`Adrénaline : ${acarHm(depuisAdre)} depuis la dernière (toutes les 3 à 5 min)`);
   return debut + l.map(x => `<div class="acar-conseil">${esc(x)}</div>`).join('');
 }
 function acarMaj(){
   const z = document.getElementById('acar-vivant'); if(!z){ clearInterval(ACAR.timer); ACAR.timer = null; return; }
   const n = Date.now(), cyc = 120000 - (n - ACAR.cycle0);
-  if(cyc <= 0 && !ACAR.alerte){ ACAR.alerte = true; acarBip(660, .4); setTimeout(() => acarBip(660, .4), 500); try{ navigator.vibrate && navigator.vibrate([300,150,300]); }catch(e){} }
+  if(cyc <= 0 && !ACAR.alerte){ ACAR.alerte = true; ACAR.attente = true; acarBip(660, .4); setTimeout(() => acarBip(660, .4), 500); try{ navigator.vibrate && navigator.vibrate([300,150,300]); }catch(e){} }
   z.innerHTML = `
     <div class="acar-chronos">
       <div class="acar-chrono"><small>Depuis le début</small><b>${acarHm(n - ACAR.t0)}</b></div>
