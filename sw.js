@@ -1,6 +1,6 @@
 // Portail IADE : garde l'appli sur le téléphone pour qu'elle s'ouvre même sans réseau.
 // Les données (annuaire, planning…) ne passent PAS ici : elles sont gardées par l'appli et effacées à la déconnexion.
-const V = 'portail-coque-2026-12-22-148';
+const V = 'portail-coque-2026-12-22-150';
 const COQUE = ['./', './manifest.json', './icone2.svg', './icone2-192.png', './icone2-512.png',
   './raccourci-antibio.png', './raccourci-planning.png', './raccourci-annuaire.png', './raccourci-doses.png',
   './pdfjs/pdf.min.mjs', './pdfjs/pdf.worker.min.mjs'];
@@ -15,8 +15,18 @@ self.addEventListener('fetch', e => {
   if(req.method !== 'GET' || url.origin !== location.origin) return;   // Google (connexion, données) : jamais intercepté
   if(url.pathname.endsWith('/version.txt') || url.pathname.endsWith('/manifest.json')) return;   // toujours en direct (nom de l'appli, 20/12/2026)
   const page = req.mode === 'navigate' || url.pathname === '/' || url.pathname.endsWith('/index.html');
+  if(page && !/[?&]v=/.test(url.search)){
+    // 22/12/2026 : ouverture INSTANTANÉE — la copie gardée d'abord, la nouvelle version téléchargée en arrière-plan.
+    // Quand une version plus récente existe, le portail se recharge tout seul avec « ?v= » (cas ci-dessous : réseau d'abord).
+    e.respondWith(caches.match('./').then(r => {
+      const reseau = fetch(req).then(n => { if(n.ok){ const c = n.clone(); caches.open(V).then(x => x.put('./', c)); } return n; });
+      if(r){ e.waitUntil(reseau.catch(() => {})); return r; }
+      return reseau;
+    }));
+    return;
+  }
   if(page){
-    // la page : réseau d'abord (mises à jour), copie gardée si le réseau ne répond pas en 4 s
+    // rechargement pour mise à jour (?v=) : réseau d'abord, copie gardée si le réseau ne répond pas en 4 s
     e.respondWith(new Promise(resoudre => {
       let fini = false;
       const copie = () => caches.match('./').then(r => r || caches.match(req, { ignoreSearch:true }));
