@@ -819,7 +819,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-22-236';
+const VERSION = '2026-12-22-237';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -3462,13 +3462,19 @@ async function marTel(ini){
 }
 // 22/12/2026 (Laurent) : poste des IADE de maternité, 14h10, nuit et gardes, affiché comme les MAR (sans appel)
 // 22/12/2026 (Laurent) : toucher l'IADE de ces postes affiche le numéro du poste (sans appel) — mater, 14h10, nuit, garde : 82002 ; cardio, RI : 82131
-function telPoste(x){ const s = String(x.sect || ''); if(x.role === 'AS') return null;
-  if(x.decale) return /^\s*14h/i.test(s) || /^\s*(nuit|garde)/i.test(s) ? '82002' : null;
+// 22/12/2026 : SSPI et endoscopies, IADE ET aides-soignants — SSPI viscéral 83295 / 83320, SSPI ortho 83143, SSPI ORL 83163, endoscopies 83065
+function telPoste(x){ const s = String(x.sect || ''), as = x.role === 'AS';
+  if(x.decale) return !as && (/^\s*14h/i.test(s) || /^\s*(nuit|garde)/i.test(s)) ? '82002' : null;
+  if(/sspi/i.test(s) && /bov|visc/i.test(s)) return '83295 / 83320';
+  if(/endo/i.test(s)) return '83065';
+  if(/ortho/i.test(s) && (as || estSspiBloc(x))) return '83143';
+  if(/orl|oph/i.test(s) && (as || estSspiBloc(x))) return '83163';
+  if(as) return null;
   return /mater/i.test(s) ? '82002' : /cardio|^\s*RI\b/i.test(s) ? '82131' : /^\s*midl/i.test(s) ? '82544' : null; }   // midline : 82544
 function iadeTel(ini, poste, num){
   const n = gsNoms().find(y => String(y.i).toUpperCase() === String(ini).toUpperCase());
   feuille(`<div class="mt-f"><div class="mt-ini" style="border-style:solid">${esc(ini)}</div><b>${esc(n ? (n.p + ' ' + n.n).trim() : ini)}</b><small>${esc(poste)}</small>
-    <div class="mt-tel">${esc(num)}</div><button class="mt-ok" onclick="fermerFeuille()">Fermer</button></div>`);
+    ${String(num).split('/').map(t => `<div class="mt-tel">${esc(t.trim())}</div>`).join('')}<button class="mt-ok" onclick="fermerFeuille()">Fermer</button></div>`);
 }   // mater, 14h10, nuit et garde (pas les astreintes)
 function marAutresHTML(j){   // réa, DVI, pédiatrie… (pas de secteur IADE) + gardes des MAR
   const w = (PL.mar && PL.mar.semaines || []).find(x => x.du <= j && j <= x.au); if(!w) return '';
@@ -3571,7 +3577,7 @@ async function vuePlanning(C, id){
     const barreJ = `<div class="jours">${jours.map(j=>{ const d=dloc(j); const moi=postesDuJour(p,j).some(x=>x.initiales===ini); return `<button class="${j===PL.jour?'on':''} ${j===auj?'auj':''} ${moi?'moi':''}" onclick="PL.jour='${j}';afficher()"><small>${JS[d.getDay()]}</small><b>${d.getDate()}</b></button>`; }).join('')}</div>`;
     const j = PL.jour, tous = postesDuJour(p,j);
     const puce = x => { const s=[x.horaire ? String(x.horaire).split(/[-\/–]/)[0].trim().toLowerCase() : '', x.debut,   // début seulement, comme les autres cartes (19/12/2026)
-       x.notePerso ? x.note : '', x.echange ? '⇄ ' + x.echange : ''].filter(Boolean).join(' · '); return `<span class="pu ${x.role==='AS'?'as':''} ${estLong(x)?'jaune':''} ${x.surlignage==='bleu'?'pedia':''} ${x.initiales===ini?'moi':''} ${x.initiales===PL.vu?'vu':''}" onclick="${telPoste(x) ? `iadeTel('${esc(x.initiales)}','${esc(libPoste(x)).replace(/'/g, "\\'")}','${telPoste(x)}')` : `PL.vu=PL.vu==='${esc(x.initiales)}'?null:'${esc(x.initiales)}';afficher()`}">${esc(x.initiales)}${s?`<small>${esc(s)}</small>`:''}</span>`; };
+       x.notePerso ? x.note : '', x.echange ? '⇄ ' + x.echange : ''].filter(Boolean).join(' · '); return `<span class="pu ${x.role==='AS'?'as':''} ${estLong(x)?'jaune':''} ${x.surlignage==='bleu'?'pedia':''} ${x.initiales===ini?'moi':''} ${x.initiales===PL.vu?'vu':''}" onclick="${telPoste(x) ? `iadeTel('${esc(x.initiales)}','${esc(libPoste(x)).replace(/'/g, "\\'")}','${telPoste(x)}')` : ''}">${esc(x.initiales)}${s?`<small>${esc(s)}</small>`:''}</span>`; };
     const mj=(p.mention_jour||[]).find(x=>x.date===j);
     let h = mj?`<div class="alerte-note">${esc(mj.texte)}</div>`:'';
     const dd = dloc(j), jj = String(dd.getDate()).padStart(2,'0')+'/'+String(dd.getMonth()+1).padStart(2,'0');
@@ -3595,7 +3601,7 @@ async function vuePlanning(C, id){
       if(sspi.length) cases.push({ g: duo(s.nom), html: `<div class="sect" style="--sc:${coul(s.nom)}"><h3>SSPI ${esc(nomC)}</h3><div class="puces">${sspi.map(puce).join('')}</div></div>` });
     }
     // horaires de soir (11h30, 12h, 14h10) à droite de la mater ; nuit, gardes et astreintes sur une ligne à part plus bas
-    const pucesDec = l => l.map(x=>`<span class="pu ${estLong(x)?'jaune':''} ${x.initiales===ini?'moi':''} ${x.initiales===PL.vu?'vu':''}" style="--sc:${coul(x.sect)}" onclick="${telPoste(x) ? `iadeTel('${esc(x.initiales)}','${esc(libDecale(x.sect)).replace(/'/g, "\\'")}','${telPoste(x)}')` : `PL.vu=PL.vu==='${esc(x.initiales)}'?null:'${esc(x.initiales)}';afficher()`}">${esc(x.initiales)}<small>${esc(libDecale(x.sect).replace(/^\s*astreinte\s*(nuit|jour)?/i, (m, q) => 'Ast.' + (q ? ' ' + q.charAt(0).toUpperCase() + q.slice(1).toLowerCase() : '')))}</small></span>`).join('');
+    const pucesDec = l => l.map(x=>`<span class="pu ${estLong(x)?'jaune':''} ${x.initiales===ini?'moi':''} ${x.initiales===PL.vu?'vu':''}" style="--sc:${coul(x.sect)}" onclick="${telPoste(x) ? `iadeTel('${esc(x.initiales)}','${esc(libDecale(x.sect)).replace(/'/g, "\\'")}','${telPoste(x)}')` : ''}">${esc(x.initiales)}<small>${esc(libDecale(x.sect).replace(/^\s*astreinte\s*(nuit|jour)?/i, (m, q) => 'Ast.' + (q ? ' ' + q.charAt(0).toUpperCase() + q.slice(1).toLowerCase() : '')))}</small></span>`).join('');
     const decT = tous.filter(x=>x.decale), soir = decT.filter(x => /^\s*\d{1,2}h/i.test(x.sect)), autres = decT.filter(x => !soir.includes(x));
     if(soir.length || cases.some(c => c.g === 'mater')) cases.push({ g: 'mater', html: `<div class="sect" style="--sc:77,208,225"><h3>Horaires de soir</h3><div class="puces">${pucesDec(soir)}</div></div>` });
     // ordre de fin : endoscopies, puis cardio | interventionnel, puis mater | soir (20/12/2026)
