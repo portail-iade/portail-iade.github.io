@@ -778,6 +778,11 @@ html:has(body.sans-defil),body.sans-defil{overflow:hidden!important;overscroll-b
 .feuille .rot{position:absolute;top:8px;right:8px;z-index:2;width:38px;height:38px;border-radius:50%;border:0;background:rgba(16,19,24,.75);color:#fff;font-size:20px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.4)}
 .pu-tel{padding:3px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.05);color:#fff;font:800 16px ui-monospace,Menlo,monospace;letter-spacing:.04em}
 .mar-l{flex-wrap:nowrap!important;align-items:flex-start!important}.mar-l>b{flex:none;padding-top:5px}.mar-p{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.qp-carte{border:1px solid rgba(255,167,38,.6);background:linear-gradient(160deg,rgba(255,167,38,.14),var(--carte) 70%);border-radius:18px;padding:14px;margin-bottom:12px}
+.qp-t{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px}.qp-t .ico{flex:none;width:22px;height:22px;color:#ffa726;margin-top:2px}.qp-t b{display:block;font-size:16px}.qp-t small{color:var(--doux);font-size:13px}
+.qp-q{border-top:1px solid var(--ligne);padding:10px 0}.qp-q p{margin:0 0 4px;font-weight:600}.qp-q small{display:block;color:var(--doux);margin-bottom:6px}
+.qp-q input{width:100%;font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--ligne);background:var(--carte2);color:var(--txt)}
+.qp-ok{color:#81c784;font-weight:700;padding:6px 2px}
 </style>
 </head>
 <body>
@@ -820,7 +825,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-22-242';
+const VERSION = '2026-12-22-243';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -1162,7 +1167,7 @@ async function accueilRendu(C, garde){
   const outil = (c, i, t, s, h) => `<button class="tuile" style="--c:var(${c})" onclick="location.hash='${h}'"><span class="pi">${ico(i)}</span><span class="tx"><b>${t}</b>${s ? `<small>${s}</small>` : ''}</span></button>`;
   C.innerHTML = `
     <div class="entete"><div class="av">${esc(ini2)}</div><div class="tx"><b>Bonjour ${esc(moi.prenom)}</b><small>${date.charAt(0).toUpperCase()+date.slice(1)}</small></div><button class="loupe-acc" onclick="window.__focusQ=true;location.hash='#chercher'" aria-label="Rechercher dans tout le portail">${ico('loupe')}</button></div>
-    <a id="ech-alerte" class="ech-alerte cache" href="#echanges"></a><div id="pl-neuf"></div>
+    <a id="ech-alerte" class="ech-alerte cache" href="#echanges"></a><div id="qp-zone"></div><div id="pl-neuf"></div>
     <div id="hero" class="hero" style="--hc:66,165,245" onclick="PL.mode='moi';localStorage.setItem('pl_mode','moi');location.hash='#planning'"><div class="lb">Mon planning</div><div class="gros">…</div></div>
     <h2>Annonces</h2><div id="annonces-dyn"></div><div id="bourse-zone">${localStorage.getItem('api_acc_bourse') || carteBourseHTML(lireGarde('echanges|'))}</div><div id="mes-gardes">${localStorage.getItem('api_acc_gardes') || ''}</div><div id="ann-stat">${annStatHTML(d)}</div>
     <h2>Bibliothèque</h2>
@@ -1195,7 +1200,7 @@ async function accueilRendu(C, garde){
     </div>
     <a href="#guide" style="display:flex;align-items:center;justify-content:center;gap:6px;margin:18px 0 6px;color:var(--doux);font-size:13.5px;text-decoration:none">${ico('info','gd-i')}<span>Mode d'emploi du portail</span></a>
     <div class="version-pied">Version ${VERSION.split('-').pop()} · ${VERSION.slice(8,10)}/${VERSION.slice(5,7)}/${VERSION.slice(0,4)}</div>`;
-  majHorloge(); majPlNeuf();
+  majHorloge(); majPlNeuf(); if(moi && moi.role === 'admin') majQuestionsPlanning();
   const pH = remplirHero(), pA = remplirAnnonces();
   if(garde) await Promise.all([pH, pA]); else pA.then(annonceEchanges);
 }
@@ -3141,10 +3146,29 @@ const O2 = { v: +(localStorage.getItem('o2_v') || 5), p: 200, d: 6, t: '' };
 // La photo part dans « Planning à lire » ; la maison la lit dans les 5 minutes comme une photo reçue sur Signal :
 // le dernier planning reçu fait foi (planning de l'équipe, feuille d'origine, agendas).
 const PPH = { img: null };
+// 22/12/2026 : correspondance sur la photo du planning — la lecture automatique pose ses questions à l'administrateur
+// qui a pris la photo (serveur v21) ; ses réponses repartent à la maison, qui relit la photo avec ces précisions.
+const QP = { l: [] };
+async function majQuestionsPlanning(){
+  const z = document.getElementById('qp-zone'); if(!z) return;
+  try{ delete cacheMem['qp_miennes|']; QP.l = (await api('qp_miennes')).lignes || []; }catch(e){ QP.l = []; }
+  z.innerHTML = QP.l.map(x => `<div class="qp-carte" id="qp-${esc(x.id)}"><div class="qp-t">${ico('photo')}<div><b>Question sur ta photo du planning</b><small>La lecture automatique a un doute : réponds pour qu'elle corrige.</small></div></div>
+    ${x.questions.map((q, k) => `<div class="qp-q"><p>${esc(q.q)}</p>${q.lu ? `<small>Lu pour l'instant : <b>${esc(q.lu)}</b></small>` : ''}<input type="text" maxlength="200" placeholder="Ta réponse" data-k="${k}"></div>`).join('')}
+    <button class="bouton-plein" onclick="qpEnvoyer('${esc(x.id)}')">Envoyer les réponses</button></div>`).join('');
+}
+async function qpEnvoyer(id){
+  const c = document.getElementById('qp-' + id); if(!c) return;
+  const rep = [...c.querySelectorAll('input')].map(i => i.value.trim());
+  if(rep.every(x => !x)) return dialogue('Écris au moins une réponse.');
+  const b = c.querySelector('button'); b.disabled = true; b.textContent = 'Envoi…';
+  try{ await apiAction('qp_repondre', JSON.stringify({ id, reponses: rep }));
+    c.innerHTML = '<div class="qp-ok">✓ Merci ! Le planning va être relu avec tes réponses (dans les 5 minutes).</div>'; }
+  catch(e){ b.disabled = false; b.textContent = 'Envoyer les réponses'; dialogue(e.message === 'action' ? 'Bientôt disponible : mise à jour du serveur en attente.' : e.message); }
+}
 function vuePlanningPhoto(C){
   if(!moi || moi.role !== 'admin'){ location.hash = 'accueil'; return; }
   barre('Photographier le planning', 'Réservé aux administrateurs', true);
-  C.innerHTML = `<div class="calc-note" style="margin:0 0 12px">Prends la feuille <b>entière, bien à plat, de face et nette</b> (semaine ou mois). Elle sera lue automatiquement dans les 5 minutes, comme d'habitude : <b>le dernier planning reçu fait foi</b>.</div>
+  C.innerHTML = `<div class="calc-note" style="margin:0 0 12px">Prends la feuille <b>entière, bien à plat, de face et nette</b> (semaine ou mois). Elle sera lue automatiquement dans les 5 minutes, comme d'habitude : <b>le dernier planning reçu fait foi</b>. Si une case est illisible, <b>une question s'affichera sur ton accueil</b> : réponds, et la photo sera relue avec tes précisions.</div>
     <input type="file" id="pph-f" accept="image/*" capture="environment" hidden>
     <div id="pph-z"></div>`;
   const zone = () => {
