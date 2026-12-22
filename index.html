@@ -827,7 +827,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-22-245';
+const VERSION = '2026-12-22-246';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -2599,7 +2599,7 @@ const GUIDE = [
   <li><b>Ajouter mes postes à mon agenda</b> (en bas de « Ma semaine ») : un fichier d'agenda part tout de suite ; Android : toucher « Ouvrir » en haut de l'écran → Agenda (« Toujours » la première fois) → « Tout ajouter » ; iPhone : « Tout ajouter ». Après un nouveau planning, ajouter seulement la nouvelle semaine. Gardes, nuits et astreintes sont ajoutées sur la journée entière.</li>
   <li>Quand ton poste du jour est <b>terminé</b>, la carte de l'accueil passe toute seule à ton <b>prochain poste</b> (« Demain : … »).</li>
   <li>Dans « L'équipe », les <b>initiales des anesthésistes (MAR)</b> de chaque secteur apparaissent en pointillés, d'après leur propre planning (mis à jour chaque heure). <b>Toucher leurs initiales</b> affiche leur nom et leur numéro (annuaire), sans appel direct.</li>
-  <li><b>Numéros de poste</b> : toucher la carte de la personne en poste affiche le numéro du poste — mater, 14h10, nuit, garde : 82002 ; cardio, RI : 82131 ; Midline : 82544 ; SSPI viscéral : 83295 / 83320 ; SSPI ortho : 83143 ; SSPI ORL : 83163 ; endoscopies : 83065 (IADE et aides-soignants pour les SSPI et les endoscopies). Les autres cartes ne réagissent pas.</li>
+  <li><b>Horaires et numéros de poste</b> : toucher la carte d'un collègue affiche son nom et ses horaires (ex. 8h → 17h12, 9h → 18h12), et le numéro du poste quand il y en a un — mater, 14h10, nuit, garde : 82002 ; cardio, RI : 82131 ; Midline : 82544 ; SSPI viscéral : 83295 / 83320 ; SSPI ortho : 83143 ; SSPI ORL : 83163 ; endoscopies : 83065 (IADE et aides-soignants pour les SSPI et les endoscopies).</li>
   <li><b>Aides-soignants :</b> ils choisissent aussi leurs initiales (rubrique « Aides-soignants » de l'écran « Qui es-tu ? ») et voient leurs postes, sans calcul d'horaires.</li>
   <li>Les photos d'origine restent consultables dans <b>Accueil → Planning → Feuilles de planning</b>. <b>En cas de doute, la feuille affichée au bloc fait foi.</b></li></ul>
   <p><b>Heures de début utilisées</b> (journée de 7h22 : 7h30 → 14h52 ou 8h → 15h22 ; journée de 9h22 en case jaune : fin − 10 min) :</p>
