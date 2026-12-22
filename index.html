@@ -827,7 +827,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-22-246';
+const VERSION = '2026-12-22-247';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -3472,6 +3472,7 @@ function postesDuJour(p, j){
     // ORL/OPH et endoscopies (19/12/2026) : un IADE par site à 7h30, les autres à 8h, SANS ordre fixe → seul IADE = 7h30, sinon « 7h30 ou 8h »
     if(/orl|oph|endo/i.test(x.sect) && !x.horaire && !x.sspi && r.filter(y=>y.sect===x.sect && !y.decale && y.role!=='AS' && !y.horaire && !y.sspi).length === 1) x.debut = '7h30';
   }
+  for(const x of r) x.jour = j;   // pour les horaires de nuit selon le jour (22/12/2026)
   return r;
 }
 // « 2 (1Ado) » → « 2 salles dont 1 ado », « 1 » → « 1 salle » (19/12/2026)
@@ -3532,6 +3533,11 @@ function telPoste(x){ const s = String(x.sect || ''), as = x.role === 'AS';
 function horairesCarte(x){   // 22/12/2026 : horaires affichés en touchant la carte d'un collègue (8h → 17h12…)
   const f = m => { m %= 1440; return Math.floor(m/60) + 'h' + (m%60 ? String(m%60).padStart(2,'0') : ''); };
   if(!x.decale){ const t = horairesTexte(x); if(t) return t; }
+  if(x.decale && x.jour){   // nuits et gardes : horaires donnés par Laurent le 22/12/2026
+    const d = String(x.sect).trim().toLowerCase(), js = dloc(x.jour).getDay();
+    if(/^nuit/.test(d)) return js === 5 ? '21h → 8h' : js === 6 ? '20h → 8h' : js === 0 ? '20h → 7h30' : '21h30 → 7h30';
+    if(/^garde/.test(d)) return '8h → 20h';
+  }
   const b = bornesPoste(x); if(b) return f(b.deb) + ' → ' + f(b.fin);
   const d = String(x.sect).trim().toLowerCase();   // horaires décalés sans heure de fin sur la feuille
   return /^14h(?!\d)/.test(d) ? '14h10 → 21h30' : /^11h30/.test(d) ? '11h30 → 20h42' : /^12h/.test(d) ? '12h → 21h12' : '';
