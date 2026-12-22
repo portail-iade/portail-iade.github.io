@@ -840,7 +840,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-22-250';
+const VERSION = '2026-12-22-251';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -1898,7 +1898,6 @@ const ADMIN = [
  ['--rouge', 'note', 'À finir', `
   <p>Points restés ouverts (audit du 22/12/2026) :</p>
   <ul><li><b>Rôle cadre</b> : personne n'a encore le rôle cadre, donc les heures supplémentaires ne peuvent pas être validées. Gérer l'équipe → ajouter la cadre avec son Gmail → « Rôle cadre ».</li>
-  <li><b>Annuaire</b> : le MAR « LC » (réanimation, fin décembre) n'a pas de numéro. L'ajouter avec « (LC) » à la fin du nom.</li>
   <li><b>Validation par un médecin anesthésiste</b> : page Arrêt cardiaque (brouillon ERC 2021 / SFAR ; patient intubé : massage continu + 10 insufflations/min ; 3 chocs d'affilée au bloc ?) et page Calcul des doses.</li>
   <li><b>Aides-soignants</b> : à chaque inscription, toucher « Aide-soignant(e) » dans Gérer l'équipe (sinon il voit la bourse des IADE).</li>
   <li><b>Recommandations SFAR</b> : une page de la SFAR (actualisation GIHP sur les AOD) est illisible chaque matin ; l'ancienne version reste présente.</li>
