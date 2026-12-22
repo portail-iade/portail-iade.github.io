@@ -820,7 +820,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-22-240';
+const VERSION = '2026-12-22-241';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -2582,6 +2582,7 @@ const GUIDE = [
   <li><b>Ajouter mes postes à mon agenda</b> (en bas de « Ma semaine ») : un fichier d'agenda part tout de suite ; Android : toucher « Ouvrir » en haut de l'écran → Agenda (« Toujours » la première fois) → « Tout ajouter » ; iPhone : « Tout ajouter ». Après un nouveau planning, ajouter seulement la nouvelle semaine. Gardes, nuits et astreintes sont ajoutées sur la journée entière.</li>
   <li>Quand ton poste du jour est <b>terminé</b>, la carte de l'accueil passe toute seule à ton <b>prochain poste</b> (« Demain : … »).</li>
   <li>Dans « L'équipe », les <b>initiales des anesthésistes (MAR)</b> de chaque secteur apparaissent en pointillés, d'après leur propre planning (mis à jour chaque heure). <b>Toucher leurs initiales</b> affiche leur nom et leur numéro (annuaire), sans appel direct.</li>
+  <li><b>Numéros de poste</b> : toucher la carte de la personne en poste affiche le numéro du poste — mater, 14h10, nuit, garde : 82002 ; cardio, RI : 82131 ; Midline : 82544 ; SSPI viscéral : 83295 / 83320 ; SSPI ortho : 83143 ; SSPI ORL : 83163 ; endoscopies : 83065 (IADE et aides-soignants pour les SSPI et les endoscopies). Les autres cartes ne réagissent pas.</li>
   <li><b>Aides-soignants :</b> ils choisissent aussi leurs initiales (rubrique « Aides-soignants » de l'écran « Qui es-tu ? ») et voient leurs postes, sans calcul d'horaires.</li>
   <li>Les photos d'origine restent consultables dans <b>Accueil → Planning → Feuilles de planning</b>. <b>En cas de doute, la feuille affichée au bloc fait foi.</b></li></ul>
   <p><b>Heures de début utilisées</b> (journée de 7h22 : 7h30 → 14h52 ou 8h → 15h22 ; journée de 9h22 en case jaune : fin − 10 min) :</p>
@@ -2592,7 +2593,7 @@ const GUIDE = [
   <li>Dans « L'équipe », la SSPI ortho et la SSPI ORL ont leur propre bloc sous leur salle, comme la SSPI BOV sous le viscéral ; les pastilles ne montrent que l'heure de début.</li></ul>`, 'Planning'],
  ['--bleu', 'note', 'Désidératas, astreintes et mon compteur', `
   <p><b>Planning → onglet « Mon suivi »</b>.</p>
-  <ul><li><b>Mes heures supplémentaires</b> : note les heures faites <b>en plus</b> (+) ou <b>en moins</b> (−), avec le jour et un motif. Seuls toi, les administrateurs et la cadre les voient. La cadre coche « Validé » quand elle les a prises en compte ; sinon c'est affiché « Pas encore validé ».</li><li><b>Mon compteur</b> : CA, fériés et CAN restants (en attente du nouveau logiciel de planning), heures de déplacement en astreinte du mois et de l'année, prochaine astreinte et prochaine garde d'après les plannings reçus.</li>
+  <ul><li><b>Mes heures supplémentaires</b> : note les heures faites <b>en plus</b> (+) ou <b>en moins</b> (−), avec le jour et un motif. Seuls toi, les administrateurs et la cadre les voient. La cadre coche « Validé » quand elle les a prises en compte ; sinon c'est affiché « Pas encore validé ».</li><li><b>À venir</b> : prochaine garde et prochaine astreinte, avec le compte à rebours. <b>Astreintes</b> et <b>Heures sup.</b> : le total du mois ou de l'année ; toucher la tuile pour noter. <b>Congés</b> (provisoire) : CA, fériés et CAN déjà posés d'après les plannings du mois ; les soldes arriveront avec le nouveau logiciel de planning.</li>
   <li><b>Mes astreintes</b> : toucher le jour du déplacement (aujourd'hui ou un jour passé), noter l'heure de début et de fin. Si la fin est le lendemain (23h → 2h12), la durée est calculée toute seule. Plusieurs déplacements possibles le même jour.</li>
   <li><b>Mes désidératas</b> : agenda sur 12 mois ; toucher un jour et choisir RH, CA, férié, soir, garde, endoscopie… avec une note si besoin.</li></ul>
   <p>Ces informations ne sont visibles que par <b>la personne, les administrateurs et la cadre</b>, qui ont la liste de toute l'équipe et peuvent l'exporter. Ils ont aussi <b>Gardes de l'équipe</b> et <b>Nuits de l'équipe</b> : qui est de garde, d'astreinte ou de nuit à venir, et un compteur par année pour l'équité (en orange : écart de plus de 20 % et d'au moins 2 avec la moyenne), d'après tous les plannings reçus (mois et semaines, la dernière feuille fait foi).</p>`, 'Planning'],
@@ -2650,14 +2651,14 @@ const GS_OUTILS = [
   ['Calcul des doses', 'Selon le poids du patient', '#page/doses', 'poids dose calcul pediatrie enfant', 'doses'],
   ['Arrêt cardiaque', 'Chronos, chocs, adrénaline, 4H-4T', '#acar', 'acr rcp choc adrenaline massage defibrillation chrono', ''],
   ['Urgence', 'Accès en un geste', '#urgence', 'urgence vitale', ''],
-  ['Calculatrice', 'Calcul simple', '#calculatrice', 'calculatrice calcul calculer addition multiplication division', ''],
+  ['Calculatrice', 'Façon moniteur · mg ↔ µg, /min ↔ /h', '#calculatrice', 'calculatrice calcul calculer addition multiplication division conversion mg microgramme', ''],
   ['Autonomie bouteille O2', 'Pour un transfert', '#o2', 'oxygene o2 bouteille transfert autonomie', ''],
   ['Mon planning', 'Mes postes, l\'équipe jour par jour', '#planning', 'planning poste horaire equipe semaine', ''],
   ['Feuilles de planning', 'Photos semaine, mois, année', '#dossier/planning', 'planning feuille photo mois annee', ''],
   ['Bourse aux échanges', 'Échanger un poste', '#echanges', 'bourse echange garde poste remplacement', ''],
   ['Annonces', 'Toutes les annonces', '#annonces', 'annonce information', ''],
-  ['Améliorer le portail IADE', 'Proposer une idée pour cette appli', '#ameliorer', 'portail appli amelioration idee suggestion bug', ''],
-  ['Axes d\'amélioration d\'HM', 'Proposer une amélioration d\'HM (Hôpital Manager)', '#hm', 'hm hopital manager amelioration probleme', ''],
+  ['Axes d\'amélioration · Portail IADE', 'Une idée ou une erreur sur l\'appli', '#ameliorer', 'portail appli amelioration idee suggestion bug', ''],
+  ['Axes d\'amélioration · Hôpital Manager', 'Proposer une amélioration d\'HM', '#hm', 'hm hopital manager amelioration probleme', ''],
   ['Trame Midline', 'Protocole en cours', '#livre/trame/1', 'midline picc voie veineuse', ''],
   ['Protocole de coopération Midline', 'Protocole en cours', '#livre/protocole/1', 'midline picc voie veineuse cooperation', ''],
   ['Mode d\'emploi du portail', 'Aide', '#guide', 'aide mode emploi installer telephone perdu', ''],
