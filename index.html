@@ -820,7 +820,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-22-241';
+const VERSION = '2026-12-22-242';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -1874,6 +1874,14 @@ function ouvrirVidal(){
 
 // ---------- Administration (20/12/2026) : comment administrer le portail, réservé aux rôles « admin » ----------
 const ADMIN = [
+ ['--rouge', 'note', 'À finir', `
+  <p>Points restés ouverts (audit du 22/12/2026) :</p>
+  <ul><li><b>Rôle cadre</b> : personne n'a encore le rôle cadre, donc les heures supplémentaires ne peuvent pas être validées. Gérer l'équipe → ajouter la cadre avec son Gmail → « Rôle cadre ».</li>
+  <li><b>Annuaire</b> : le MAR « LC » (réanimation, fin décembre) n'a pas de numéro. L'ajouter avec « (LC) » à la fin du nom.</li>
+  <li><b>Validation par un médecin anesthésiste</b> : page Arrêt cardiaque (brouillon ERC 2021 / SFAR ; patient intubé : massage continu + 10 insufflations/min ; 3 chocs d'affilée au bloc ?) et page Calcul des doses.</li>
+  <li><b>Aides-soignants</b> : à chaque inscription, toucher « Aide-soignant(e) » dans Gérer l'équipe (sinon il voit la bourse des IADE).</li>
+  <li><b>Recommandations SFAR</b> : une page de la SFAR (actualisation GIHP sur les AOD) est illisible chaque matin ; l'ancienne version reste présente.</li>
+  <li><b>À venir</b> : congés 2027, nuits 2028, « Vérifie ton salaire » (règles de paie à recueillir).</li></ul>`],
  ['--ambre', 'info', 'Questions à trancher ensemble', `
   <p>Sujets mis de côté, à décider entre administrateurs. Une fois tranché, le dire à l'administrateur principal (qui le fait faire par Claude).</p>
   <ul><li><b>Agenda automatique (abonnement)</b> (20/12/2026) : aujourd'hui, « Ajouter mes postes à mon agenda » demande 3 appuis à chaque nouveau planning. Possible : une adresse d'agenda personnelle, ajoutée <b>une seule fois</b> (depuis un ordinateur pour Google Agenda), puis les postes arrivent seuls. Contre : mise à jour du serveur, adresse secrète par personne (à garder pour soi), Google met jusqu'à quelques heures à se rafraîchir.</li>
