@@ -840,7 +840,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-22-248';
+const VERSION = '2026-12-22-249';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -3550,6 +3550,8 @@ function horairesCarte(x){   // 22/12/2026 : horaires affichés en touchant la c
     const d = String(x.sect).trim().toLowerCase(), js = dloc(x.jour).getDay();
     if(/^nuit/.test(d)) return js === 5 ? '21h → 8h' : js === 6 ? '20h → 8h' : js === 0 ? '20h → 7h30' : '21h30 → 7h30';
     if(/^garde/.test(d)) return '8h → 20h';
+    if(/^astreinte\s*jour/.test(d)) return js === 0 || js === 6 ? '8h → 20h' : '';
+    if(/^astreinte/.test(d)) return js === 5 ? '21h → 8h' : js === 6 ? '' : js === 0 ? '20h → 7h30' : '21h30 → 7h30';   // samedi soir : à préciser
   }
   const b = bornesPoste(x); if(b) return f(b.deb) + ' → ' + f(b.fin);
   const d = String(x.sect).trim().toLowerCase();   // horaires décalés sans heure de fin sur la feuille
