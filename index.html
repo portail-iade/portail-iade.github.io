@@ -774,7 +774,7 @@ input[type=date],input[type=time]{color-scheme:dark}
 .calcu-g button{background:linear-gradient(180deg,#252c36,#1b2028)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
 .calcu-g .op{color:#18ffff!important}.calcu-g .eg{background:linear-gradient(180deg,#00e676,#00b85c)!important;color:#03200f!important;box-shadow:0 4px 18px rgba(0,230,118,.3)}
 html:has(body.sans-defil),body.sans-defil{overflow:hidden!important;overscroll-behavior:none;height:100%}
-.feuilles.pivot .feuille canvas{position:absolute;inset:auto;top:0;left:100%;transform-origin:top left;transform:rotate(90deg)}
+@media (orientation:landscape) and (max-height:600px){body.lecture .nav-bas{display:none}body.lecture{padding-bottom:0!important}body.lecture header.barre{padding:4px 0}body.lecture header.barre .titre small{display:none}body.lecture .zoom{bottom:12px}}
 </style>
 </head>
 <body>
@@ -817,7 +817,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-22-229';
+const VERSION = '2026-12-22-230';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -1569,7 +1569,7 @@ async function lecteurLivre(C, k, depart, hashAttendu){
   const p1 = await doc.getPage(1); const v1 = p1.getViewport({ scale:1 });
   let zoom = +(localStorage.getItem('livre_zoom') || 1);
   C.innerHTML = `<div class="lecteur" id="lecteur"><div class="feuilles" id="feuilles">${Array.from({length:N}, (_, i) => `<div class="feuille" data-p="${i+1}" style="aspect-ratio:${v1.width}/${v1.height}"><span>${i+1}</span></div>`).join('')}</div></div>
-    <div class="zoom"><button id="pivot" aria-label="Pivoter les pages">⟳</button><button data-z="-1" aria-label="Réduire">−</button><button data-z="1" aria-label="Agrandir">+</button></div>`;
+    <div class="zoom"><button data-z="-1" aria-label="Réduire">−</button><button data-z="1" aria-label="Agrandir">+</button></div>`;
   // 22/12/2026 : zoom aux doigts permis dans le lecteur (rétabli en sortant)
   const vpMeta = document.querySelector('meta[name=viewport]'), vpAvant = vpMeta.content; vpMeta.content = 'width=device-width,initial-scale=1,maximum-scale=5,user-scalable=yes,viewport-fit=cover';
   const F = $('#feuilles');
@@ -1602,9 +1602,10 @@ async function lecteurLivre(C, k, depart, hashAttendu){
   const aller = n => { const d = F.querySelector(`.feuille[data-p="${n}"]`); if(d) window.scrollTo(0, d.getBoundingClientRect().top + scrollY - 70); };
   requestAnimationFrame(() => aller(depart));
   $('#sous-barre').textContent = `Page ${depart} / ${N}`;
-  $('#pivot').onclick = () => { const garde = courante; F.classList.toggle('pivot'); localStorage.setItem('livre_pivot', F.classList.contains('pivot') ? '1' : '');
-    [...rendues.keys()].forEach(n => effacer(F.querySelector(`.feuille[data-p="${n}"]`))); F.querySelectorAll('.feuille').forEach(d => { d.style.aspectRatio = ''; obsRendu.unobserve(d); obsRendu.observe(d); }); requestAnimationFrame(() => aller(garde)); };
-  if(localStorage.getItem('livre_pivot')) F.classList.add('pivot');
+  localStorage.removeItem('livre_pivot'); document.body.classList.add('lecture');
+  // téléphone tourné : on redessine les pages à la nouvelle largeur
+  const tourner = () => { const garde = courante; [...rendues.keys()].forEach(n => effacer(F.querySelector(`.feuille[data-p="${n}"]`))); F.querySelectorAll('.feuille').forEach(d => { obsRendu.unobserve(d); obsRendu.observe(d); }); requestAnimationFrame(() => aller(garde)); };
+  const mq = matchMedia('(orientation: landscape)'); mq.addEventListener('change', tourner);
   C.querySelectorAll('.zoom button[data-z]').forEach(b => b.onclick = () => {
     const z = Math.min(3, Math.max(1, zoom + (+b.dataset.z) * 0.5)); if(z === zoom) return;
     const garde = courante; zoom = z; localStorage.setItem('livre_zoom', zoom); appliquerZoom();
@@ -1612,7 +1613,7 @@ async function lecteurLivre(C, k, depart, hashAttendu){
     F.querySelectorAll('.feuille').forEach(d => { obsRendu.unobserve(d); obsRendu.observe(d); });
     requestAnimationFrame(() => aller(garde));
   });
-  const quitter = () => { obsRendu.disconnect(); obsPage.disconnect(); vpMeta.content = vpAvant; window.removeEventListener('hashchange', quitter); };
+  const quitter = () => { obsRendu.disconnect(); obsPage.disconnect(); vpMeta.content = vpAvant; document.body.classList.remove('lecture'); mq.removeEventListener('change', tourner); window.removeEventListener('hashchange', quitter); };
   window.addEventListener('hashchange', quitter);
 }
 
