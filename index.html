@@ -819,7 +819,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-22-235';
+const VERSION = '2026-12-22-236';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -3464,7 +3464,7 @@ async function marTel(ini){
 // 22/12/2026 (Laurent) : toucher l'IADE de ces postes affiche le numéro du poste (sans appel) — mater, 14h10, nuit, garde : 82002 ; cardio, RI : 82131
 function telPoste(x){ const s = String(x.sect || ''); if(x.role === 'AS') return null;
   if(x.decale) return /^\s*14h/i.test(s) || /^\s*(nuit|garde)/i.test(s) ? '82002' : null;
-  return /mater/i.test(s) ? '82002' : /cardio|^\s*RI\b/i.test(s) ? '82131' : null; }
+  return /mater/i.test(s) ? '82002' : /cardio|^\s*RI\b/i.test(s) ? '82131' : /^\s*midl/i.test(s) ? '82544' : null; }   // midline : 82544
 function iadeTel(ini, poste, num){
   const n = gsNoms().find(y => String(y.i).toUpperCase() === String(ini).toUpperCase());
   feuille(`<div class="mt-f"><div class="mt-ini" style="border-style:solid">${esc(ini)}</div><b>${esc(n ? (n.p + ' ' + n.n).trim() : ini)}</b><small>${esc(poste)}</small>
