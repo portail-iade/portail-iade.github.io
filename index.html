@@ -841,7 +841,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-22-253';
+const VERSION = '2026-12-22-254';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -1407,7 +1407,7 @@ async function vueAnnuaire(C){
     ? `<div class="ann-adm on"><div><b>Mode modification</b><small>Touche un nom pour le modifier ou le retirer</small></div><button onclick="annEditer(-1)">+ Ajouter</button><button class="fin" onclick="ANN.edit=false;vueAnnuaire(ANN.C)">Terminer</button></div>`
     : `<button class="ann-adm" onclick="ANN.edit=true;vueAnnuaire(ANN.C)">${ico('cle')}<span><b>Admin</b> · ajouter, modifier ou retirer un numéro</span></button>`;
   C.innerHTML = barreAdm() + `<div class="recherche"><input id="q" type="search" placeholder="Nom, service ou numéro…" autocomplete="off"${Reco?' class="avec-micro"':''}>${Reco?'<button class="micro" id="micro" aria-label="Recherche vocale"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z"/></svg></button>':''}</div><div id="liste"></div>`;
-  const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+  const norm = s => masculin(String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''));   // 22/12/2026 : préparatrice = préparateur
   const rendre = () => {
     const q = norm($('#q').value.trim()); let html = '', rub = '';
     // chaque mot doit être présent (dans n'importe quel ordre) ; « docteur » et les espaces entre chiffres dictés sont ignorés
@@ -1522,6 +1522,8 @@ const LIVRES = {
             cherche:'Terrain, chirurgie, produit…', idx: () => CARNET_IDX.map(([t, g, p]) => ({ t, s:'', p, g })) },
 };
 const sansAccent = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+// 22/12/2026 : recherche indifférente au féminin / masculin (préparatrice = préparateur, infirmière = infirmier, aide-soignante…) — texte déjà sans accents
+const masculin = s => String(s).replace(/trice(s?)\b/g, 'teur$1').replace(/iere(s?)\b/g, 'ier$1').replace(/euse(s?)\b/g, 'eur$1').replace(/enne(s?)\b/g, 'en$1').replace(/ante(s?)\b/g, 'ant$1');
 function carteLivre(k){
   const L = LIVRES[k];
   return `<button class="livre" style="--c:var(${L.c})" onclick="location.hash='${k==='livret' ? '#pharmaco' : k==='carnet' ? '#carnet' : '#livre/' + k}'"><span class="dos"></span><span class="pi">${ico(L.i)}</span><span class="tx"><b>${esc(L.court)}</b><small>${esc(L.d)}</small></span></button>`;
@@ -2699,8 +2701,8 @@ const GS_OUTILS = [
 ];
 const GS = { src:{}, ouvert:{} };
 const gsMots = q => sansAccent(q).replace(/[.?!,;]/g, ' ').replace(/(\d)\s+(?=\d)/g, '$1').split(/\s+/)
-  .filter(m => m.length > 1 && !/^(la|le|les|de|du|des|en|au|aux|et|un|une|pour|avec|dr|docteur)$/.test(m)).map(m => m.length > 4 ? m.replace(/[sx]$/, '') : m);   // pluriel → singulier (anticoagulants = anticoagulant)
-const gsTout = (t, q) => { t = sansAccent(t); return q.every(m => t.includes(m)); };
+  .filter(m => m.length > 1 && !/^(la|le|les|de|du|des|en|au|aux|et|un|une|pour|avec|dr|docteur)$/.test(m)).map(m => masculin(m.length > 4 ? m.replace(/[sx]$/, '') : m));   // pluriel → singulier (anticoagulants = anticoagulant)
+const gsTout = (t, q) => { t = masculin(sansAccent(t)); return q.every(m => t.includes(m)); };
 function gsExtrait(t, q){ const s = sansAccent(t); for(const m of q){ const i = s.indexOf(m); if(i >= 0){ const a = Math.max(0, i - 50);
   return esc((a ? '…' : '') + t.slice(a, i)) + '<mark>' + esc(t.slice(i, i + m.length)) + '</mark>' + esc(t.slice(i + m.length, i + 110)) + '…'; } } return ''; }
 const gsPageTexte = {};
