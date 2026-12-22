@@ -110,6 +110,7 @@ iframe.page{width:100%;border:0;border-radius:16px;background:var(--bg);height:c
 .jours button b{font-size:19px}
 .jours button.on{background:rgba(var(--sarcelle),.22);border-color:rgba(var(--sarcelle),.7)}
 .jours button.auj b{color:rgb(var(--sarcelle))}
+.jours button.nouv-sem{margin-left:12px;position:relative}.jours button.nouv-sem::before{content:'';position:absolute;left:-10px;top:12%;bottom:12%;width:2px;border-radius:2px;background:var(--ligne)}
 .jours button.moi::after{content:'';display:block;width:6px;height:6px;border-radius:3px;background:rgb(var(--ambre));margin:3px auto 0}
 .sect{background:var(--carte);border:1px solid var(--ligne);border-left:5px solid rgb(var(--sc));border-radius:16px;padding:11px 13px;margin-bottom:10px}
 .sect.vide{opacity:.45}
@@ -840,7 +841,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-22-251';
+const VERSION = '2026-12-22-252';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -3677,7 +3678,18 @@ async function vuePlanning(C, id){
       return h + carte(x.p, x.j, x.ix);
     }).join('') + suiteMois : (suiteMois || '<div class="vide">Aucun jour à venir sur les plannings publiés.</div>')) + `<button class="bouton-plein" onclick="plAgenda()">📅 Ajouter mes postes à mon agenda</button><div class="calc-note" style="text-align:center" onclick="plChoisirPrefixe()">Dans l'agenda : « ${esc(plPrefixe())}Salle 3 » · <u>changer</u></div>${!moi.initiales || estResp() ? `<button class="bouton-plein" onclick="localStorage.removeItem('pl_ini');afficher()">Initiales : ${esc(ini)} · changer</button>` : `<div class="calc-note" style="text-align:center">Initiales : ${esc(ini)} · pour les changer, demande à un administrateur</div>`}`;
   } else {
-    const barreJ = `<div class="jours">${jours.map(j=>{ const d=dloc(j); const moi=postesDuJour(p,j).some(x=>x.initiales===ini); return `<button class="${j===PL.jour?'on':''} ${j===auj?'auj':''} ${moi?'moi':''}" onclick="PL.jour='${j}';afficher()"><small>${JS[d.getDay()]}</small><b>${d.getDate()}</b></button>`; }).join('')}</div>`;
+    // 22/12/2026 : la barre des jours continue sur la semaine suivante dès qu'elle est publiée
+    if(PL.base == null || (PL.idx !== PL.base && PL.idx !== PL.base - 1)) PL.base = PL.idx;
+    const lj = [], vusJ = new Set();
+    for(const ix of [PL.base, PL.base - 1]){
+      if(ix < 0 || ix >= PL.liste.length) continue;
+      let pw; try{ pw = ix === PL.idx ? p : await chargerSemaine(ix); }catch(e){ continue; }
+      if(!pw || pw.type === 'mois' || pw.type === 'annee') continue;
+      for(const jj of semaineJours(pw)) if(!vusJ.has(jj)){ vusJ.add(jj); lj.push({ j: jj, ix, pw }); }
+    }
+    if(!lj.some(o => o.j === PL.jour)) lj.splice(0, lj.length, ...jours.map(jj => ({ j: jj, ix: PL.idx, pw: p })));
+    const barreJ = `<div class="jours" id="barre-jours">${lj.map((o, n) => { const j = o.j, d = dloc(j); const moi = postesDuJour(o.pw, j).some(x=>x.initiales===ini); const sep = n && o.ix !== lj[n-1].ix ? ' nouv-sem' : ''; return `<button class="${j===PL.jour?'on':''} ${j===auj?'auj':''} ${moi?'moi':''}${sep}" onclick="PL.idx=${o.ix};PL.jour='${j}';afficher()"><small>${JS[d.getDay()]}</small><b>${d.getDate()}</b></button>`; }).join('')}</div>`;
+    setTimeout(() => { const o = document.querySelector('#barre-jours .on'); if(o) o.scrollIntoView({ block:'nearest', inline:'center' }); }, 0);
     const j = PL.jour, tous = postesDuJour(p,j);
     const puce = x => { const s=[x.horaire ? String(x.horaire).split(/[-\/–]/)[0].trim().toLowerCase() : '', x.debut,   // début seulement, comme les autres cartes (19/12/2026)
        x.notePerso ? x.note : '', x.echange ? '⇄ ' + x.echange : ''].filter(Boolean).join(' · '); return `<span class="pu ${x.role==='AS'?'as':''} ${estLong(x)?'jaune':''} ${x.surlignage==='bleu'?'pedia':''} ${x.initiales===ini?'moi':''} ${x.initiales===PL.vu?'vu':''}" onclick="${iadeClic(x, libPoste(x))}">${esc(x.initiales)}${s?`<small>${esc(s)}</small>`:''}</span>`; };
