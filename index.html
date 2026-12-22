@@ -777,6 +777,7 @@ html:has(body.sans-defil),body.sans-defil{overflow:hidden!important;overscroll-b
 @media (orientation:landscape) and (max-height:600px){body.lecture .nav-bas{display:none}body.lecture{padding-bottom:0!important}body.lecture header.barre{padding:4px 0}body.lecture header.barre .titre small{display:none}body.lecture .zoom{bottom:12px}}
 .feuille .rot{position:absolute;top:8px;right:8px;z-index:2;width:38px;height:38px;border-radius:50%;border:0;background:rgba(16,19,24,.75);color:#fff;font-size:20px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.4)}
 .pu-tel{padding:3px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.05);color:#fff;font:800 16px ui-monospace,Menlo,monospace;letter-spacing:.04em}
+.mar-l{flex-wrap:nowrap!important;align-items:flex-start!important}.mar-l>b{flex:none;padding-top:5px}.mar-p{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
 </style>
 </head>
 <body>
@@ -819,7 +820,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-22-237';
+const VERSION = '2026-12-22-238';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -3448,7 +3449,7 @@ function marHTML(code, j){
   // 21/12/2026 : chaque MAR une seule fois ; « matin » / « ap.-midi » en petit seulement pour ceux qui ne font qu'une demi-journée
   const tous = [...new Set([...m, ...a])];
   const pu2 = x => m.includes(x) && a.includes(x) ? pu(x) : `<span class="pu-mar" onclick="event.stopPropagation();marTel('${esc(x)}')">${esc(x)}<small>${m.includes(x) ? 'matin' : 'ap.-midi'}</small></span>`;
-  return `<div class="mar-l"><b>MAR</b>${tous.map(pu2).join('')}</div>`;
+  return `<div class="mar-l"><b>MAR</b><div class="mar-p">${tous.map(pu2).join('')}</div></div>`;   // 22/12/2026 : à la ligne, alignés sous le 1er MAR
 }
 // 21/12/2026 : toucher les initiales d'un MAR → son nom et son numéro (annuaire, rubrique Anesthésistes, « (SA) » à la fin du nom)
 async function marTel(ini){
@@ -3482,7 +3483,7 @@ function marAutresHTML(j){   // réa, DVI, pédiatrie… (pas de secteur IADE) +
   const g = (w.gardes || []).find(x => x.date === j) || {};
   const gl = [['Garde réa', g.garde_rea], ['Garde mater', g.garde_mater], ['Jusqu\'à 18 h', g.h18]].filter(x => x[1] && x[1].length);
   if(!autres.length && !gl.length) return '';
-  return `<div class="sect" style="--sc:120,144,156"><h3>MAR · autres secteurs et gardes</h3>${autres.map(o => o.h.replace('<b>MAR</b>', `<b>${esc(o.s.nom)}</b>`)).join('')}${gl.map(([t, l]) => `<div class="mar-l"><b>${t}</b>${l.map(x => `<span class="pu-mar" onclick="event.stopPropagation();marTel('${esc(x)}')">${esc(x)}</span>`).join('')}</div>`).join('')}</div>`;
+  return `<div class="sect" style="--sc:120,144,156"><h3>MAR · autres secteurs et gardes</h3>${autres.map(o => o.h.replace('<b>MAR</b>', `<b>${esc(o.s.nom)}</b>`)).join('')}${gl.map(([t, l]) => `<div class="mar-l"><b>${t}</b><div class="mar-p">${l.map(x => `<span class="pu-mar" onclick="event.stopPropagation();marTel('${esc(x)}')">${esc(x)}</span>`).join('')}</div></div>`).join('')}</div>`;
 }
 
 function segPlanning(){
