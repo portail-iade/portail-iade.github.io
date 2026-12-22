@@ -89,9 +89,9 @@ iframe.page{width:100%;border:0;border-radius:16px;background:var(--bg);height:c
 .chap .pg{flex:none;color:rgb(var(--c));font-weight:700;font-size:14px}
 .lecteur{margin:0 -14px;overflow-x:auto;padding-bottom:90px}
 .feuilles{margin:0 auto;padding:0 6px}
-.feuille{position:relative;background:#fff;border-radius:6px;margin:0 0 10px;overflow:hidden;width:100%}
-.feuille span{position:absolute;inset:0;display:grid;place-items:center;color:#9aa5b1;font-size:14px}
-.feuille canvas{position:absolute;inset:0;width:100%;height:100%}
+.feuilles>.feuille{position:relative;background:#fff;border-radius:6px;margin:0 0 10px;overflow:hidden;width:100%}
+.feuilles>.feuille>span{position:absolute;inset:0;display:grid;place-items:center;color:#9aa5b1;font-size:14px}
+.feuilles>.feuille canvas{position:absolute;inset:0;width:100%;height:100%}
 .zoom{position:fixed;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:15;display:flex;gap:8px}
 .zoom button{width:48px;height:48px;border-radius:16px;border:1px solid var(--ligne);background:rgba(24,28,34,.94);font-size:24px;cursor:pointer}
 .lien-ext{display:block;text-decoration:none;color:inherit}
@@ -722,6 +722,19 @@ body{padding-bottom:calc(130px + env(safe-area-inset-bottom))}
 .mt-f b{font-size:19px}.mt-f small{color:var(--doux);margin-bottom:12px}
 .mt-hor{width:100%;padding:12px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid var(--ligne);color:#fff;text-align:center;font:800 24px system-ui,sans-serif;margin-bottom:8px}
 .mt-tel{width:100%;padding:14px;border-radius:16px;background:var(--carte2);border:1px solid var(--ligne);color:#fff;text-align:center;font:800 30px ui-monospace,Menlo,monospace;letter-spacing:.06em;margin-bottom:8px;user-select:text}
+.fi{display:flex;flex-direction:column;gap:12px}
+.fi-tete{display:flex;align-items:center;gap:14px;padding:2px 2px 4px}
+.fi-ini{flex:none;display:grid;place-items:center;width:60px;height:60px;border-radius:18px;background:rgba(var(--sc),.18);border:1.5px solid rgba(var(--sc),.7);color:rgb(var(--sc));font:800 21px system-ui}
+.fi-qui{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}.fi-qui b{font-size:19px;color:#fff}
+.fi-poste{padding:3px 10px;border-radius:99px;background:rgba(var(--sc),.16);color:rgb(var(--sc));font:800 13px system-ui;letter-spacing:.04em;text-transform:uppercase}
+.fi-qui small{color:var(--doux);font-size:13.5px;text-transform:capitalize}
+.fi-bloc{padding:12px 14px 14px;border-radius:18px;background:var(--carte2);border:1px solid var(--ligne)}
+.fi-bloc>small{display:block;color:var(--doux);font:700 11.5px system-ui;letter-spacing:.09em;text-transform:uppercase;margin-bottom:6px}
+.fi-hor{color:#fff;font:800 30px system-ui;letter-spacing:-.01em}.fi-hor i{font-style:normal;color:var(--doux);font-weight:500;margin:0 6px}
+.fi-etat{margin-top:8px;color:var(--doux);font:600 14px system-ui;display:flex;align-items:center;gap:7px}
+.fi-etat.on{color:#66bb6a}.fi-etat.on i{width:8px;height:8px;border-radius:50%;background:#66bb6a;box-shadow:0 0 0 4px rgba(102,187,106,.18)}
+.fi-jauge{margin-top:8px;height:6px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}.fi-jauge span{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,rgba(102,187,106,.5),#66bb6a)}
+.fi-tels{display:flex;gap:8px}.fi-tels span{flex:1;text-align:center;padding:8px 4px;border-radius:12px;background:rgba(255,255,255,.05);color:#fff;font:800 26px ui-monospace,Menlo,monospace;letter-spacing:.05em;user-select:text}
 .mt-ok{width:100%;padding:12px;border-radius:14px;border:1px solid var(--ligne);background:none;color:var(--doux);font:600 15px system-ui}
 .mj-h{font-size:17px;font-weight:800;color:var(--txt);margin-top:3px;font-variant-numeric:tabular-nums;letter-spacing:.01em}
 .cm-carte{padding:16px 14px!important;display:flex;flex-direction:column;justify-content:center}.cm-carte b{font-size:15.5px!important}
@@ -827,7 +840,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-22-247';
+const VERSION = '2026-12-22-248';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -3542,12 +3555,28 @@ function horairesCarte(x){   // 22/12/2026 : horaires affichés en touchant la c
   const d = String(x.sect).trim().toLowerCase();   // horaires décalés sans heure de fin sur la feuille
   return /^14h(?!\d)/.test(d) ? '14h10 → 21h30' : /^11h30/.test(d) ? '11h30 → 20h42' : /^12h/.test(d) ? '12h → 21h12' : '';
 }
-function iadeClic(x, poste){ return `iadeTel('${esc(x.initiales)}','${esc(poste).replace(/'/g, "\\'")}','${telPoste(x) || ''}','${esc(horairesCarte(x)).replace(/'/g, "\\'")}')`; }
-function iadeTel(ini, poste, num, hor){
+const FICHES = new Map();   // 22/12/2026 : fiche d'un collègue (horaires + numéro du poste)
+function iadeClic(x, poste){ const c = [x.initiales, x.jour, x.sect, poste].join('|'); FICHES.set(c, { x, poste }); return `iadeFiche('${esc(c).replace(/'/g, "\\'")}')`; }
+function iadeFiche(c){
+  const f = FICHES.get(c); if(!f) return; const { x, poste } = f, ini = x.initiales;
   const n = gsNoms().find(y => String(y.i).toUpperCase() === String(ini).toUpperCase());
-  feuille(`<div class="mt-f"><div class="mt-ini" style="border-style:solid">${esc(ini)}</div><b>${esc(n ? (n.p + ' ' + n.n).trim() : ini)}</b><small>${esc(poste)}</small>
-    ${hor ? `<div class="mt-hor">🕘 ${esc(hor)}</div>` : ''}
-    ${num ? String(num).split('/').map(t => `<div class="mt-tel">${esc(t.trim())}</div>`).join('') : ''}<button class="mt-ok" onclick="fermerFeuille()">Fermer</button></div>`);
+  const nom = n ? (n.p + ' ' + n.n).trim() : '', hor = horairesCarte(x), num = telPoste(x), sc = coul(x.sect);
+  const d = x.jour ? dloc(x.jour) : null, jour = d ? d.toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' }) : '';
+  let etat = '';   // aujourd'hui : en poste / commence / terminé + jauge
+  const m = hor && !/ ou /.test(hor) ? hor.match(/(\d{1,2})h(\d{2})?\s*→\s*(\d{1,2})h(\d{2})?/) : null;
+  if(m && x.jour === iso(new Date())){
+    const deb = +m[1]*60 + (+m[2]||0); let fin = +m[3]*60 + (+m[4]||0); if(fin <= deb) fin += 1440;
+    const now = new Date(), t = now.getHours()*60 + now.getMinutes();
+    if(t < deb) etat = `<div class="fi-etat">Commence dans ${dureeTxt(deb - t)}</div>`;
+    else if(t < fin) etat = `<div class="fi-etat on"><i></i>En poste · encore ${dureeTxt(fin - t)}</div><div class="fi-jauge"><span style="width:${Math.round((t - deb) / (fin - deb) * 100)}%"></span></div>`;
+    else etat = `<div class="fi-etat fini">Poste terminé</div>`;
+  }
+  const tels = num ? String(num).split('/').map(t => t.trim()) : [];
+  feuille(`<div class="fi" style="--sc:${sc}">
+    <div class="fi-tete"><div class="fi-ini">${esc(ini)}</div><div class="fi-qui">${nom ? `<b>${esc(nom)}</b>` : ''}<span class="fi-poste">${esc(poste)}</span>${jour ? `<small>${esc(jour)}</small>` : ''}</div></div>
+    ${hor ? `<div class="fi-bloc"><small>Horaires</small><div class="fi-hor">${esc(hor).replace(/→/g, '<i>→</i>')}</div>${etat}</div>` : ''}
+    ${tels.length ? `<div class="fi-bloc"><small>${tels.length > 1 ? 'Téléphones du poste' : 'Téléphone du poste'}</small><div class="fi-tels">${tels.map(t => `<span>${esc(t)}</span>`).join('')}</div></div>` : ''}
+    <button class="mt-ok" onclick="fermerFeuille()">Fermer</button></div>`);
 }   // mater, 14h10, nuit et garde (pas les astreintes)
 function marAutresHTML(j){   // réa, DVI, pédiatrie… (pas de secteur IADE) + gardes des MAR
   const w = (PL.mar && PL.mar.semaines || []).find(x => x.du <= j && j <= x.au); if(!w) return '';
