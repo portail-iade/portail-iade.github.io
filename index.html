@@ -720,6 +720,7 @@ body{padding-bottom:calc(130px + env(safe-area-inset-bottom))}
 .pu-mar{cursor:pointer}
 .mt-f{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}.mt-ini{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;border:2px dashed rgba(255,255,255,.4);font:800 20px system-ui;margin-bottom:6px}
 .mt-f b{font-size:19px}.mt-f small{color:var(--doux);margin-bottom:12px}
+.mt-hor{width:100%;padding:12px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid var(--ligne);color:#fff;text-align:center;font:800 24px system-ui,sans-serif;margin-bottom:8px}
 .mt-tel{width:100%;padding:14px;border-radius:16px;background:var(--carte2);border:1px solid var(--ligne);color:#fff;text-align:center;font:800 30px ui-monospace,Menlo,monospace;letter-spacing:.06em;margin-bottom:8px;user-select:text}
 .mt-ok{width:100%;padding:12px;border-radius:14px;border:1px solid var(--ligne);background:none;color:var(--doux);font:600 15px system-ui}
 .mj-h{font-size:17px;font-weight:800;color:var(--txt);margin-top:3px;font-variant-numeric:tabular-nums;letter-spacing:.01em}
@@ -826,7 +827,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-22-244';
+const VERSION = '2026-12-22-245';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -3528,10 +3529,19 @@ function telPoste(x){ const s = String(x.sect || ''), as = x.role === 'AS';
   if(/orl|oph/i.test(s) && (as || estSspiBloc(x))) return '83163';
   if(as) return null;
   return /mater/i.test(s) ? '82002' : /cardio|^\s*RI\b/i.test(s) ? '82131' : /^\s*midl/i.test(s) ? '82544' : null; }   // midline : 82544
-function iadeTel(ini, poste, num){
+function horairesCarte(x){   // 22/12/2026 : horaires affichés en touchant la carte d'un collègue (8h → 17h12…)
+  const f = m => { m %= 1440; return Math.floor(m/60) + 'h' + (m%60 ? String(m%60).padStart(2,'0') : ''); };
+  if(!x.decale){ const t = horairesTexte(x); if(t) return t; }
+  const b = bornesPoste(x); if(b) return f(b.deb) + ' → ' + f(b.fin);
+  const d = String(x.sect).trim().toLowerCase();   // horaires décalés sans heure de fin sur la feuille
+  return /^14h(?!\d)/.test(d) ? '14h10 → 21h30' : /^11h30/.test(d) ? '11h30 → 20h42' : /^12h/.test(d) ? '12h → 21h12' : '';
+}
+function iadeClic(x, poste){ return `iadeTel('${esc(x.initiales)}','${esc(poste).replace(/'/g, "\\'")}','${telPoste(x) || ''}','${esc(horairesCarte(x)).replace(/'/g, "\\'")}')`; }
+function iadeTel(ini, poste, num, hor){
   const n = gsNoms().find(y => String(y.i).toUpperCase() === String(ini).toUpperCase());
   feuille(`<div class="mt-f"><div class="mt-ini" style="border-style:solid">${esc(ini)}</div><b>${esc(n ? (n.p + ' ' + n.n).trim() : ini)}</b><small>${esc(poste)}</small>
-    ${String(num).split('/').map(t => `<div class="mt-tel">${esc(t.trim())}</div>`).join('')}<button class="mt-ok" onclick="fermerFeuille()">Fermer</button></div>`);
+    ${hor ? `<div class="mt-hor">🕘 ${esc(hor)}</div>` : ''}
+    ${num ? String(num).split('/').map(t => `<div class="mt-tel">${esc(t.trim())}</div>`).join('') : ''}<button class="mt-ok" onclick="fermerFeuille()">Fermer</button></div>`);
 }   // mater, 14h10, nuit et garde (pas les astreintes)
 function marAutresHTML(j){   // réa, DVI, pédiatrie… (pas de secteur IADE) + gardes des MAR
   const w = (PL.mar && PL.mar.semaines || []).find(x => x.du <= j && j <= x.au); if(!w) return '';
@@ -3634,7 +3644,7 @@ async function vuePlanning(C, id){
     const barreJ = `<div class="jours">${jours.map(j=>{ const d=dloc(j); const moi=postesDuJour(p,j).some(x=>x.initiales===ini); return `<button class="${j===PL.jour?'on':''} ${j===auj?'auj':''} ${moi?'moi':''}" onclick="PL.jour='${j}';afficher()"><small>${JS[d.getDay()]}</small><b>${d.getDate()}</b></button>`; }).join('')}</div>`;
     const j = PL.jour, tous = postesDuJour(p,j);
     const puce = x => { const s=[x.horaire ? String(x.horaire).split(/[-\/–]/)[0].trim().toLowerCase() : '', x.debut,   // début seulement, comme les autres cartes (19/12/2026)
-       x.notePerso ? x.note : '', x.echange ? '⇄ ' + x.echange : ''].filter(Boolean).join(' · '); return `<span class="pu ${x.role==='AS'?'as':''} ${estLong(x)?'jaune':''} ${x.surlignage==='bleu'?'pedia':''} ${x.initiales===ini?'moi':''} ${x.initiales===PL.vu?'vu':''}" onclick="${telPoste(x) ? `iadeTel('${esc(x.initiales)}','${esc(libPoste(x)).replace(/'/g, "\\'")}','${telPoste(x)}')` : ''}">${esc(x.initiales)}${s?`<small>${esc(s)}</small>`:''}</span>`; };
+       x.notePerso ? x.note : '', x.echange ? '⇄ ' + x.echange : ''].filter(Boolean).join(' · '); return `<span class="pu ${x.role==='AS'?'as':''} ${estLong(x)?'jaune':''} ${x.surlignage==='bleu'?'pedia':''} ${x.initiales===ini?'moi':''} ${x.initiales===PL.vu?'vu':''}" onclick="${iadeClic(x, libPoste(x))}">${esc(x.initiales)}${s?`<small>${esc(s)}</small>`:''}</span>`; };
     const mj=(p.mention_jour||[]).find(x=>x.date===j);
     let h = mj?`<div class="alerte-note">${esc(mj.texte)}</div>`:'';
     const dd = dloc(j), jj = String(dd.getDate()).padStart(2,'0')+'/'+String(dd.getMonth()+1).padStart(2,'0');
@@ -3658,7 +3668,7 @@ async function vuePlanning(C, id){
       if(sspi.length) cases.push({ g: duo(s.nom), html: `<div class="sect" style="--sc:${coul(s.nom)}"><h3>SSPI ${esc(nomC)}</h3><div class="puces">${sspi.map(puce).join('')}</div></div>` });
     }
     // horaires de soir (11h30, 12h, 14h10) à droite de la mater ; nuit, gardes et astreintes sur une ligne à part plus bas
-    const pucesDec = l => l.map(x=>`<span class="pu ${estLong(x)?'jaune':''} ${x.initiales===ini?'moi':''} ${x.initiales===PL.vu?'vu':''}" style="--sc:${coul(x.sect)}" onclick="${telPoste(x) ? `iadeTel('${esc(x.initiales)}','${esc(libDecale(x.sect)).replace(/'/g, "\\'")}','${telPoste(x)}')` : ''}">${esc(x.initiales)}<small>${esc(libDecale(x.sect).replace(/^\s*astreinte\s*(nuit|jour)?/i, (m, q) => 'Ast.' + (q ? ' ' + q.charAt(0).toUpperCase() + q.slice(1).toLowerCase() : '')))}</small></span>`).join('');
+    const pucesDec = l => l.map(x=>`<span class="pu ${estLong(x)?'jaune':''} ${x.initiales===ini?'moi':''} ${x.initiales===PL.vu?'vu':''}" style="--sc:${coul(x.sect)}" onclick="${iadeClic(x, libDecale(x.sect))}">${esc(x.initiales)}<small>${esc(libDecale(x.sect).replace(/^\s*astreinte\s*(nuit|jour)?/i, (m, q) => 'Ast.' + (q ? ' ' + q.charAt(0).toUpperCase() + q.slice(1).toLowerCase() : '')))}</small></span>`).join('');
     const decT = tous.filter(x=>x.decale), soir = decT.filter(x => /^\s*\d{1,2}h/i.test(x.sect)), autres = decT.filter(x => !soir.includes(x));
     if(soir.length || cases.some(c => c.g === 'mater')) cases.push({ g: 'mater', html: `<div class="sect" style="--sc:77,208,225"><h3>Horaires de soir</h3><div class="puces">${pucesDec(soir)}</div></div>` });
     // ordre de fin : endoscopies, puis cardio | interventionnel, puis mater | soir (20/12/2026)
