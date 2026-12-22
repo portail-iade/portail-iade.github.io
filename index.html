@@ -820,7 +820,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-22-238';
+const VERSION = '2026-12-22-239';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -959,8 +959,26 @@ function api(action, id){   // un seul appel en vol par clé (19/12/2026)
   const cle = action+'|'+(id||'');
   if(MODE_GARDE){ const g = lireGarde(cle); if(g) return Promise.resolve(g.d); }
   if(cacheMem[cle] && Date.now()-cacheMem[cle].t < 300000) return Promise.resolve(cacheMem[cle].d);
+  // 22/12/2026 : planning affiché TOUT DE SUITE depuis la copie du téléphone (moins de 3 jours), vérifié en arrière-plan ;
+  // s'il a changé, l'écran se redessine tout seul (le serveur Google met ~2 s par appel)
+  if(/^(dossier\|planning|fichier\||echanges\|)/.test(cle) && !enVol[cle]){
+    const g = lireGarde(cle);
+    if(g && g.d && Date.now() - g.t < 3 * 864e5){
+      enVol[cle] = apiReseau(action, id, cle).then(d => { if(JSON.stringify(d) !== JSON.stringify(g.d)) planningChange(); return d; }).catch(() => {}).finally(() => delete enVol[cle]);
+      return Promise.resolve(g.d);
+    }
+  }
   if(!enVol[cle]) enVol[cle] = apiReseau(action, id, cle).finally(() => delete enVol[cle]);
   return enVol[cle];
+}
+let planningMajT = null;
+function planningChange(){   // une seule mise à jour d'écran, regroupée
+  clearTimeout(planningMajT);
+  planningMajT = setTimeout(() => {
+    PL.liste = null; PL.initEnCours = null; PL.data = {};
+    const v = (location.hash.slice(1) || 'accueil').split('/')[0], ecrit = document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName);
+    if(!ecrit && ['accueil', 'planning', 'echanges', 'chercher'].includes(v)) afficher();
+  }, 700);
 }
 // actions qui modifient (ajout, retrait…) : jamais servies par le cache de 5 min
 function apiAction(action, id){ delete cacheMem[action + '|' + (id || '')]; return api(action, id); }
@@ -3700,7 +3718,7 @@ async function initListe(){
   liste.forEach(f => chargerFichierSemaine(f).catch(() => {}));   // toutes les semaines en même temps
   PL.liste = liste;
   PL.images = d.fichiers.filter(f => !/\.json$/i.test(f.nom));
-  { const fm = d.fichiers.find(f => f.nom === 'planning-mar.json'); if(fm) PL.mar = await chargerFichierSemaine(fm).catch(() => null); }   // planning des MAR (21/12/2026)
+  { const fm = d.fichiers.find(f => f.nom === 'planning-mar.json'); if(fm) chargerFichierSemaine(fm).then(x => { const premier = !PL.mar; PL.mar = x; if(premier && /^#planning/.test(location.hash)) afficher(); }).catch(() => {}); }   // 22/12/2026 : sans attendre   // planning des MAR (21/12/2026)
   const auj = iso(new Date()); PL.idx = 0;
   for(let i=0;i<PL.liste.length;i++){ const m = PL.liste[i].nom.match(/(\d{4}-\d\d-\d\d)_(\d{4}-\d\d-\d\d)/); if(m && m[1]<=auj && auj<=m[2]){ PL.idx=i; break; } }
   })().finally(() => { PL.initEnCours = null; });
