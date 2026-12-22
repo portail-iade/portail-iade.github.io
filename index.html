@@ -841,7 +841,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-22-256';
+const VERSION = '2026-12-22-257';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -2624,7 +2624,7 @@ const GUIDE = [
   <p><b>Heures de début utilisées</b> (journée de 7h22 : 7h30 → 14h52 ou 8h → 15h22 ; journée de 9h22 en case jaune : fin − 10 min) :</p>
   <ul><li><b>Viscéral :</b> 2 IADE ou moins → 7h30 ; sinon 7h30 ou 8h.</li>
   <li><b>Ortho :</b> 1 ou 2 IADE en salle → 7h30 ; 3 → deux à 7h30 et un à 8h (à voir entre vous). <b>SSPI ortho</b> : toujours 9h → 18h12.</li>
-  <li><b>ORL/OPH et endoscopies :</b> un IADE par site à 7h30, les autres à 8h (seul IADE → 7h30). <b>SSPI ORL</b> : 8h → 17h12 en case jaune, sinon 9h → 16h22. <b>Endoscopies à 2 IADE :</b> si l'un commence à 7h30, l'autre est à 8h, et inversement.</li>
+  <li><b>ORL/OPH et endoscopies :</b> un IADE par site à 7h30, les autres à 8h (seul IADE → 7h30). <b>SSPI ORL</b> : 8h → 17h12 en case jaune, sinon 9h → 16h22. <b>Dans chaque bloc</b>, quand les 7h30 sont connus (2 en viscéral et en ortho, 1 en ORL et aux endoscopies), les autres sont à 8h ; et quand les 8h sont connus, les autres sont à 7h30.</li>
   <li><b>Maternité, cardio, interventionnel :</b> 7h30. <b>RI et Midline :</b> 8h.</li>
   <li>Dans « L'équipe », la SSPI ortho et la SSPI ORL ont leur propre bloc sous leur salle, comme la SSPI BOV sous le viscéral ; les pastilles ne montrent que l'heure de début.</li></ul>`, 'Planning'],
  ['--bleu', 'note', 'Désidératas, astreintes et mon compteur', `
@@ -3491,10 +3491,17 @@ function postesDuJour(p, j){
     // ORL/OPH et endoscopies (19/12/2026) : un IADE par site à 7h30, les autres à 8h, SANS ordre fixe → seul IADE = 7h30, sinon « 7h30 ou 8h »
     if(/orl|oph|endo/i.test(x.sect) && !x.horaire && !x.sspi && r.filter(y=>y.sect===x.sect && !y.decale && y.role!=='AS' && (!y.horaire || /endo/i.test(y.sect)) && !y.sspi).length === 1) x.debut = '7h30';   // endoscopies : un collègue à horaire fixe compte (22/12/2026)
   }
-  // endoscopies (22/12/2026, Laurent) : à 2 IADE, si l'un commence à 7h30 l'autre est à 8h, et inversement
-  { const en = r.filter(y => /endo/i.test(y.sect) && !y.decale && y.role !== 'AS');
-    if(en.length === 2){ const deb = y => { const m = String(y.horaire || y.debut || '').match(/^\s*(\d{1,2})h(\d{0,2})/i); return m ? m[1] + 'h' + (m[2] || '') : ''; };
-      for(const [a, b] of [[en[0], en[1]], [en[1], en[0]]]) if(!b.horaire && !b.debut){ const d = deb(a).toLowerCase(); if(d === '7h30') b.debut = '8h'; else if(d === '8h' || d === '8h00') b.debut = '7h30'; } } }
+  // places à 7h30 par bloc (22/12/2026, Laurent) : viscéral 2, ortho 2, ORL/OPH 1, endoscopies 1 — les autres sont à 8h.
+  // Quand les 7h30 sont tous connus, les autres passent à 8h ; quand les 8h sont tous connus, les autres passent à 7h30.
+  for(const [re, n730] of [[/visc/i, 2], [/ortho/i, 2], [/orl|oph/i, 1], [/endo/i, 1]]){
+    const salle = r.filter(y => re.test(y.sect) && !/sspi/i.test(y.sect) && !y.decale && y.role !== 'AS' && !y.sspi && !estSspiBloc(y));
+    const deb = y => { const m = String(y.debut || y.horaire || '').match(/^\s*(\d{1,2})h(\d{0,2})/i); return m ? +m[1]*60 + (+m[2]||0) : null; };
+    const connus = salle.filter(y => deb(y) != null), libres = salle.filter(y => deb(y) == null);
+    if(!libres.length) continue;
+    const a730 = connus.filter(y => deb(y) === 450).length, a8 = connus.filter(y => deb(y) === 480).length;
+    if(a730 >= n730) libres.forEach(y => y.debut = '8h');
+    else if(a8 >= salle.length - n730) libres.forEach(y => y.debut = '7h30');
+  }
   for(const x of r) x.jour = j;   // pour les horaires de nuit selon le jour (22/12/2026)
   return r;
 }
