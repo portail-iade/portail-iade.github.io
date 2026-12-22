@@ -820,7 +820,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-22-239';
+const VERSION = '2026-12-22-240';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -961,10 +961,10 @@ function api(action, id){   // un seul appel en vol par clé (19/12/2026)
   if(cacheMem[cle] && Date.now()-cacheMem[cle].t < 300000) return Promise.resolve(cacheMem[cle].d);
   // 22/12/2026 : planning affiché TOUT DE SUITE depuis la copie du téléphone (moins de 3 jours), vérifié en arrière-plan ;
   // s'il a changé, l'écran se redessine tout seul (le serveur Google met ~2 s par appel)
-  if(/^(dossier\|planning|fichier\||echanges\|)/.test(cle) && !enVol[cle]){
+  if(/^(accueil|annuaire|annonces|liens|hm|dossier|fichier|echanges)\|/.test(cle) && !enVol[cle]){   // 22/12/2026 : étendu à tout ce qui est gardé sur le téléphone
     const g = lireGarde(cle);
     if(g && g.d && Date.now() - g.t < 3 * 864e5){
-      enVol[cle] = apiReseau(action, id, cle).then(d => { if(JSON.stringify(d) !== JSON.stringify(g.d)) planningChange(); return d; }).catch(() => {}).finally(() => delete enVol[cle]);
+      enVol[cle] = apiReseau(action, id, cle).then(d => { if(JSON.stringify(sansSession(d)) !== JSON.stringify(sansSession(g.d))) planningChange(cle); return d; }).catch(() => {}).finally(() => delete enVol[cle]);
       return Promise.resolve(g.d);
     }
   }
@@ -972,12 +972,14 @@ function api(action, id){   // un seul appel en vol par clé (19/12/2026)
   return enVol[cle];
 }
 let planningMajT = null;
-function planningChange(){   // une seule mise à jour d'écran, regroupée
+const sansSession = d => { if(!d || typeof d !== 'object') return d; const { session, ...reste } = d; return reste; };   // le jeton renouvelé n'est pas un changement
+function planningChange(cle){   // données plus récentes arrivées en arrière-plan : une seule mise à jour d'écran, regroupée
+  if(/^(dossier|fichier|echanges)\|/.test(cle || 'dossier|')){ PL.liste = null; PL.initEnCours = null; PL.data = {}; }
+  if(/^dossier\|/.test(cle || '')){ try{ RC.data = null; AC.data = null; CM.data = null; }catch(e){} }
   clearTimeout(planningMajT);
   planningMajT = setTimeout(() => {
-    PL.liste = null; PL.initEnCours = null; PL.data = {};
     const v = (location.hash.slice(1) || 'accueil').split('/')[0], ecrit = document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName);
-    if(!ecrit && ['accueil', 'planning', 'echanges', 'chercher'].includes(v)) afficher();
+    if(!ecrit && !document.querySelector('.feuille-fond, .dlg-fond') && ['accueil', 'planning', 'echanges', 'chercher', 'annuaire', 'annonces', 'hm', 'ameliorer'].includes(v)) afficher();
   }, 700);
 }
 // actions qui modifient (ajout, retrait…) : jamais servies par le cache de 5 min
