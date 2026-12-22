@@ -841,7 +841,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-22-252';
+const VERSION = '2026-12-22-253';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -956,11 +956,14 @@ function garder(action, cle, d){
 }
 let horsLigneDepuis = 0;
 function signalerHorsLigne(t){
+  // 22/12/2026 : réseau lent mais session valide et copie récente (< 30 min) → aucun bandeau (avant : « Session expirée » à tort)
+  const sessionOk = jeton && jetonValide(jeton);
+  if(navigator.onLine && sessionOk && Date.now() - t < 30 * 60e3) return;
   horsLigneDepuis = horsLigneDepuis ? Math.min(horsLigneDepuis, t) : t;
   const b = $('#bandeau-hl'), d = new Date(horsLigneDepuis);
   const quand = d.toDateString() === new Date().toDateString() ? `d'aujourd'hui ${d.getHours()}h${String(d.getMinutes()).padStart(2,'0')}` : `du ${d.toLocaleDateString('fr-FR', { day:'numeric', month:'long' })}`;
   const reco = navigator.onLine && !(jeton && jetonValide(jeton));
-  b.innerHTML = `${ico('info')}<span>${navigator.onLine ? 'Session expirée' : 'Hors connexion'} · données ${quand}</span>` + (reco ? `<button class="bt-reco" onclick="connexionPleinePage()">Se reconnecter</button>` : '');
+  b.innerHTML = `${ico('info')}<span>${!navigator.onLine ? 'Hors connexion' : sessionOk ? 'Réseau lent' : 'Session expirée'} · données ${quand}</span>` + (reco ? `<button class="bt-reco" onclick="connexionPleinePage()">Se reconnecter</button>` : '');
   b.classList.remove('cache');
 }
 const BT_RECO = `<button class="bouton-plein" onclick="connexionPleinePage()">Se reconnecter</button>`;
@@ -1026,6 +1029,7 @@ async function apiReseau(action, id, cle){
   }
   if(d.erreur) throw new Error(d.detail || d.erreur);
   if(d.session){ jeton = d.session; localStorage.setItem('session', d.session); sessionStorage.removeItem('jeton'); }
+  if(horsLigneDepuis){ horsLigneDepuis = 0; $('#bandeau-hl').classList.add('cache'); }   // le serveur répond de nouveau
   if(d.moi && d.moi.email) localStorage.setItem('email', d.moi.email);
   cacheMem[cle] = { t: Date.now(), d };
   garder(action, cle, d);
