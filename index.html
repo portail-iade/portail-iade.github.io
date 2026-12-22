@@ -841,7 +841,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-22-254';
+const VERSION = '2026-12-22-255';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -3489,7 +3489,7 @@ function postesDuJour(p, j){
         // début seulement : la fin se calcule comme une journée (9h22 → 8h → 17h12 ; 7h22 → 9h → 16h22)
         const m = pr.slice().sort((a, b) => dur(b) - dur(a))[lg ? 0 : pr.length - 1]; x.debut = m[1] + 'h' + (m[2] || ''); x.horaire = null; x.sspi = true; } }
     // ORL/OPH et endoscopies (19/12/2026) : un IADE par site à 7h30, les autres à 8h, SANS ordre fixe → seul IADE = 7h30, sinon « 7h30 ou 8h »
-    if(/orl|oph|endo/i.test(x.sect) && !x.horaire && !x.sspi && r.filter(y=>y.sect===x.sect && !y.decale && y.role!=='AS' && !y.horaire && !y.sspi).length === 1) x.debut = '7h30';
+    if(/orl|oph|endo/i.test(x.sect) && !x.horaire && !x.sspi && r.filter(y=>y.sect===x.sect && !y.decale && y.role!=='AS' && (!y.horaire || /endo/i.test(y.sect)) && !y.sspi).length === 1) x.debut = '7h30';   // endoscopies : un collègue à horaire fixe compte (22/12/2026)
   }
   for(const x of r) x.jour = j;   // pour les horaires de nuit selon le jour (22/12/2026)
   return r;
