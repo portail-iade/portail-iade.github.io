@@ -843,7 +843,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-23-273';
+const VERSION = '2026-12-23-274';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -1067,7 +1067,7 @@ $('#bt-retour').onclick = () => history.back();
 function syncInitiales(){
   if(!moi) return;
   const l = localStorage.getItem('pl_ini');
-  if(!l && moi.initiales){ localStorage.setItem('pl_ini', moi.initiales); return; }
+  if(!l && moi.initiales){ localStorage.setItem('pl_ini', moi.initiales); setTimeout(() => { try{ proposerNotif(); }catch(e){} }, 2500); return; }   // 23/12 : initiales saisies par l'admin → pas d'écran « Qui es-tu ? »
   // initiales verrouillées (serveur v14) : seuls les administrateurs et la cadre peuvent en changer
   if(l && moi.initiales && l !== moi.initiales && !estResp()){ localStorage.setItem('pl_ini', moi.initiales); return; }
   if(l && l !== moi.initiales && !sessionStorage.getItem('ini_env')){ sessionStorage.setItem('ini_env', '1'); apiAction('initiales', l).then(r => { if(r && r.ok) moi.initiales = l; }).catch(() => {}); }
@@ -2202,6 +2202,7 @@ async function vueEquipe(C){
   C.innerHTML = `<div class="calc-bloc"><label>Ajouter un collègue</label>
       <input id="eq-mail" type="email" placeholder="adresse Gmail" autocomplete="off" style="font-size:17px;margin-bottom:8px">
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input id="eq-pre" type="text" placeholder="Prénom" style="font-size:17px"><input id="eq-nom" type="text" placeholder="Nom" style="font-size:17px"></div>
+      <input id="eq-ini" type="text" placeholder="Initiales du planning (ex. PAF)" maxlength="4" autocapitalize="characters" autocomplete="off" style="font-size:17px;margin-top:8px;text-transform:uppercase">
       <div class="lb" style="margin-top:12px">Rôle</div>
       <div class="seg" id="eq-role" style="margin-top:6px"><button type="button" data-v="AS" onclick="eqChoix('eq-role',this)">Aide-soignant(e)</button><button type="button" data-v="IADE" class="on" onclick="eqChoix('eq-role',this)">IADE</button><button type="button" data-v="cadre" onclick="eqChoix('eq-role',this)">Cadre</button></div>
       <div class="lb" style="margin-top:12px">Téléphone (pour le mail d'inscription)</div>
@@ -2211,10 +2212,10 @@ async function vueEquipe(C){
       <button class="bouton-plein" id="eq-ok" style="margin-top:10px">Ajouter</button></div>
     <div class="rub">${actifs} personne${actifs > 1 ? 's' : ''} avec accès</div>`
     + l.map(x => { const ec = !x.actif ? '154,165,177' : x.role === 'admin' ? '239,83,80' : '38,198,218', moiM = x.email === mm;
-      return `<div class="ech" style="--ec:${ec}${x.actif ? '' : ';opacity:.7'}"><div class="h"><b>${esc((x.prenom + ' ' + x.nom).trim() || x.email)}</b>${x.role === 'admin' ? '<span class="tag">admin</span>' : x.role === 'cadre' ? '<span class="tag">cadre</span>' : ''}${x.metier === 'AS' ? '<span class="tag">aide-soignant</span>' : ''}${x.midline ? '<span class="tag">midline</span>' : ''}${x.actif ? '' : '<span class="tag">accès coupé</span>'}</div>
+      return `<div class="ech" style="--ec:${ec}${x.actif ? '' : ';opacity:.7'}"><div class="h"><b>${esc((x.prenom + ' ' + x.nom).trim() || x.email)}</b>${x.role === 'admin' ? '<span class="tag">admin</span>' : x.role === 'cadre' ? '<span class="tag">cadre</span>' : ''}${x.metier === 'AS' ? '<span class="tag">aide-soignant</span>' : ''}${x.initiales ? '<span class="tag">' + esc(x.initiales) + '</span>' : ''}${x.midline ? '<span class="tag">midline</span>' : ''}${x.actif ? '' : '<span class="tag">accès coupé</span>'}</div>
         <div class="n">${esc(x.email)}</div>
         <div class="n">${x.derniere ? 'Dernière utilisation : ' + dfr(x.derniere) : 'Jamais connecté(e)'}${x.coupe ? ' · téléphones déconnectés le ' + dfr(x.coupe) : ''}</div>
-        <div class="a"><button style="background:none" data-e="${esc(x.email)}" data-p="${esc(x.prenom).replace(/"/g,'&quot;')}" data-n="${esc(x.nom).replace(/"/g,'&quot;')}" onclick="eqModifier(this.dataset.e,this.dataset.p,this.dataset.n)">✏️ Modifier</button></div>
+        <div class="a"><button style="background:none" data-e="${esc(x.email)}" data-p="${esc(x.prenom).replace(/"/g,'&quot;')}" data-n="${esc(x.nom).replace(/"/g,'&quot;')}" data-i="${esc(x.initiales || '')}" onclick="eqModifier(this.dataset.e,this.dataset.p,this.dataset.n,this.dataset.i)">✏️ Modifier</button></div>
         ${x.actif ? `<div class="a"><button style="background:none" onclick="eqMidline('${esc(x.email)}',${x.midline ? 'false' : 'true'})">${x.midline ? '💉 Pose les midlines ✓ (retirer)' : '💉 Pose les midlines'}</button></div>` : ''}
         ${moiM ? '' : `<div class="a">${x.actif
           ? `<button onclick="eqAction('${esc(x.email)}','couper')">Couper l'accès</button><button style="background:none" onclick="eqAction('${esc(x.email)}','deconnecter')">Déconnecter ses téléphones</button>${x.role === 'admin' ? '' : `<button style="background:none" onclick="eqRole('${esc(x.email)}','${x.role === 'cadre' ? 'iade' : 'cadre'}')">${x.role === 'cadre' ? 'Retirer le rôle cadre' : 'Rôle cadre'}</button>`}<button style="background:none" onclick="eqMetier('${esc(x.email)}','${x.metier === 'AS' ? 'IADE' : 'AS'}')">${x.metier === 'AS' ? 'Passer en IADE' : 'Aide-soignant(e)'}</button>`
@@ -2227,8 +2228,10 @@ async function vueEquipe(C){
     const b = $('#eq-ok'); b.disabled = true; b.textContent = 'Ajout…';
     const role = $('#eq-role .on').dataset.v, mid = $('#eq-mid .on').dataset.v;
     const tel = ($('#eq-tel .on') || {}).dataset?.v || '';
+    const ini = $('#eq-ini').value.trim().toUpperCase();
+    if(ini && !/^[A-Z]{2,4}$/.test(ini)) return dialogue('Initiales : 2 à 4 lettres, sans accent ni espace.');
     if(!tel) return dialogue('Choisis le téléphone (iPhone ou Android) : le mail d\'inscription donnera la bonne procédure.');   // 23/12/2026 : rôle et pose de midline en boutons
-    try{ const r = await apiAction('equipe_ajout', JSON.stringify({ email, prenom: $('#eq-pre').value, nom: $('#eq-nom').value, metier: role === 'AS' ? 'AS' : 'IADE', role: role === 'cadre' ? 'cadre' : 'iade', tel }));
+    try{ const r = await apiAction('equipe_ajout', JSON.stringify({ email, prenom: $('#eq-pre').value, nom: $('#eq-nom').value, metier: role === 'AS' ? 'AS' : 'IADE', role: role === 'cadre' ? 'cadre' : 'iade', tel, ini }));
       if(role === 'cadre') await apiAction('equipe_acces', JSON.stringify({ email, quoi: 'role', role: 'cadre' })).catch(() => {});
       if(mid === 'oui') await apiAction('equipe_acces', JSON.stringify({ email, quoi: 'midline', oui: true })).catch(() => {});
       await dialogue(r.deja ? 'Cette personne était déjà dans la liste : son accès est rétabli.' : r.mail ? 'Ajouté(e). La procédure d\'inscription vient de lui être envoyée par mail (' + email + '). Pense à lui dire de regarder aussi ses spams.' : 'Ajouté(e). Envoie-lui maintenant l\'adresse portail-iade.github.io : se connecter avec Google, puis ajouter le portail à l\'écran d\'accueil.');
@@ -2238,11 +2241,12 @@ async function vueEquipe(C){
 }
 function eqChoix(id, b){ document.querySelectorAll('#' + id + ' button').forEach(x => x.classList.toggle('on', x === b)); }
 // 23/12/2026 : corriger l'adresse mail, le prénom ou le nom (ex. adresse mal tapée) ; option : renvoyer le mail d'inscription
-function eqModifier(email, prenom, nom){
+function eqModifier(email, prenom, nom, ini){
   const f = document.createElement('div'); f.className = 'dlg-fond';
   f.innerHTML = `<div class="dlg" role="dialog" aria-modal="true"><p><b>✏️ Modifier</b></p>
     <input id="mo-mail" type="email" value="${esc(email)}" autocomplete="off" style="font-size:16px;width:100%;margin:6px 0">
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input id="mo-pre" type="text" value="${esc(prenom)}" placeholder="Prénom" style="font-size:16px"><input id="mo-nom" type="text" value="${esc(nom)}" placeholder="Nom" style="font-size:16px"></div>
+    <input id="mo-ini" type="text" value="${esc(ini || '')}" placeholder="Initiales (ex. PAF)" maxlength="4" autocomplete="off" style="font-size:16px;width:100%;margin-top:8px;text-transform:uppercase">
     <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:15px"><input id="mo-env" type="checkbox" checked style="width:20px;height:20px"> Si l'adresse change : renvoyer le mail d'inscription</label>
     <div class="seg" id="mo-tel" style="margin-top:6px"><button type="button" data-v="iphone" onclick="eqChoix('mo-tel',this)">iPhone</button><button type="button" data-v="android" onclick="eqChoix('mo-tel',this)">Android</button></div>
     <div class="dlg-bt"><button class="non">Annuler</button><button class="oui">Enregistrer</button></div></div>`;
@@ -2250,11 +2254,12 @@ function eqModifier(email, prenom, nom){
   f.querySelector('.non').onclick = () => f.remove();
   f.querySelector('.oui').onclick = async () => {
     const nouvel = $('#mo-mail').value.trim().toLowerCase(), change = nouvel !== email, renvoyer = change && $('#mo-env').checked, tel = ($('#mo-tel .on') || {}).dataset?.v || '';
-    const prenom2 = $('#mo-pre').value, nom2 = $('#mo-nom').value;
+    const prenom2 = $('#mo-pre').value, nom2 = $('#mo-nom').value, ini2 = $('#mo-ini').value.trim().toUpperCase();
+    if(ini2 && !/^[A-Z]{2,4}$/.test(ini2)) return dialogue('Initiales : 2 à 4 lettres, sans accent ni espace.');
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nouvel)) return dialogue('Adresse mail invalide.');
     if(renvoyer && !tel) return dialogue('Choisis le téléphone (iPhone ou Android) pour le mail d\'inscription.');
     f.remove();
-    try{ const r = await apiAction('equipe_acces', JSON.stringify({ email, quoi: 'modifier', nouvel, prenom: prenom2, nom: nom2, renvoyer, tel }));
+    try{ const r = await apiAction('equipe_acces', JSON.stringify({ email, quoi: 'modifier', nouvel, prenom: prenom2, nom: nom2, ini: ini2, renvoyer, tel }));
       await dialogue(change ? (r.mail ? 'Adresse corrigée. Le mail d\'inscription a été renvoyé à ' + nouvel + '.' : 'Adresse corrigée.') : 'Modifié.');
       vueEquipe($('#contenu')); }
     catch(e){ dialogue(e.message === 'requete' ? 'Bientôt disponible : mise à jour du serveur en attente.' : e.message); }
