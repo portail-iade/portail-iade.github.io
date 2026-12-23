@@ -843,7 +843,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-23-267';
+const VERSION = '2026-12-23-268';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -1223,11 +1223,11 @@ async function accueilRendu(C, garde){
     ${moi && moi.midline ? '<div id="carte-midlines"></div>' : ''}
     <h2>À venir <small style="font-size:13px;font-weight:500;color:var(--doux);text-transform:none;letter-spacing:0">(Dates prévisionnelles)</small></h2>
     <div class="bientot">
+      <div style="grid-column:1/-1"><div class="bt-date">Date à définir</div><span style="--c:var(--sarcelle)">${ico('cal')}<span style="display:block;padding:0;border:0;opacity:1"><b style="display:block">Gestion autonome</b><small>Désidératas, astreintes et planning</small></span></span></div>
       <div style="grid-column:1/-1"><div class="bt-date">Janvier 2027</div><span style="--c:var(--bleu)">${ico('info')}<span style="display:block;padding:0;border:0;opacity:1"><b style="display:block">PTAH</b><small>Mode d'emploi</small></span></span></div>
       <div style="grid-column:1/-1"><div class="bt-date">Mars 2027</div><span style="--c:var(--ambre)">${ico('calc')}<span style="display:block;padding:0;border:0;opacity:1"><b style="display:block">Vérifie ton salaire</b><small>En fonction de tes gardes et astreintes</small></span></span></div>
       <div style="grid-column:1/-1"><div class="bt-date">01/09/2027</div><span style="--c:var(--vert)">${ico('cal')}<b>Vacances 2028</b></span></div>
       <div style="grid-column:1/-1"><div class="bt-date">01/11/2027</div><span style="--c:var(--violet)">${ico('cal')}<b>Nuits 2028</b></span></div>
-      <div style="grid-column:1/-1"><div class="bt-date">Date à définir</div><span style="--c:var(--sarcelle)">${ico('cal')}<span style="display:block;padding:0;border:0;opacity:1"><b style="display:block">Gestion autonome</b><small>Désidératas, astreintes et planning</small></span></span></div>
     </div>
     <a href="#guide" style="display:flex;align-items:center;justify-content:center;gap:6px;margin:18px 0 6px;color:var(--doux);font-size:13.5px;text-decoration:none">${ico('info','gd-i')}<span>Mode d'emploi du portail</span></a>
     <div class="version-pied">Version ${VERSION.split('-').pop()} · ${VERSION.slice(8,10)}/${VERSION.slice(5,7)}/${VERSION.slice(0,4)}</div>
