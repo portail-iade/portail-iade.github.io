@@ -841,7 +841,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-22-257';
+const VERSION = '2026-12-23-258';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -1217,6 +1217,7 @@ async function accueilRendu(C, garde){
       <span style="--c:var(--vert)">${ico('cal')}<b>Vacances 2028</b></span>
       <span style="--c:var(--violet)">${ico('cal')}<b>Nuits 2028</b></span>
       <span style="--c:var(--ambre);grid-column:1/-1">${ico('calc')}<span style="display:block;padding:0;border:0;opacity:1"><b style="display:block">Vérifie ton salaire</b><small>En fonction de tes gardes et astreintes</small></span></span>
+      <span style="--c:var(--bleu);grid-column:1/-1">${ico('info')}<span style="display:block;padding:0;border:0;opacity:1"><b style="display:block">PTAH</b><small>Mode d'emploi</small></span></span>
     </div>
     <a href="#guide" style="display:flex;align-items:center;justify-content:center;gap:6px;margin:18px 0 6px;color:var(--doux);font-size:13.5px;text-decoration:none">${ico('info','gd-i')}<span>Mode d'emploi du portail</span></a>
     <div class="version-pied">Version ${VERSION.split('-').pop()} · ${VERSION.slice(8,10)}/${VERSION.slice(5,7)}/${VERSION.slice(0,4)}</div>
@@ -1908,7 +1909,7 @@ const ADMIN = [
   <li><b>Validation par un médecin anesthésiste</b> : page Arrêt cardiaque (brouillon ERC 2021 / SFAR ; patient intubé : massage continu + 10 insufflations/min ; 3 chocs d'affilée au bloc ?) et page Calcul des doses.</li>
   <li><b>Aides-soignants</b> : à chaque inscription, toucher « Aide-soignant(e) » dans Gérer l'équipe (sinon il voit la bourse des IADE).</li>
   <li><b>Recommandations SFAR</b> : une page de la SFAR (actualisation GIHP sur les AOD) est illisible chaque matin ; l'ancienne version reste présente.</li>
-  <li><b>À venir</b> : congés 2027, nuits 2028, « Vérifie ton salaire » (règles de paie à recueillir).</li></ul>`],
+  <li><b>À venir</b> : congés 2027, nuits 2028, « Vérifie ton salaire » (règles de paie à recueillir), PTAH : mode d'emploi.</li></ul>`],
  ['--ambre', 'info', 'Questions à trancher ensemble', `
   <p>Sujets mis de côté, à décider entre administrateurs. Une fois tranché, le dire à l'administrateur principal (qui le fait faire par Claude).</p>
   <ul><li><b>Agenda automatique (abonnement)</b> (20/12/2026) : aujourd'hui, « Ajouter mes postes à mon agenda » demande 3 appuis à chaque nouveau planning. Possible : une adresse d'agenda personnelle, ajoutée <b>une seule fois</b> (depuis un ordinateur pour Google Agenda), puis les postes arrivent seuls. Contre : mise à jour du serveur, adresse secrète par personne (à garder pour soi), Google met jusqu'à quelques heures à se rafraîchir.</li>
