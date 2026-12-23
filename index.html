@@ -216,7 +216,7 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .liste-outils .tt small{color:var(--doux);font-size:13px}
 .liste-outils .chev{color:var(--doux)}
 .liste-outils .chev .ico{width:18px;height:18px}
-.hch{margin-top:10px}.hcd{background:rgba(255,179,0,.12);border:1px solid rgba(255,179,0,.5);border-radius:12px;padding:8px 10px;margin-bottom:8px;font-size:14px}.hcd .ech-seg{margin-top:6px}.hcd .lien{background:none;border:0;color:var(--accent,#4dd0e1);text-decoration:underline;font-size:14px}.hch small{display:block;font-size:12px;color:var(--doux);margin-bottom:4px}.hch .ech-seg button{font-size:14px}
+.hch{margin-top:10px}.mj .hch b{display:inline;font-size:inherit}.hcd{background:rgba(255,179,0,.12);border:1px solid rgba(255,179,0,.5);border-radius:12px;padding:8px 10px;margin-bottom:8px;font-size:14px}.hcd .ech-seg{margin-top:6px}.hcd .lien{background:none;border:0;color:var(--accent,#4dd0e1);text-decoration:underline;font-size:14px}.hch small{display:block;font-size:12px;color:var(--doux);margin-bottom:4px}.hch .ech-seg button{font-size:14px}
 .annonce-mini{display:flex;gap:12px;align-items:flex-start;background:var(--carte);border:1px solid var(--ligne);border-radius:18px;padding:13px 14px;margin-bottom:8px}
 .annonce-mini .pi{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:rgba(var(--ambre),.16);color:rgb(var(--ambre))}
 .annonce-mini .pi .ico{width:20px;height:20px}
@@ -844,7 +844,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-23-285';
+const VERSION = '2026-12-23-286';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -1358,7 +1358,7 @@ async function remplirHero(H0){
         <div class="hero-t">${bornes ? lbPoste : ''}
           <div class="gros2">${esc(quand)} : <span>${esc(prochain.tous.map(m=>libPoste(m)).join(' puis '))}</span></div>
           <div class="hr2">${horairesTexte(x) ? `<span>${esc(horairesTexte(x))}</span>` : ''}${x.decale && !long ? '' : `<span class="pastille ${long?'':'court'}">${long?'9h22':'7h22'}</span>`}</div>
-          ${choixHTML(x)}
+          ${choixHTML(x, true)}
         </div>
       </div>`;
     // 23/12/2026 (Laurent) : rappels du poste (kit CTS, commande pharmacie maternité et SSPI), reportés chaque jour jusqu'à « Fait »
@@ -2702,8 +2702,8 @@ const GUIDE = [
   <li><b>Ortho :</b> 1 ou 2 IADE en salle → 7h30 ; 3 → deux à 7h30 et un à 8h (à voir entre vous). <b>SSPI ortho</b> : toujours 9h → 18h12.</li>
   <li><b>ORL/OPH et endoscopies :</b> un IADE par site à 7h30, les autres à 8h (seul IADE → 7h30). <b>SSPI ORL</b> : 8h → 17h12 en case jaune, sinon 9h → 16h22. <b>Dans chaque bloc</b>, quand les 7h30 sont connus (2 en viscéral et en ortho, 1 en ORL et aux endoscopies), les autres sont à 8h ; et quand les 8h sont connus, les autres sont à 7h30.</li>
   <li><b>Maternité, cardio, interventionnel :</b> 7h30. <b>RI et Midline :</b> 8h.</li>
-  <li><b>Horaires au choix :</b> en SSPI viscérale (8h ou 12h) et dans les salles où l'heure n'est pas connue (7h30 ou 8h), la personne concernée touche son horaire sur « Mon poste aujourd'hui » ou sur sa carte dans le planning ; l'autre horaire revient automatiquement au collègue. Un administrateur ou la cadre peut aussi le faire.</li>
-  <li><b>Demander un horaire :</b> si l'horaire voulu est déjà pris par les collègues (ex. les deux 7h30 du viscéral), touche « 🙋 Demander le 7h30 ». Ils reçoivent une notification et répondent sur « Mon poste » : le premier qui accepte passe à 8h et tu passes à 7h30. Sans accord la veille à 18h, la demande s'efface et tu es prévenu.</li>
+  <li><b>Horaires au choix :</b> en SSPI viscérale (8h ou 12h) et dans les salles où l'heure n'est pas connue (7h30 ou 8h), la personne concernée touche son horaire dans « Ma semaine » (ou sur sa carte dans le planning) ; « Mon prochain poste » affiche l'horaire choisi ; l'autre horaire revient automatiquement au collègue. Un administrateur ou la cadre peut aussi le faire.</li>
+  <li><b>Demander un horaire :</b> si l'horaire voulu est déjà pris par les collègues (ex. les deux 7h30 du viscéral), touche « 🙋 Demander le 7h30 ». Ils reçoivent une notification et répondent sur « Mon prochain poste » : le premier qui accepte passe à 8h et tu passes à 7h30. Sans accord la veille à 18h, la demande s'efface et tu es prévenu.</li>
   <li><b>Qui fait 7h30 ?</b> Trois jours avant, si une place à 7h30 n'est pas encore attribuée dans une salle (viscéral, ortho, ORL, endoscopies), les IADE prévus sur ce site reçoivent une notification pour se mettre d'accord et choisir dans le portail.</li>
   <li><b>Rappels sur « Mon poste aujourd'hui » :</b> maternité « Vérifier kit de transfusion massive au CTS » (dès le 1er du mois) et « Commande pharmacie à faire » (dès le mardi) ; chaque SSPI « Commande pharmacie à faire » (dès le jeudi) ; maternité et chaque SSPI « Chariots d'urgence à vérifier » (dès le lundi). Le rappel revient chaque jour jusqu'à ce que quelqu'un du même poste touche « Fait ».</li>
   <li>Dans « L'équipe », la SSPI ortho et la SSPI ORL ont leur propre bloc sous leur salle, comme la SSPI BOV sous le viscéral ; les pastilles ne montrent que l'heure de début.</li></ul>`, 'Planning'],
@@ -3672,7 +3672,7 @@ const estRespMoi = () => !!moi && ['admin', 'cadre'].includes(String(moi.role).t
 // collègues (même poste, même jour) qui ont CHOISI cet horaire
 function tenants(x, h){ const pref = x.jour + '|' + x.choix.id + '|', CH = PL.hch || {};
   return Object.keys(CH).filter(c => c.startsWith(pref) && !c.endsWith('|' + x.initiales) && CH[c].d === h).map(c => c.slice(pref.length)); }
-function choixHTML(x){   // boutons « 8h → 17h12 | 12h → 21h12 » ; l'horaire en vigueur est allumé
+function choixHTML(x, seulDemande){   // seulDemande (carte « Mon prochain poste », 23/12/2026) : rien que la demande d'un collègue ; on choisit dans « Ma semaine » ; boutons « 8h → 17h12 | 12h → 21h12 » ; l'horaire en vigueur est allumé
   if(!peutChoisir(x)) return '';
   const cour = x.choix.sspi ? (String(x.horaire || '').match(/^\s*(\d{1,2}h)/) || [])[1] : x.debut;
   const k = [x.jour, x.choix.id, x.initiales].join('|'); CHX.set(k, x);
@@ -3682,6 +3682,7 @@ function choixHTML(x){   // boutons « 8h → 17h12 | 12h → 21h12 » ; l'horai
   if(dm && dm.cibles.includes(x.initiales) && !dm.refus.includes(x.initiales) && perso)
     haut = `<div class="hcd"><b>🙋 ${esc(dm.de)}</b> aimerait commencer à ${esc(dm.h)}. Peux-tu passer à ${esc(dm.autre)} ?<div class="ech-seg">`
       + `<button onclick="event.stopPropagation();repondreHoraire('${esc(k)}',1)">Je passe à ${esc(dm.autre)}</button><button onclick="event.stopPropagation();repondreHoraire('${esc(k)}',0)">Non</button></div></div>`;
+  if(seulDemande) return haut ? `<div class="hch" onclick="event.stopPropagation()">${haut}</div>` : '';
   else if(dm && dm.de === x.initiales)
     haut = `<div class="hcd">🙋 Demande envoyée à ${esc(dm.cibles.filter(c => !dm.refus.includes(c)).join(', '))} pour ${esc(dm.h)} — en attente <button class="lien" onclick="event.stopPropagation();repondreHoraire('${esc(k)}',-1)">Annuler</button></div>`;
   return `<div class="hch" onclick="event.stopPropagation()">${haut}<small>${x.choisi ? 'Horaire choisi' : cour ? 'Horaire déduit — tu peux le changer' : 'Choisis ton horaire'}</small><div class="ech-seg">`
@@ -3931,7 +3932,7 @@ async function vuePlanning(C, id){
       } else if(enRepos(p,j,ini)){ titre='Repos'; detail=''; sc='154,165,177'; }   // gris : plus confondu avec l'ortho (21/12/2026)
       else if(mj){ titre=mj.texte; detail=''; sc='255,179,0'; }
       else { titre='Repos'; detail=''; sc='154,165,177'; }   // rien sur sa ligne = repos (19/12/2026)
-      return `<div class="mj ${j===auj?'auj':''}" style="--sc:${sc}" onclick="PL.mode='jour';PL.idx=${ix};PL.jour='${j}';afficher()"><div class="tag"></div><div class="d"><small>${JS[d.getDay()]}</small><b>${d.getDate()}</b></div><div class="p"><b>${titre==='Repos'&&!mes.length?SOLEIL_MINI:''}${esc(titre)}</b>${horaire ? `<div class="mj-h">${esc(horaire)}</div>` : ''}<span>${esc(detail)}</span></div></div>`;
+      return `<div class="mj ${j===auj?'auj':''}" style="--sc:${sc}" onclick="PL.mode='jour';PL.idx=${ix};PL.jour='${j}';afficher()"><div class="tag"></div><div class="d"><small>${JS[d.getDay()]}</small><b>${d.getDate()}</b></div><div class="p"><b>${titre==='Repos'&&!mes.length?SOLEIL_MINI:''}${esc(titre)}</b>${horaire ? `<div class="mj-h">${esc(horaire)}</div>` : ''}<span>${esc(detail)}</span>${mes.length ? choixHTML(mes.find(m => m.choix) || {}) : ''}</div></div>`;
     };
     const sems = PL.liste.map((f, i) => ({ i, m: f.nom.match(/(\d{4}-\d\d-\d\d)_(\d{4}-\d\d-\d\d)/) })).filter(o => o.m && o.m[2] >= auj).sort((x, y) => x.m[1].localeCompare(y.m[1]));
     const ps = await Promise.all(sems.map(o => chargerSemaine(o.i).catch(() => null)));
