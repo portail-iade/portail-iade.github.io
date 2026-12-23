@@ -843,7 +843,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-23-271';
+const VERSION = '2026-12-23-272';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -2204,6 +2204,8 @@ async function vueEquipe(C){
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input id="eq-pre" type="text" placeholder="Prénom" style="font-size:17px"><input id="eq-nom" type="text" placeholder="Nom" style="font-size:17px"></div>
       <div class="lb" style="margin-top:12px">Rôle</div>
       <div class="seg" id="eq-role" style="margin-top:6px"><button type="button" data-v="AS" onclick="eqChoix('eq-role',this)">Aide-soignant(e)</button><button type="button" data-v="IADE" class="on" onclick="eqChoix('eq-role',this)">IADE</button><button type="button" data-v="cadre" onclick="eqChoix('eq-role',this)">Cadre</button></div>
+      <div class="lb" style="margin-top:12px">Téléphone (pour le mail d'inscription)</div>
+      <div class="seg" id="eq-tel" style="margin-top:6px"><button type="button" data-v="iphone" onclick="eqChoix('eq-tel',this)">iPhone</button><button type="button" data-v="android" onclick="eqChoix('eq-tel',this)">Android</button></div>
       <div class="lb" style="margin-top:12px">Pose de midline</div>
       <div class="seg" id="eq-mid" style="margin-top:6px"><button type="button" data-v="oui" onclick="eqChoix('eq-mid',this)">Oui</button><button type="button" data-v="non" class="on" onclick="eqChoix('eq-mid',this)">Non</button></div>
       <button class="bouton-plein" id="eq-ok" style="margin-top:10px">Ajouter</button></div>
@@ -2222,8 +2224,10 @@ async function vueEquipe(C){
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return dialogue('Adresse mail invalide.');
     if(!/@(gmail|googlemail)\.com$/.test(email) && !(await dialogue('Ce n\'est pas une adresse Gmail : la connexion ne marchera que si c\'est un compte Google. Ajouter quand même ?', true))) return;
     const b = $('#eq-ok'); b.disabled = true; b.textContent = 'Ajout…';
-    const role = $('#eq-role .on').dataset.v, mid = $('#eq-mid .on').dataset.v;   // 23/12/2026 : rôle et pose de midline en boutons
-    try{ const r = await apiAction('equipe_ajout', JSON.stringify({ email, prenom: $('#eq-pre').value, nom: $('#eq-nom').value, metier: role === 'AS' ? 'AS' : 'IADE', role: role === 'cadre' ? 'cadre' : 'iade' }));
+    const role = $('#eq-role .on').dataset.v, mid = $('#eq-mid .on').dataset.v;
+    const tel = ($('#eq-tel .on') || {}).dataset?.v || '';
+    if(!tel) return dialogue('Choisis le téléphone (iPhone ou Android) : le mail d\'inscription donnera la bonne procédure.');   // 23/12/2026 : rôle et pose de midline en boutons
+    try{ const r = await apiAction('equipe_ajout', JSON.stringify({ email, prenom: $('#eq-pre').value, nom: $('#eq-nom').value, metier: role === 'AS' ? 'AS' : 'IADE', role: role === 'cadre' ? 'cadre' : 'iade', tel }));
       if(role === 'cadre') await apiAction('equipe_acces', JSON.stringify({ email, quoi: 'role', role: 'cadre' })).catch(() => {});
       if(mid === 'oui') await apiAction('equipe_acces', JSON.stringify({ email, quoi: 'midline', oui: true })).catch(() => {});
       await dialogue(r.deja ? 'Cette personne était déjà dans la liste : son accès est rétabli.' : r.mail ? 'Ajouté(e). La procédure d\'inscription vient de lui être envoyée par mail (' + email + '). Pense à lui dire de regarder aussi ses spams.' : 'Ajouté(e). Envoie-lui maintenant l\'adresse portail-iade.github.io : se connecter avec Google, puis ajouter le portail à l\'écran d\'accueil.');
