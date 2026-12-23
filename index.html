@@ -216,7 +216,7 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .liste-outils .tt small{color:var(--doux);font-size:13px}
 .liste-outils .chev{color:var(--doux)}
 .liste-outils .chev .ico{width:18px;height:18px}
-.hch{margin-top:10px}.hch small{display:block;font-size:12px;color:var(--doux);margin-bottom:4px}.hch .ech-seg button{font-size:14px}
+.hch{margin-top:10px}.hcd{background:rgba(255,179,0,.12);border:1px solid rgba(255,179,0,.5);border-radius:12px;padding:8px 10px;margin-bottom:8px;font-size:14px}.hcd .ech-seg{margin-top:6px}.hcd .lien{background:none;border:0;color:var(--accent,#4dd0e1);text-decoration:underline;font-size:14px}.hch small{display:block;font-size:12px;color:var(--doux);margin-bottom:4px}.hch .ech-seg button{font-size:14px}
 .annonce-mini{display:flex;gap:12px;align-items:flex-start;background:var(--carte);border:1px solid var(--ligne);border-radius:18px;padding:13px 14px;margin-bottom:8px}
 .annonce-mini .pi{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:rgba(var(--ambre),.16);color:rgb(var(--ambre))}
 .annonce-mini .pi .ico{width:20px;height:20px}
@@ -844,7 +844,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-23-284';
+const VERSION = '2026-12-23-285';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -2703,6 +2703,7 @@ const GUIDE = [
   <li><b>ORL/OPH et endoscopies :</b> un IADE par site à 7h30, les autres à 8h (seul IADE → 7h30). <b>SSPI ORL</b> : 8h → 17h12 en case jaune, sinon 9h → 16h22. <b>Dans chaque bloc</b>, quand les 7h30 sont connus (2 en viscéral et en ortho, 1 en ORL et aux endoscopies), les autres sont à 8h ; et quand les 8h sont connus, les autres sont à 7h30.</li>
   <li><b>Maternité, cardio, interventionnel :</b> 7h30. <b>RI et Midline :</b> 8h.</li>
   <li><b>Horaires au choix :</b> en SSPI viscérale (8h ou 12h) et dans les salles où l'heure n'est pas connue (7h30 ou 8h), la personne concernée touche son horaire sur « Mon poste aujourd'hui » ou sur sa carte dans le planning ; l'autre horaire revient automatiquement au collègue. Un administrateur ou la cadre peut aussi le faire.</li>
+  <li><b>Demander un horaire :</b> si l'horaire voulu est déjà pris par les collègues (ex. les deux 7h30 du viscéral), touche « 🙋 Demander le 7h30 ». Ils reçoivent une notification et répondent sur « Mon poste » : le premier qui accepte passe à 8h et tu passes à 7h30. Sans accord la veille à 18h, la demande s'efface et tu es prévenu.</li>
   <li><b>Qui fait 7h30 ?</b> Trois jours avant, si une place à 7h30 n'est pas encore attribuée dans une salle (viscéral, ortho, ORL, endoscopies), les IADE prévus sur ce site reçoivent une notification pour se mettre d'accord et choisir dans le portail.</li>
   <li><b>Rappels sur « Mon poste aujourd'hui » :</b> maternité « Vérifier kit de transfusion massive au CTS » (dès le 1er du mois) et « Commande pharmacie à faire » (dès le mardi) ; chaque SSPI « Commande pharmacie à faire » (dès le jeudi) ; maternité et chaque SSPI « Chariots d'urgence à vérifier » (dès le lundi). Le rappel revient chaque jour jusqu'à ce que quelqu'un du même poste touche « Fait ».</li>
   <li>Dans « L'équipe », la SSPI ortho et la SSPI ORL ont leur propre bloc sous leur salle, comme la SSPI BOV sous le viscéral ; les pastilles ne montrent que l'heure de début.</li></ul>`, 'Planning'],
@@ -3666,12 +3667,44 @@ function groupeChoix(x){
 }
 function peutChoisir(x){ return !!(x && x.choix && moi && (x.initiales === moi.initiales || ['admin', 'cadre'].includes(String(moi.role).toLowerCase()))); }
 function libChoix(x, h){ const y = { ...x, horaire: x.choix.sspi ? (h === '8h' ? '8h-17h22' : '12h-21h22') : null, debut: x.choix.sspi ? null : h }; return horairesTexte(y) || h; }
+const quotaH = (g, h) => g.sspi ? (h === '8h' ? g.n : g.taille - g.n) : (h === '7h30' ? g.n : g.taille - g.n);
+const estRespMoi = () => !!moi && ['admin', 'cadre'].includes(String(moi.role).toLowerCase());
+// collègues (même poste, même jour) qui ont CHOISI cet horaire
+function tenants(x, h){ const pref = x.jour + '|' + x.choix.id + '|', CH = PL.hch || {};
+  return Object.keys(CH).filter(c => c.startsWith(pref) && !c.endsWith('|' + x.initiales) && CH[c].d === h).map(c => c.slice(pref.length)); }
 function choixHTML(x){   // boutons « 8h → 17h12 | 12h → 21h12 » ; l'horaire en vigueur est allumé
   if(!peutChoisir(x)) return '';
   const cour = x.choix.sspi ? (String(x.horaire || '').match(/^\s*(\d{1,2}h)/) || [])[1] : x.debut;
   const k = [x.jour, x.choix.id, x.initiales].join('|'); CHX.set(k, x);
-  return `<div class="hch" onclick="event.stopPropagation()"><small>${x.choisi ? 'Horaire choisi' : cour ? 'Horaire déduit — tu peux le changer' : 'Choisis ton horaire'}</small><div class="ech-seg">`
-    + x.choix.opts.map(h => `<button class="${cour === h ? 'on' : ''}" onclick="event.stopPropagation();choisirHoraire('${esc(k)}','${h}')">${esc(libChoix(x, h))}</button>`).join('') + '</div></div>';
+  const dm = (PL.hchd || {})[x.jour + '|' + x.choix.id], perso = x.initiales === moi.initiales;
+  let haut = '';
+  // 23/12/2026 : demande d'horaire en cours
+  if(dm && dm.cibles.includes(x.initiales) && !dm.refus.includes(x.initiales) && perso)
+    haut = `<div class="hcd"><b>🙋 ${esc(dm.de)}</b> aimerait commencer à ${esc(dm.h)}. Peux-tu passer à ${esc(dm.autre)} ?<div class="ech-seg">`
+      + `<button onclick="event.stopPropagation();repondreHoraire('${esc(k)}',1)">Je passe à ${esc(dm.autre)}</button><button onclick="event.stopPropagation();repondreHoraire('${esc(k)}',0)">Non</button></div></div>`;
+  else if(dm && dm.de === x.initiales)
+    haut = `<div class="hcd">🙋 Demande envoyée à ${esc(dm.cibles.filter(c => !dm.refus.includes(c)).join(', '))} pour ${esc(dm.h)} — en attente <button class="lien" onclick="event.stopPropagation();repondreHoraire('${esc(k)}',-1)">Annuler</button></div>`;
+  return `<div class="hch" onclick="event.stopPropagation()">${haut}<small>${x.choisi ? 'Horaire choisi' : cour ? 'Horaire déduit — tu peux le changer' : 'Choisis ton horaire'}</small><div class="ech-seg">`
+    + x.choix.opts.map(h => {
+      const plein = h !== cour && !estRespMoi() && x.choix.taille && tenants(x, h).length >= quotaH(x.choix, h);
+      return plein ? `<button onclick="event.stopPropagation();demanderHoraire('${esc(k)}','${h}')">🙋 Demander le ${h}</button>`
+        : `<button class="${cour === h ? 'on' : ''}" onclick="event.stopPropagation();choisirHoraire('${esc(k)}','${h}')">${esc(libChoix(x, h))}</button>`; }).join('') + '</div></div>';
+}
+function majHch(r){ if(r.choix) PL.hch = r.choix; if(r.demandes) PL.hchd = r.demandes;
+  delete cacheMem['horaires_choix|']; try{ localStorage.removeItem('api_horaires_choix|'); }catch(e){}
+  fermerFeuille && document.querySelector('.feuille-fond') && fermerFeuille(); afficher(); }
+async function demanderHoraire(k, h){
+  const x = CHX.get(k); if(!x) return;
+  const autre = x.choix.opts.find(o => o !== h), cibles = tenants(x, h);
+  if(!await dialogue(`${cibles.join(' et ')} ${cibles.length > 1 ? 'ont' : 'a'} déjà choisi ${h}. Leur demander si l'un peut passer à ${autre} ?`, true)) return;
+  try{ majHch(await apiAction('horaire_demander', JSON.stringify({ date: x.jour, grp: x.choix.id, h, autre, cibles })));
+    dialogue('Demande envoyée. Tu seras prévenu dès qu’ils répondent.'); }
+  catch(e){ dialogue(e.message === 'action' ? 'Bientôt disponible : mise à jour du serveur en attente.' : e.message); }
+}
+async function repondreHoraire(k, oui){
+  const x = CHX.get(k); if(!x) return;
+  try{ majHch(await apiAction('horaire_repondre', JSON.stringify({ date: x.jour, grp: x.choix.id, oui: oui === 1, annuler: oui === -1 }))); }
+  catch(e){ dialogue(e.message === 'action' ? 'Bientôt disponible : mise à jour du serveur en attente.' : e.message); }
 }
 const CHX = new Map();
 async function choisirHoraire(k, h){
@@ -4067,7 +4100,7 @@ async function initListe(){
   if(!PL.initEnCours) PL.initEnCours = (async () => {
   const [ech, d, hch] = await Promise.all([api('echanges').catch(() => null), api('dossier', 'planning'), api('horaires_choix').catch(() => null)]);
   PL.ech = ech ? ech.lignes.filter(e => e.statut === 'accepté') : [];
-  PL.hch = hch && hch.choix || {};   // 23/12/2026 : horaires choisis (SSPI viscérale 8h/12h, salles 7h30/8h)
+  PL.hch = hch && hch.choix || {}; PL.hchd = hch && hch.demandes || {};   // 23/12/2026 : horaires choisis (SSPI viscérale 8h/12h, salles 7h30/8h)
   // seulement les semaines (« …_AAAA-MM-JJ_AAAA-MM-JJ.json ») : alertes-gestes.json n'est pas un planning (19/12/2026)
   const liste = d.fichiers.filter(f => /\d{4}-\d\d-\d\d_\d{4}-\d\d-\d\d.*\.json$/i.test(f.nom)).sort((a,b) => b.nom.localeCompare(a.nom));
   liste.forEach(f => chargerFichierSemaine(f).catch(() => {}));   // toutes les semaines en même temps
