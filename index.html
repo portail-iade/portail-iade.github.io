@@ -843,7 +843,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-23-277';
+const VERSION = '2026-12-23-278';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -2685,7 +2685,7 @@ const GUIDE = [
   <li><b>Ortho :</b> 1 ou 2 IADE en salle → 7h30 ; 3 → deux à 7h30 et un à 8h (à voir entre vous). <b>SSPI ortho</b> : toujours 9h → 18h12.</li>
   <li><b>ORL/OPH et endoscopies :</b> un IADE par site à 7h30, les autres à 8h (seul IADE → 7h30). <b>SSPI ORL</b> : 8h → 17h12 en case jaune, sinon 9h → 16h22. <b>Dans chaque bloc</b>, quand les 7h30 sont connus (2 en viscéral et en ortho, 1 en ORL et aux endoscopies), les autres sont à 8h ; et quand les 8h sont connus, les autres sont à 7h30.</li>
   <li><b>Maternité, cardio, interventionnel :</b> 7h30. <b>RI et Midline :</b> 8h.</li>
-  <li><b>Rappels sur « Mon poste aujourd'hui » :</b> maternité « Vérifier kit de transfusion massive au CTS » (dès le 1er du mois) et « Commande pharmacie à faire » (dès le mardi) ; chaque SSPI « Commande pharmacie à faire » (dès le jeudi). Le rappel revient chaque jour jusqu'à ce que quelqu'un du même poste touche « Fait ».</li>
+  <li><b>Rappels sur « Mon poste aujourd'hui » :</b> maternité « Vérifier kit de transfusion massive au CTS » (dès le 1er du mois) et « Commande pharmacie à faire » (dès le mardi) ; chaque SSPI « Commande pharmacie à faire » (dès le jeudi) ; maternité et chaque SSPI « Chariots d'urgence à vérifier » (dès le lundi). Le rappel revient chaque jour jusqu'à ce que quelqu'un du même poste touche « Fait ».</li>
   <li>Dans « L'équipe », la SSPI ortho et la SSPI ORL ont leur propre bloc sous leur salle, comme la SSPI BOV sous le viscéral ; les pastilles ne montrent que l'heure de début.</li></ul>`, 'Planning'],
  ['--bleu', 'note', 'Désidératas, astreintes et mon compteur', `
   <p><b>Planning → onglet « Mon suivi »</b>.</p>
@@ -3010,10 +3010,11 @@ function rappelsDuPoste(tous){
     if(/mater/i.test(m.sect)){
       aj('kit_cts', iso(new Date()).slice(0, 7), '🩸', 'Vérifier kit de transfusion massive au CTS');
       aj('pharma_mater', depuisJour(2), '💊', 'Commande pharmacie à faire');
+      aj('chariot_mater', depuisJour(1), '🚑', 'Chariots d\'urgence à vérifier');
     }
     const ss = /sspi/i.test(m.sect) || estSspiBloc(m);
     if(ss){ const q = /visc|bov/i.test(m.sect) ? 'visc' : /ortho/i.test(m.sect) ? 'ortho' : /orl|oph/i.test(m.sect) ? 'orl' : 'autre';
-      aj('pharma_sspi_' + q, depuisJour(4), '💊', 'Commande pharmacie à faire'); }
+      aj('pharma_sspi_' + q, depuisJour(4), '💊', 'Commande pharmacie à faire'); aj('chariot_sspi_' + q, depuisJour(1), '🚑', 'Chariots d\'urgence à vérifier'); }
   }
   return r;
 }
