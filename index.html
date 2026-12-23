@@ -843,7 +843,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-23-275';
+const VERSION = '2026-12-23-276';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -1359,8 +1359,8 @@ async function remplirHero(H0){
           <div class="hr2">${horairesTexte(x) ? `<span>${esc(horairesTexte(x))}</span>` : ''}${x.decale && !long ? '' : `<span class="pastille ${long?'':'court'}">${long?'9h22':'7h22'}</span>`}</div>
         </div>
       </div>`;
-    // 23/12/2026 (Laurent) : maternité → « Vérifier kit de transfusion massive au CTS » chaque mois, reporté chaque jour jusqu'à « Fait »
-    if(prochain.j === auj && prochain.tous.some(m => /mater/i.test(m.sect) && !m.decale)){ H.insertAdjacentHTML('beforeend', '<div id="kit-cts"></div>'); majKitCts(); }
+    // 23/12/2026 (Laurent) : rappels du poste (kit CTS, commande pharmacie, chariot d'urgence SSPI), reportés chaque jour jusqu'à « Fait »
+    if(prochain.j === auj){ const rp = rappelsDuPoste(prochain.tous); if(rp.length){ H.insertAdjacentHTML('beforeend', '<div id="rappels"></div>'); majRappels(rp); } }
     if(bornes) requestAnimationFrame(() => requestAnimationFrame(majSeringue));
   }catch(e){ H.innerHTML = '<div class="lb">Mon planning</div><div class="gros" style="font-size:22px">Ouvrir</div>'; }
 }
@@ -2685,7 +2685,7 @@ const GUIDE = [
   <li><b>Ortho :</b> 1 ou 2 IADE en salle → 7h30 ; 3 → deux à 7h30 et un à 8h (à voir entre vous). <b>SSPI ortho</b> : toujours 9h → 18h12.</li>
   <li><b>ORL/OPH et endoscopies :</b> un IADE par site à 7h30, les autres à 8h (seul IADE → 7h30). <b>SSPI ORL</b> : 8h → 17h12 en case jaune, sinon 9h → 16h22. <b>Dans chaque bloc</b>, quand les 7h30 sont connus (2 en viscéral et en ortho, 1 en ORL et aux endoscopies), les autres sont à 8h ; et quand les 8h sont connus, les autres sont à 7h30.</li>
   <li><b>Maternité, cardio, interventionnel :</b> 7h30. <b>RI et Midline :</b> 8h.</li>
-  <li><b>Maternité :</b> à partir du 1er de chaque mois, « Vérifier kit de transfusion massive au CTS » s'affiche sur « Mon poste aujourd'hui », chaque jour, jusqu'à ce qu'un IADE de maternité touche « Fait ».</li>
+  <li><b>Rappels sur « Mon poste aujourd'hui » :</b> maternité « Vérifier kit de transfusion massive au CTS » (dès le 1er du mois) et « Commande pharmacie à faire » (dès le mardi) ; chaque SSPI « Vérifier le chariot d'urgence » (dès le jeudi). Le rappel revient chaque jour jusqu'à ce que quelqu'un du même poste touche « Fait ».</li>
   <li>Dans « L'équipe », la SSPI ortho et la SSPI ORL ont leur propre bloc sous leur salle, comme la SSPI BOV sous le viscéral ; les pastilles ne montrent que l'heure de début.</li></ul>`, 'Planning'],
  ['--bleu', 'note', 'Désidératas, astreintes et mon compteur', `
   <p><b>Planning → onglet « Mon suivi »</b>.</p>
@@ -3000,18 +3000,38 @@ if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('messa
 
 // ===== Demandes de midline / VVP (23/12/2026) : seulement pour ceux qui posent les midlines =====
 // Lues dans Signal (nom du patient en initiales), notifiées pendant le poste ; « Je m'en occupe » arrête les notifications des autres.
-async function majKitCts(){
-  const el = $('#kit-cts'); if(!el) return;
-  try{ delete cacheMem['kit_cts|']; const r = await api('kit_cts'); if(r.fait) return el.remove();
-    el.innerHTML = `<div style="display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border-radius:14px;background:rgba(239,83,80,.14);border:1px solid rgba(239,83,80,.6)">
-      <span style="font-size:20px">🩸</span><b style="flex:1;font-size:15px;line-height:1.3">Vérifier kit de transfusion massive au CTS</b>
-      <button onclick="kitCtsFait(this)" style="border:0;border-radius:10px;padding:9px 14px;font-weight:700;font-size:15px;background:rgb(102,187,106);color:#fff">Fait</button></div>`;
+// 23/12/2026 (Laurent) : rappels sur « Mon poste aujourd'hui ». Chaque rappel démarre à sa date (1er du mois, mardi, jeudi)
+// et revient chaque jour, chez tous ceux du même poste, jusqu'à ce que l'un d'eux touche « Fait » (mémorisé sur le serveur).
+function depuisJour(js){ const d = new Date(); d.setDate(d.getDate() - ((d.getDay() - js + 7) % 7)); return iso(d); }   // dernier mardi (2) / jeudi (4), aujourd'hui compris
+function rappelsDuPoste(tous){
+  const r = [], vu = new Set(), aj = (id, per, ico, txt) => { if(!vu.has(id)){ vu.add(id); r.push({ cle: id + '_' + per, ico, txt }); } };
+  for(const m of tous){
+    if(m.decale || m.role === 'AS') continue;
+    if(/mater/i.test(m.sect)){
+      aj('kit_cts', iso(new Date()).slice(0, 7), '🩸', 'Vérifier kit de transfusion massive au CTS');
+      aj('pharma_mater', depuisJour(2), '💊', 'Commande pharmacie à faire');
+    }
+    const ss = /sspi/i.test(m.sect) || estSspiBloc(m);
+    if(ss){ const q = /visc|bov/i.test(m.sect) ? 'visc' : /ortho/i.test(m.sect) ? 'ortho' : /orl|oph/i.test(m.sect) ? 'orl' : 'autre';
+      aj('chariot_sspi_' + q, depuisJour(4), '🚑', 'Vérifier le chariot d\'urgence'); }
+  }
+  return r;
+}
+async function majRappels(rp){
+  const el = $('#rappels'); if(!el) return;
+  try{ delete cacheMem['rappels|' + rp.map(x => x.cle).join(',')]; const e = (await api('rappels', rp.map(x => x.cle).join(','))).etat || {};
+    const l = rp.filter(x => !e[x.cle]); if(!l.length) return el.remove();
+    el.innerHTML = l.map(x => `<div data-c="${esc(x.cle)}" style="display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border-radius:14px;background:rgba(239,83,80,.14);border:1px solid rgba(239,83,80,.6)">
+      <span style="font-size:20px">${x.ico}</span><b style="flex:1;font-size:15px;line-height:1.3">${esc(x.txt)}</b>
+      <button onclick="rappelFait(this)" style="border:0;border-radius:10px;padding:9px 14px;font-weight:700;font-size:15px;background:rgb(102,187,106);color:#fff">Fait</button></div>`).join('');
   }catch(e){ el.remove(); }   // serveur pas encore à jour : rien n'est affiché
 }
-async function kitCtsFait(b){
-  if(!await dialogue('Le kit de transfusion massive du CTS a été vérifié ?\n\nLe rappel disparaît pour tous les IADE de maternité jusqu\'au 1er du mois prochain.', true)) return;
+async function rappelFait(b){
+  const cle = b.parentNode.dataset.c, txt = b.parentNode.querySelector('b').textContent;
+  if(!await dialogue(`« ${txt} » : c'est fait ?\n\nLe rappel disparaît pour tous ceux du même poste.`, true)) return;
   b.disabled = true; b.textContent = '…';
-  try{ const r = await apiAction('kit_cts_fait'); const f = r.fait || {}; $('#kit-cts').innerHTML = `<div style="margin-top:12px;font-size:14px;color:rgb(102,187,106)">✓ Kit vérifié${f.par ? ' par ' + esc(f.par) : ''}${f.quand ? ' le ' + esc(f.quand) : ''}</div>`; }
+  try{ const r = await apiAction('rappel_fait', cle), f = r.fait || {};
+    b.parentNode.outerHTML = `<div style="margin-top:10px;font-size:14px;color:rgb(102,187,106)">✓ ${esc(txt)}${f.par ? ' — ' + esc(f.par) : ''}${f.quand ? ', ' + esc(f.quand) : ''}</div>`; }
   catch(e){ b.disabled = false; b.textContent = 'Fait'; dialogue(e.message === 'action' ? 'Bientôt disponible : mise à jour du serveur en attente.' : e.message); }
 }
 async function majCarteMidlines(){
