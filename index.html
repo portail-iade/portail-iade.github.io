@@ -844,7 +844,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-23-282';
+const VERSION = '2026-12-23-283';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -3949,7 +3949,7 @@ async function vuePlanning(C, id){
     setTimeout(() => { const o = document.querySelector('#barre-jours .on'); if(o) o.scrollIntoView({ block:'nearest', inline:'center' }); }, 0);
     const j = PL.jour, tous = postesDuJour(p,j);
     const puce = x => { const s=[x.horaire ? String(x.horaire).split(/[-\/–]/)[0].trim().toLowerCase() : '', x.debut,   // début seulement, comme les autres cartes (19/12/2026)
-       x.notePerso ? x.note : '', x.echange ? '⇄ ' + x.echange : ''].filter(Boolean).join(' · '); return `<span class="pu ${x.role==='AS'?'as':''} ${estLong(x)?'jaune':''} ${x.surlignage==='bleu'?'pedia':''} ${x.initiales===ini?'moi':''} ${x.initiales===PL.vu?'vu':''}" onclick="${iadeClic(x, libPoste(x))}">${esc(x.initiales)}${s?`<small>${esc(s)}</small>`:''}</span>`; };
+       x.echange ? '⇄ ' + x.echange : ''].filter(Boolean).join(' · '); return `<span class="pu ${x.role==='AS'?'as':''} ${estLong(x)?'jaune':''} ${x.surlignage==='bleu'?'pedia':''} ${x.initiales===ini?'moi':''} ${x.initiales===PL.vu?'vu':''}" onclick="${iadeClic(x, libPoste(x))}">${esc(x.initiales)}${s?`<small>${esc(s)}</small>`:''}</span>`; };
     const mj=(p.mention_jour||[]).find(x=>x.date===j);
     let h = mj?`<div class="alerte-note">${esc(mj.texte)}</div>`:'';
     const dd = dloc(j), jj = String(dd.getDate()).padStart(2,'0')+'/'+String(dd.getMonth()+1).padStart(2,'0');
