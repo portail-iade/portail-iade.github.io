@@ -843,7 +843,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-23-269';
+const VERSION = '2026-12-23-270';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -1917,7 +1917,7 @@ const ADMIN = [
   <p>Points restés ouverts (audit du 22/12/2026) :</p>
   <ul><li><b>Rôle cadre</b> : personne n'a encore le rôle cadre, donc les heures supplémentaires ne peuvent pas être validées. Gérer l'équipe → ajouter la cadre avec son Gmail → « Rôle cadre ».</li>
   <li><b>Validation par un médecin anesthésiste</b> : page Arrêt cardiaque (brouillon ERC 2021 / SFAR ; patient intubé : massage continu + 10 insufflations/min ; 3 chocs d'affilée au bloc ?) et page Calcul des doses.</li>
-  <li><b>Ajouter un collègue</b> : choisir le <b>Rôle</b> (Aide-soignant(e), IADE ou Cadre) et <b>Poste de nuit</b> (oui / non) — un aide-soignant mal réglé verrait la bourse des IADE.</li>
+  <li><b>Ajouter un collègue</b> : choisir le <b>Rôle</b> (Aide-soignant(e), IADE ou Cadre) et <b>Pose de midline</b> (oui / non) — un aide-soignant mal réglé verrait la bourse des IADE.</li>
   <li><b>Recommandations SFAR</b> : une page de la SFAR (actualisation GIHP sur les AOD) est illisible chaque matin ; l'ancienne version reste présente.</li>
   <li><b>À venir</b> : congés 2027, nuits 2028, « Vérifie ton salaire » (règles de paie à recueillir), PTAH : mode d'emploi.</li></ul>`],
  ['--ambre', 'info', 'Questions à trancher ensemble', `
@@ -2204,15 +2204,15 @@ async function vueEquipe(C){
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input id="eq-pre" type="text" placeholder="Prénom" style="font-size:17px"><input id="eq-nom" type="text" placeholder="Nom" style="font-size:17px"></div>
       <div class="lb" style="margin-top:12px">Rôle</div>
       <div class="seg" id="eq-role" style="margin-top:6px"><button type="button" data-v="AS" onclick="eqChoix('eq-role',this)">Aide-soignant(e)</button><button type="button" data-v="IADE" class="on" onclick="eqChoix('eq-role',this)">IADE</button><button type="button" data-v="cadre" onclick="eqChoix('eq-role',this)">Cadre</button></div>
-      <div class="lb" style="margin-top:12px">Poste de nuit</div>
-      <div class="seg" id="eq-nuit" style="margin-top:6px"><button type="button" data-v="oui" onclick="eqChoix('eq-nuit',this)">Oui</button><button type="button" data-v="non" class="on" onclick="eqChoix('eq-nuit',this)">Non</button></div>
+      <div class="lb" style="margin-top:12px">Pose de midline</div>
+      <div class="seg" id="eq-mid" style="margin-top:6px"><button type="button" data-v="oui" onclick="eqChoix('eq-mid',this)">Oui</button><button type="button" data-v="non" class="on" onclick="eqChoix('eq-mid',this)">Non</button></div>
       <button class="bouton-plein" id="eq-ok" style="margin-top:10px">Ajouter</button></div>
     <div class="rub">${actifs} personne${actifs > 1 ? 's' : ''} avec accès</div>`
     + l.map(x => { const ec = !x.actif ? '154,165,177' : x.role === 'admin' ? '239,83,80' : '38,198,218', moiM = x.email === mm;
-      return `<div class="ech" style="--ec:${ec}${x.actif ? '' : ';opacity:.7'}"><div class="h"><b>${esc((x.prenom + ' ' + x.nom).trim() || x.email)}</b>${x.role === 'admin' ? '<span class="tag">admin</span>' : x.role === 'cadre' ? '<span class="tag">cadre</span>' : ''}${x.metier === 'AS' ? '<span class="tag">aide-soignant</span>' : ''}${x.nuit ? '<span class="tag">nuit</span>' : ''}${x.actif ? '' : '<span class="tag">accès coupé</span>'}</div>
+      return `<div class="ech" style="--ec:${ec}${x.actif ? '' : ';opacity:.7'}"><div class="h"><b>${esc((x.prenom + ' ' + x.nom).trim() || x.email)}</b>${x.role === 'admin' ? '<span class="tag">admin</span>' : x.role === 'cadre' ? '<span class="tag">cadre</span>' : ''}${x.metier === 'AS' ? '<span class="tag">aide-soignant</span>' : ''}${x.midline ? '<span class="tag">midline</span>' : ''}${x.actif ? '' : '<span class="tag">accès coupé</span>'}</div>
         <div class="n">${esc(x.email)}</div>
         <div class="n">${x.derniere ? 'Dernière utilisation : ' + dfr(x.derniere) : 'Jamais connecté(e)'}${x.coupe ? ' · téléphones déconnectés le ' + dfr(x.coupe) : ''}</div>
-        ${x.actif ? `<div class="a"><button style="background:none" onclick="eqMidline('${esc(x.email)}',${x.midline ? 'false' : 'true'})">${x.midline ? '💉 Pose les midlines ✓ (retirer)' : '💉 Pose les midlines'}</button><button style="background:none" onclick="eqNuit('${esc(x.email)}',${x.nuit ? 'false' : 'true'})">${x.nuit ? '🌙 Poste de nuit ✓ (retirer)' : '🌙 Poste de nuit'}</button></div>` : ''}
+        ${x.actif ? `<div class="a"><button style="background:none" onclick="eqMidline('${esc(x.email)}',${x.midline ? 'false' : 'true'})">${x.midline ? '💉 Pose les midlines ✓ (retirer)' : '💉 Pose les midlines'}</button></div>` : ''}
         ${moiM ? '' : `<div class="a">${x.actif
           ? `<button onclick="eqAction('${esc(x.email)}','couper')">Couper l'accès</button><button style="background:none" onclick="eqAction('${esc(x.email)}','deconnecter')">Déconnecter ses téléphones</button>${x.role === 'admin' ? '' : `<button style="background:none" onclick="eqRole('${esc(x.email)}','${x.role === 'cadre' ? 'iade' : 'cadre'}')">${x.role === 'cadre' ? 'Retirer le rôle cadre' : 'Rôle cadre'}</button>`}<button style="background:none" onclick="eqMetier('${esc(x.email)}','${x.metier === 'AS' ? 'IADE' : 'AS'}')">${x.metier === 'AS' ? 'Passer en IADE' : 'Aide-soignant(e)'}</button>`
           : `<button onclick="eqAction('${esc(x.email)}','retablir')">Rétablir l'accès</button>`}</div>`}</div>`; }).join('')
@@ -2222,19 +2222,16 @@ async function vueEquipe(C){
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return dialogue('Adresse mail invalide.');
     if(!/@(gmail|googlemail)\.com$/.test(email) && !(await dialogue('Ce n\'est pas une adresse Gmail : la connexion ne marchera que si c\'est un compte Google. Ajouter quand même ?', true))) return;
     const b = $('#eq-ok'); b.disabled = true; b.textContent = 'Ajout…';
-    const role = $('#eq-role .on').dataset.v, nuit = $('#eq-nuit .on').dataset.v;   // 23/12/2026 : rôle et poste de nuit en boutons
-    try{ const r = await apiAction('equipe_ajout', JSON.stringify({ email, prenom: $('#eq-pre').value, nom: $('#eq-nom').value, metier: role === 'AS' ? 'AS' : 'IADE', role: role === 'cadre' ? 'cadre' : 'iade', nuit }));
+    const role = $('#eq-role .on').dataset.v, mid = $('#eq-mid .on').dataset.v;   // 23/12/2026 : rôle et pose de midline en boutons
+    try{ const r = await apiAction('equipe_ajout', JSON.stringify({ email, prenom: $('#eq-pre').value, nom: $('#eq-nom').value, metier: role === 'AS' ? 'AS' : 'IADE', role: role === 'cadre' ? 'cadre' : 'iade' }));
       if(role === 'cadre') await apiAction('equipe_acces', JSON.stringify({ email, quoi: 'role', role: 'cadre' })).catch(() => {});
-      await apiAction('equipe_acces', JSON.stringify({ email, quoi: 'nuit', oui: nuit === 'oui' })).catch(() => {});
+      if(mid === 'oui') await apiAction('equipe_acces', JSON.stringify({ email, quoi: 'midline', oui: true })).catch(() => {});
       await dialogue(r.deja ? 'Cette personne était déjà dans la liste : son accès est rétabli.' : 'Ajouté(e). Envoie-lui maintenant l\'adresse portail-iade.github.io : se connecter avec Google, puis ajouter le portail à l\'écran d\'accueil.');
       vueEquipe(C); }
     catch(e){ dialogue(e.message); b.disabled = false; b.textContent = 'Ajouter'; }
   };
 }
 function eqChoix(id, b){ document.querySelectorAll('#' + id + ' button').forEach(x => x.classList.toggle('on', x === b)); }
-async function eqNuit(email, oui){   // 23/12/2026
-  try{ await apiAction('equipe_acces', JSON.stringify({ email, quoi: 'nuit', oui })); vueEquipe($('#contenu')); }catch(e){ dialogue(e.message === 'requete' ? 'Bientôt disponible : mise à jour du serveur en attente.' : e.message); }
-}
 async function eqMidline(email, oui){   // v261 : voit la carte « Midlines » et reçoit les demandes pendant ses postes
   if(!(await dialogue(oui ? `${email} pose les midlines ?\n\nIl ou elle verra la carte « Midlines » et recevra les demandes pendant ses postes.` : `${email} ne pose plus les midlines ?`, true))) return;
   try{ await apiAction('equipe_acces', JSON.stringify({ email, quoi: 'midline', oui })); if(email === String(moi.email).toLowerCase()){ moi.midline = oui; delete cacheMem['accueil|']; } vueEquipe($('#contenu')); }catch(e){ dialogue(e.message === 'requete' ? 'Bientôt disponible : mise à jour du serveur en attente.' : e.message); }
