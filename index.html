@@ -843,7 +843,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-23-270';
+const VERSION = '2026-12-23-271';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -2226,7 +2226,7 @@ async function vueEquipe(C){
     try{ const r = await apiAction('equipe_ajout', JSON.stringify({ email, prenom: $('#eq-pre').value, nom: $('#eq-nom').value, metier: role === 'AS' ? 'AS' : 'IADE', role: role === 'cadre' ? 'cadre' : 'iade' }));
       if(role === 'cadre') await apiAction('equipe_acces', JSON.stringify({ email, quoi: 'role', role: 'cadre' })).catch(() => {});
       if(mid === 'oui') await apiAction('equipe_acces', JSON.stringify({ email, quoi: 'midline', oui: true })).catch(() => {});
-      await dialogue(r.deja ? 'Cette personne était déjà dans la liste : son accès est rétabli.' : 'Ajouté(e). Envoie-lui maintenant l\'adresse portail-iade.github.io : se connecter avec Google, puis ajouter le portail à l\'écran d\'accueil.');
+      await dialogue(r.deja ? 'Cette personne était déjà dans la liste : son accès est rétabli.' : r.mail ? 'Ajouté(e). La procédure d\'inscription vient de lui être envoyée par mail (' + email + '). Pense à lui dire de regarder aussi ses spams.' : 'Ajouté(e). Envoie-lui maintenant l\'adresse portail-iade.github.io : se connecter avec Google, puis ajouter le portail à l\'écran d\'accueil.');
       vueEquipe(C); }
     catch(e){ dialogue(e.message); b.disabled = false; b.textContent = 'Ajouter'; }
   };
