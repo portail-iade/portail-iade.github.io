@@ -841,7 +841,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-23-259';
+const VERSION = '2026-12-23-260';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -2924,6 +2924,16 @@ async function notifActiver(){
     dialogue('🔔 Notifications activées. Une notification de test va arriver dans quelques secondes.');
   }catch(e){ dialogue(e.message === 'action' ? 'Bientôt disponible : mise à jour du serveur en attente.' : "Activation impossible pour l'instant (" + (e.message || e) + '). Réessaie plus tard.'); }
 }
+// première configuration (23/12/2026) : juste après « Qui es-tu ? », on propose une fois les notifications (le téléphone exige un toucher)
+function proposerNotif(){
+  if(!notifPossible() || Notification.permission !== 'default' || localStorage.getItem('notifJeton') || localStorage.getItem('notifPropose')) return;
+  localStorage.setItem('notifPropose', '1');
+  const f = document.createElement('div'); f.className = 'dlg-fond';
+  f.innerHTML = `<div class="dlg" role="dialog" aria-modal="true"><p><b>🔔 Recevoir les notifications ?</b><br><br>Tu seras prévenu si <b>ton</b> planning change, si quelqu'un répond à ton annonce ou si ton échange est accepté. Rien d'autre.</p><div class="dlg-bt"><button class="non">Plus tard</button><button class="oui">Activer</button></div></div>`;
+  f.querySelector('.non').onclick = () => f.remove();
+  f.querySelector('.oui').onclick = () => { f.remove(); notifActiver(); };
+  document.body.appendChild(f);
+}
 // à chaque ouverture : le jeton peut changer (Google le renouvelle) → on le renvoie s'il est différent
 async function notifRafraichir(){
   try{
@@ -3976,7 +3986,7 @@ function choisirInitiales(C, p){
   const l = toutesInitiales(p);
   // aides-soignants aussi (21/12/2026, Laurent) : initiales AS du planning, à part
   const as = new Set(); semaineJours(p).forEach(j => postesDuJour(p,j).forEach(x => x.role==='AS' && x.initiales && !l.includes(x.initiales) && as.add(x.initiales)));
-  const puces = (t, sc) => `<div class="puces">${t.map(i=>`<span class="pu" style="--sc:${sc};min-width:64px;padding:10px" onclick="localStorage.setItem('pl_ini','${esc(i)}');sessionStorage.removeItem('ini_env');syncInitiales();afficher()">${esc(i)}</span>`).join('')}</div>`;
+  const puces = (t, sc) => `<div class="puces">${t.map(i=>`<span class="pu" style="--sc:${sc};min-width:64px;padding:10px" onclick="localStorage.setItem('pl_ini','${esc(i)}');sessionStorage.removeItem('ini_env');syncInitiales();afficher();setTimeout(proposerNotif,600)">${esc(i)}</span>`).join('')}</div>`;
   C.innerHTML = `<h1 style="font-size:22px">Qui es-tu ?</h1><div class="sous">Touche tes initiales telles qu'elles apparaissent sur le planning. Tu pourras les changer plus tard.</div><div class="lb" style="margin-top:10px">IADE</div>${puces(l,'38,198,218')}` + (as.size ? `<div class="lb" style="margin-top:14px">Aides-soignants</div>${puces([...as].sort(),'255,179,0')}` : '');
 }
 
