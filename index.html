@@ -844,7 +844,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-23-281';
+const VERSION = '2026-12-23-282';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -2533,11 +2533,26 @@ async function partagerTexte(titre, txt){
 const GN = { vue: 'venir', an: null, data: null };
 async function chargerGN(){
   if(GN.data) return GN.data;
-  try{ const r = await api('gn'); if(r && r.jours) return GN.data = r; }catch(e){ if(e.message !== 'action') throw e; }   // serveur v14 : filtré selon le rôle
+  const [g, ech] = await Promise.all([chargerGNBrut(), api('echanges').catch(() => null)]);
+  return GN.data = gnAvecEchanges(g, ech ? ech.lignes.filter(e => e.statut === 'accepté') : (PL.ech || []));
+}
+async function chargerGNBrut(){
+  try{ const r = await api('gn'); if(r && r.jours) return r; }catch(e){ if(e.message !== 'action') throw e; }   // serveur v14 : filtré selon le rôle
   const d = await api('dossier', 'planning'), f = (d.fichiers || []).find(x => x.nom === 'gardes-nuits.json');
-  if(!f) return GN.data = { jours: {}, sources: [] };
+  if(!f) return { jours: {}, sources: [] };
   const r = await api('fichier', f.id);
-  return GN.data = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(r.base64), c => c.charCodeAt(0))));
+  return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(r.base64), c => c.charCodeAt(0))));
+}
+// 23/12/2026 : échanges ACCEPTÉS de la bourse appliqués aussi aux gardes / nuits / astreintes à venir
+// (avant, seulement aux semaines publiées : l'astreinte de nuit du 10/01 cédée par OB à PAF restait au nom d'OB)
+function gnAvecEchanges(g, ech){
+  const J = JSON.parse(JSON.stringify(g.jours || {}));
+  for(const e of ech || []){ const v = J[e.date]; if(!v) continue;
+    const de = e.type === 'cherche' ? e.reprisIni : e.ini, vers = e.type === 'cherche' ? e.ini : e.reprisIni; if(!de || !vers) continue;
+    const p = String(e.poste || '').toLowerCase();
+    const col = /astreinte.*nuit|ast\.?\s*nuit/.test(p) ? ['AN'] : /astreinte.*jour|ast\.?\s*jour/.test(p) ? ['AJ'] : /garde/.test(p) ? ['G'] : /nuit/.test(p) ? ['N'] : Object.keys(v);
+    for(const c of col) if(Array.isArray(v[c])) v[c] = v[c].map(i => i === de ? vers : i); }
+  return { ...g, jours: J };
 }
 async function vueGN(C, quoi){
   if(!estResp()){ location.hash = 'planning'; return; }
@@ -3527,7 +3542,7 @@ async function rafraichirEchanges(force){
     const sig = JSON.stringify(l.map(e => [e.id, e.statut, (e.reponses||[]).length, e.reprisIni]));
     if(sig === echSig && !force) return;
     const premier = echSig === null; echSig = sig;
-    PL.ech = l.filter(e => e.statut === 'accepté');
+    PL.ech = l.filter(e => e.statut === 'accepté'); GN.data = null;   // gardes/nuits recalculées avec les échanges
     if(premier && !force) return;
     const v = (location.hash.slice(1) || 'accueil').split('/')[0];
     if(['accueil', 'planning', 'echanges'].includes(v)) afficher();
