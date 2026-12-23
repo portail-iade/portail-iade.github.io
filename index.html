@@ -843,7 +843,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-23-262';
+const VERSION = '2026-12-23-263';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -1221,7 +1221,7 @@ async function accueilRendu(C, garde){
     </div>` : ''}
     ${carteNotif()}
     ${moi && moi.midline ? '<div id="carte-midlines"></div>' : ''}
-    <h2>À venir <small style="font-size:13px;font-weight:500;color:var(--doux)">(dates prévisionnelles)</small></h2>
+    <h2>À venir <small style="font-size:13px;font-weight:500;color:var(--doux);text-transform:none;letter-spacing:0">(dates prévisionnelles)</small></h2>
     <div class="bientot">
       <div><div class="bt-date">01/09/2027</div><span style="--c:var(--vert)">${ico('cal')}<b>Vacances 2028</b></span></div>
       <div><div class="bt-date">01/11/2027</div><span style="--c:var(--violet)">${ico('cal')}<b>Nuits 2028</b></span></div>
