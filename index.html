@@ -841,7 +841,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-23-260';
+const VERSION = '2026-12-23-261';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -1118,6 +1118,7 @@ async function afficher(){
     if(vue === 'calculatrice') return vueCalculatrice(C);
     if(vue === 'planning-photo') return vuePlanningPhoto(C);
     if(vue === 'echanges') return await vueEchanges(C);
+    if(vue === 'midlines') return await vueMidlines(C);   // v261 : demandes de midline (seulement ceux qui les posent)
     if(vue === 'echange-nouveau') return await vueEchangeNouveau(C);
     if(vue === 'pharmaco') return await vuePharmaco(C, id);
     if(vue === 'carnet') return await vueCarnet(C, id);
@@ -1217,6 +1218,7 @@ async function accueilRendu(C, garde){
       ${outil('--rouge','photo','Photographier le planning','Envoyer une feuille','#planning-photo')}
     </div>` : ''}
     ${carteNotif()}
+    ${moi && moi.midline ? '<div id="carte-midlines"></div>' : ''}
     <h2>À venir</h2>
     <div class="bientot">
       <span style="--c:var(--vert)">${ico('cal')}<b>Vacances 2028</b></span>
@@ -1227,7 +1229,7 @@ async function accueilRendu(C, garde){
     <a href="#guide" style="display:flex;align-items:center;justify-content:center;gap:6px;margin:18px 0 6px;color:var(--doux);font-size:13.5px;text-decoration:none">${ico('info','gd-i')}<span>Mode d'emploi du portail</span></a>
     <div class="version-pied">Version ${VERSION.split('-').pop()} · ${VERSION.slice(8,10)}/${VERSION.slice(5,7)}/${VERSION.slice(0,4)}</div>
     <div class="avert-pied">Aide-mémoire entre collègues. Ni les auteurs des fiches, ni les administrateurs, ni les autres utilisateurs ne peuvent être tenus responsables d'une erreur. En cas de doute, les documents officiels de l'établissement font foi.</div>`;
-  majHorloge(); majPlNeuf(); if(moi && moi.role === 'admin') majQuestionsPlanning();
+  majHorloge(); majPlNeuf(); if(moi && moi.role === 'admin') majQuestionsPlanning(); majCarteMidlines();
   const pH = remplirHero(), pA = remplirAnnonces();
   if(garde) await Promise.all([pH, pA]); else pA.then(annonceEchanges);
 }
@@ -2204,6 +2206,7 @@ async function vueEquipe(C){
       return `<div class="ech" style="--ec:${ec}${x.actif ? '' : ';opacity:.7'}"><div class="h"><b>${esc((x.prenom + ' ' + x.nom).trim() || x.email)}</b>${x.role === 'admin' ? '<span class="tag">admin</span>' : x.role === 'cadre' ? '<span class="tag">cadre</span>' : ''}${x.metier === 'AS' ? '<span class="tag">aide-soignant</span>' : ''}${x.actif ? '' : '<span class="tag">accès coupé</span>'}</div>
         <div class="n">${esc(x.email)}</div>
         <div class="n">${x.derniere ? 'Dernière utilisation : ' + dfr(x.derniere) : 'Jamais connecté(e)'}${x.coupe ? ' · téléphones déconnectés le ' + dfr(x.coupe) : ''}</div>
+        ${x.actif ? `<div class="a"><button style="background:none" onclick="eqMidline('${esc(x.email)}',${x.midline ? 'false' : 'true'})">${x.midline ? '💉 Pose les midlines ✓ (retirer)' : '💉 Pose les midlines'}</button></div>` : ''}
         ${moiM ? '' : `<div class="a">${x.actif
           ? `<button onclick="eqAction('${esc(x.email)}','couper')">Couper l'accès</button><button style="background:none" onclick="eqAction('${esc(x.email)}','deconnecter')">Déconnecter ses téléphones</button>${x.role === 'admin' ? '' : `<button style="background:none" onclick="eqRole('${esc(x.email)}','${x.role === 'cadre' ? 'iade' : 'cadre'}')">${x.role === 'cadre' ? 'Retirer le rôle cadre' : 'Rôle cadre'}</button>`}<button style="background:none" onclick="eqMetier('${esc(x.email)}','${x.metier === 'AS' ? 'IADE' : 'AS'}')">${x.metier === 'AS' ? 'Passer en IADE' : 'Aide-soignant(e)'}</button>`
           : `<button onclick="eqAction('${esc(x.email)}','retablir')">Rétablir l'accès</button>`}</div>`}</div>`; }).join('')
@@ -2218,6 +2221,10 @@ async function vueEquipe(C){
       vueEquipe(C); }
     catch(e){ dialogue(e.message); b.disabled = false; b.textContent = 'Ajouter'; }
   };
+}
+async function eqMidline(email, oui){   // v261 : voit la carte « Midlines » et reçoit les demandes pendant ses postes
+  if(!(await dialogue(oui ? `${email} pose les midlines ?\n\nIl ou elle verra la carte « Midlines » et recevra les demandes pendant ses postes.` : `${email} ne pose plus les midlines ?`, true))) return;
+  try{ await apiAction('equipe_acces', JSON.stringify({ email, quoi: 'midline', oui })); if(email === String(moi.email).toLowerCase()){ moi.midline = oui; delete cacheMem['accueil|']; } vueEquipe($('#contenu')); }catch(e){ dialogue(e.message === 'requete' ? 'Bientôt disponible : mise à jour du serveur en attente.' : e.message); }
 }
 async function eqMetier(email, metier){   // v20 : la bourse aux échanges est séparée IADE / aides-soignants
   if(!(await dialogue(metier === 'AS' ? `${email} est aide-soignant(e) ?\n\nIl ou elle ne verra plus que la bourse aux échanges des aides-soignants.` : `Repasser ${email} en IADE ?\n\nIl ou elle verra la bourse aux échanges des IADE.`, true))) return;
@@ -2603,7 +2610,7 @@ const GUIDE = [
   <p><b>Je suis aide-soignant(e) : qu'est-ce qui change ?</b><br>Tu choisis tes initiales dans la rubrique « Aides-soignants », tu vois tes postes et la bourse aux échanges des aides-soignants uniquement.</p>
   <p><b>Que veulent dire « Vacances 2028 », « Nuits 2028 », « Vérifie ton salaire » ?</b><br>Ce sont des fonctions <b>à venir</b> : inscription aux congés et aux nuits, et vérification du bulletin de paie d'après tes gardes et astreintes. Elles ne sont pas encore actives.</p>
   <p><b>La page Arrêt cardiaque est-elle validée ?</b><br>Pas encore : c'est un brouillon d'après l'ERC 2021 et la SFAR, en cours de validation par un médecin anesthésiste (bandeau jaune en haut de la page).</p>
-  <p><b>Quelles notifications le portail envoie-t-il ?</b><br>Seulement si tu les as activées (carte « 🔔 Activer les notifications » sur l'accueil) : <b>ton planning a changé</b> (toi seul, et seulement si TES postes changent), <b>quelqu'un répond à ton annonce</b> de la bourse, <b>ton échange est accepté</b>. Pas de discussion ni de messages de groupe. Sur iPhone, il faut d'abord installer le portail sur l'écran d'accueil. Se déconnecter arrête les notifications sur ce téléphone.</p>
+  <p><b>Quelles notifications le portail envoie-t-il ?</b><br>Seulement si tu les as activées (carte « 🔔 Activer les notifications » sur l'accueil) : <b>ton planning a changé</b> (toi seul, et seulement si TES postes changent), <b>quelqu'un répond à ton annonce</b> de la bourse, <b>ton échange est accepté</b>. Pour ceux qui posent les midlines (case cochée par un administrateur dans Gérer l'équipe) : <b>💉 les demandes de midline/VVP</b> lues dans le groupe Signal (nom du patient en initiales), seulement pendant leur poste (30 min avant le début → fin) ; un jour de repos, rien : la demande attend le prochain poste. Elles sont aussi dans la carte « Midlines » de l'accueil, visible par eux seuls (« Je m'en occupe », « Faite », « Déjà faite par un autre collègue »). Pas de discussion ni de messages de groupe. Sur iPhone, il faut d'abord installer le portail sur l'écran d'accueil. Se déconnecter arrête les notifications sur ce téléphone.</p>
 <p><b>Qui est responsable en cas d'erreur dans le portail ?</b><br>Personne : le portail est un aide-mémoire entre collègues. Ni les auteurs des fiches, ni les administrateurs, ni les autres utilisateurs ne peuvent être tenus responsables d'une erreur. <b>En cas de doute, les documents officiels de l'établissement font foi.</b></p>
   <p><b>Une idée, une erreur ?</b><br>Participer → Axes d'amélioration · Portail IADE.</p>`, 'Démarrer'],
  ['--sarcelle', 'loupe', 'Rechercher dans tout le portail', `
@@ -2944,6 +2951,34 @@ async function notifRafraichir(){
 }
 setTimeout(notifRafraichir, 8000);
 if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if(e.data && e.data.lien) location.hash = e.data.lien; });
+
+// ===== Demandes de midline / VVP (23/12/2026) : seulement pour ceux qui posent les midlines =====
+// Lues dans Signal (nom du patient en initiales), notifiées pendant le poste ; « Je m'en occupe » arrête les notifications des autres.
+async function majCarteMidlines(){
+  const el = $('#carte-midlines'); if(!el || !moi || !moi.midline) return;
+  try{
+    delete cacheMem['midlines|'];
+    const l = (await api('midlines')).lignes, n = l.filter(x => x.statut === 'attente').length, mm = String(moi.email).toLowerCase(), mien = l.filter(x => x.statut === 'prise' && x.prisEmail === mm).length;
+    el.innerHTML = `<div class="annonce-mini" style="cursor:pointer;${n ? 'border:1px solid rgba(149,117,205,.75)' : ''}" onclick="location.hash='#midlines'"><span class="pi" style="background:rgba(149,117,205,.18);color:rgb(149,117,205)">💉</span><div style="flex:1"><b>Midlines</b><br><small class="doux">${n ? n + ' demande' + (n > 1 ? 's' : '') + ' en attente' : 'Aucune demande en attente'}${mien ? ' · ' + mien + ' prise' + (mien > 1 ? 's' : '') + ' par toi' : ''}</small></div>${n ? `<span style="align-self:center;min-width:28px;height:28px;padding:0 8px;border-radius:14px;display:grid;place-items:center;background:rgb(149,117,205);color:#fff;font-weight:700">${n}</span>` : ''}</div>`;
+  }catch(e){ el.innerHTML = ''; }
+}
+async function vueMidlines(C){
+  if(!moi.midline){ C.innerHTML = '<div class="vide">Réservé à ceux qui posent les midlines.</div>'; return; }
+  C.innerHTML = '<div class="vide">Chargement…</div>';
+  let l; try{ delete cacheMem['midlines|']; l = (await api('midlines')).lignes; }catch(e){ C.innerHTML = `<div class="msg">${e.message === 'action' ? 'Bientôt disponible : mise à jour du serveur en attente.' : esc(e.message)}</div>`; return; }
+  const mm = String(moi.email).toLowerCase(), h = t => { const d = new Date(String(t).replace(/^'/, '')); return isNaN(d) ? '' : d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: '2-digit' }) + ' ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); };
+  C.innerHTML = `<h1 style="font-size:22px">💉 Midlines</h1><div class="sous">Demandes lues dans le groupe Signal, nom du patient en initiales. Visible seulement par ceux qui posent les midlines ; effacées d'office après 4 jours.</div>`
+    + (l.length ? l.map(x => { const ec = x.statut === 'attente' ? '149,117,205' : '154,165,177', moiP = x.prisEmail === mm;
+      return `<div class="ech" style="--ec:${ec}"><div class="h"><b>${x.statut === 'attente' ? 'En attente' : moiP ? 'Prise par toi' : 'Prise par ' + esc(x.pris)}</b><span class="tag">${esc(h(x.recue))}</span></div>
+        <div class="n" style="font-size:16px;white-space:pre-wrap">${esc(x.texte)}</div>
+        <div class="a">${x.statut === 'attente' ? `<button onclick="midAction('midline_prendre','${esc(x.id)}')">Je m'en occupe</button>` : moiP ? `<button onclick="midAction('midline_faite','${esc(x.id)}')">Faite ✓</button><button style="background:none" onclick="midAction('midline_rendre','${esc(x.id)}')">Je ne peux plus</button>` : ''}${!moiP ? `<button style="background:none" onclick="midDejaFaite('${esc(x.id)}')">Déjà faite (par un autre collègue)</button>` : ''}</div></div>`; }).join('')
+      : '<div class="vide">Aucune demande en cours.</div>');
+}
+async function midDejaFaite(id){ if(await dialogue('Cette midline a déjà été posée par quelqu\'un d\'autre de l\'équipe ?\n\nLa demande disparaît pour tout le monde et plus personne n\'est prévenu.', true)) midAction('midline_faite', id); }
+async function midAction(action, id){
+  try{ await apiAction(action, id); }catch(e){ dialogue(e.message); }
+  vueMidlines($('#contenu'));
+}
 
 function dialogue(msg, question){
   return new Promise(ok => {
