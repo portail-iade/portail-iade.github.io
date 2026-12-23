@@ -841,7 +841,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-23-258';
+const VERSION = '2026-12-23-259';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -930,6 +930,10 @@ function initGoogle(){
   if(!(jeton && jetonValide(jeton))) google.accounts.id.prompt();
 }
 function deconnecter(msg, garderDonnees){
+  // v259 (23/12/2026) : à la déconnexion, ce téléphone ne reçoit plus les notifications de ce compte
+  if(!garderDonnees && localStorage.getItem('notifJeton')){ const nj = localStorage.getItem('notifJeton'); localStorage.removeItem('notifJeton');
+    if(jeton) apiReseau('notif_retirer', JSON.stringify({ jeton: nj })).catch(() => {});
+    try{ navigator.serviceWorker.ready.then(r => r.pushManager.getSubscription()).then(x => x && x.unsubscribe()).catch(() => {}); }catch(e){} }
   jeton=''; moi=null; sessionStorage.removeItem('jeton'); localStorage.removeItem('session');
   if(!garderDonnees){
     Object.keys(localStorage).filter(k => k.startsWith('page_') || k.startsWith('api_') || k.startsWith('ph_') || k.startsWith('cm_') || k.startsWith('ac_')).forEach(k => localStorage.removeItem(k));
@@ -1212,6 +1216,7 @@ async function accueilRendu(C, garde){
       ${outil('--rouge','cle','Administration','Équipe, accès, réglages','#admin')}
       ${outil('--rouge','photo','Photographier le planning','Envoyer une feuille','#planning-photo')}
     </div>` : ''}
+    ${carteNotif()}
     <h2>À venir</h2>
     <div class="bientot">
       <span style="--c:var(--vert)">${ico('cal')}<b>Vacances 2028</b></span>
@@ -2598,7 +2603,8 @@ const GUIDE = [
   <p><b>Je suis aide-soignant(e) : qu'est-ce qui change ?</b><br>Tu choisis tes initiales dans la rubrique « Aides-soignants », tu vois tes postes et la bourse aux échanges des aides-soignants uniquement.</p>
   <p><b>Que veulent dire « Vacances 2028 », « Nuits 2028 », « Vérifie ton salaire » ?</b><br>Ce sont des fonctions <b>à venir</b> : inscription aux congés et aux nuits, et vérification du bulletin de paie d'après tes gardes et astreintes. Elles ne sont pas encore actives.</p>
   <p><b>La page Arrêt cardiaque est-elle validée ?</b><br>Pas encore : c'est un brouillon d'après l'ERC 2021 et la SFAR, en cours de validation par un médecin anesthésiste (bandeau jaune en haut de la page).</p>
-  <p><b>Qui est responsable en cas d'erreur dans le portail ?</b><br>Personne : le portail est un aide-mémoire entre collègues. Ni les auteurs des fiches, ni les administrateurs, ni les autres utilisateurs ne peuvent être tenus responsables d'une erreur. <b>En cas de doute, les documents officiels de l'établissement font foi.</b></p>
+  <p><b>Quelles notifications le portail envoie-t-il ?</b><br>Seulement si tu les as activées (carte « 🔔 Activer les notifications » sur l'accueil) : <b>ton planning a changé</b> (toi seul, et seulement si TES postes changent), <b>quelqu'un répond à ton annonce</b> de la bourse, <b>ton échange est accepté</b>. Pas de discussion ni de messages de groupe. Sur iPhone, il faut d'abord installer le portail sur l'écran d'accueil. Se déconnecter arrête les notifications sur ce téléphone.</p>
+<p><b>Qui est responsable en cas d'erreur dans le portail ?</b><br>Personne : le portail est un aide-mémoire entre collègues. Ni les auteurs des fiches, ni les administrateurs, ni les autres utilisateurs ne peuvent être tenus responsables d'une erreur. <b>En cas de doute, les documents officiels de l'établissement font foi.</b></p>
   <p><b>Une idée, une erreur ?</b><br>Participer → Axes d'amélioration · Portail IADE.</p>`, 'Démarrer'],
  ['--sarcelle', 'loupe', 'Rechercher dans tout le portail', `
   <p>La <b>loupe</b> en haut à droite de l'accueil cherche partout à la fois : <b>outils</b>, <b>annuaire</b>, <b>médicaments du livret</b>, <b>carnet magique</b>, <b>ACAR</b>, <b>recommandations SFAR</b> et <b>protocoles</b>. Le micro permet de dicter.</p>
@@ -2885,6 +2891,50 @@ function vueGuide(C){
 }
 
 // Fenêtres de message du portail (20/12/2026) : à la place de celles du navigateur (« portail-iade.github.io indique »)
+// ===== Notifications sur le téléphone (Firebase, 23/12/2026) =====
+// Seulement : « ton planning a changé » (la personne concernée), réponse à ton annonce, échange accepté. Pas de discussion.
+const FB = { config: {"apiKey": "AIzaSyDq_YT-huBxiRJYKf-pYgGmsxr5nK4sVKw", "authDomain": "portail-iade-74a06.firebaseapp.com", "projectId": "portail-iade-74a06", "storageBucket": "portail-iade-74a06.firebasestorage.app", "messagingSenderId": "979772092798", "appId": "1:979772092798:web:5e8ae237539bce3954432f"}, vapid: 'BHBISKgwzXJI9EOQcbasgb6WEjfGt-dE5uK7xiLq1zM8NJ1OZGQEo9dddxc50ro7INZL4d1trKeZYNKg9_akDN0', v: 'https://www.gstatic.com/firebasejs/10.14.1/' };
+const notifPossible = () => 'Notification' in window && 'serviceWorker' in navigator && 'PushManager' in window;
+const estIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function chargerScript(u){ return new Promise((ok, ko) => { const x = document.createElement('script'); x.src = u; x.onload = ok; x.onerror = () => ko(new Error('chargement')); document.head.appendChild(x); }); }
+async function fbJeton(){
+  if(!window.firebase || !firebase.messaging){ await chargerScript(FB.v + 'firebase-app-compat.js'); await chargerScript(FB.v + 'firebase-messaging-compat.js'); }
+  if(!firebase.apps.length) firebase.initializeApp(FB.config);
+  const reg = await navigator.serviceWorker.ready;
+  return firebase.messaging().getToken({ vapidKey: FB.vapid, serviceWorkerRegistration: reg });
+}
+function carteNotif(){
+  if(!moi) return '';
+  if(!notifPossible()){
+    return estIOS() ? `<div class="annonce-mini"><span class="pi" style="background:rgba(66,165,245,.18);color:rgb(66,165,245)">${ico('info')}</span><div><b>Notifications sur iPhone</b><br><small class="doux">Installe d'abord le portail sur l'écran d'accueil (Partager → « Sur l'écran d'accueil »), puis ouvre-le depuis son icône.</small></div></div>` : '';
+  }
+  if(Notification.permission === 'granted' && localStorage.getItem('notifJeton')) return '';
+  if(Notification.permission === 'denied') return '';
+  return `<div class="annonce-mini" style="cursor:pointer" onclick="notifActiver()"><span class="pi" style="background:rgba(66,165,245,.18);color:rgb(66,165,245)">🔔</span><div><b>Activer les notifications</b><br><small class="doux">Pour être prévenu si ton planning change ou si on répond à ton annonce.</small></div></div>`;
+}
+async function notifActiver(){
+  try{
+    const p = await Notification.requestPermission();
+    if(p !== 'granted') return dialogue("Notifications non autorisées. Tu pourras les activer plus tard dans les réglages du téléphone (Applications → navigateur ou Portail → Notifications).");
+    const t = await fbJeton();
+    await apiAction('notif_jeton', JSON.stringify({ jeton: t, appareil: (navigator.userAgent.match(/\(([^;)]+)/) || [])[1] || '' }));
+    localStorage.setItem('notifJeton', t);
+    apiAction('notif_test').catch(() => {});
+    afficher();
+    dialogue('🔔 Notifications activées. Une notification de test va arriver dans quelques secondes.');
+  }catch(e){ dialogue(e.message === 'action' ? 'Bientôt disponible : mise à jour du serveur en attente.' : "Activation impossible pour l'instant (" + (e.message || e) + '). Réessaie plus tard.'); }
+}
+// à chaque ouverture : le jeton peut changer (Google le renouvelle) → on le renvoie s'il est différent
+async function notifRafraichir(){
+  try{
+    if(!moi || !notifPossible() || Notification.permission !== 'granted' || !localStorage.getItem('notifJeton')) return;
+    const t = await fbJeton();
+    if(t && t !== localStorage.getItem('notifJeton')){ await apiAction('notif_jeton', JSON.stringify({ jeton: t })); localStorage.setItem('notifJeton', t); }
+  }catch(e){}
+}
+setTimeout(notifRafraichir, 8000);
+if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if(e.data && e.data.lien) location.hash = e.data.lien; });
+
 function dialogue(msg, question){
   return new Promise(ok => {
     const f = document.createElement('div'); f.className = 'dlg-fond';
