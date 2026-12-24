@@ -963,7 +963,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-24-332';
+const VERSION = '2026-12-24-333';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -2628,7 +2628,7 @@ async function vueJournal(C){
   C.innerHTML = `<input type="search" id="jr-f" placeholder="Filtrer (nom, initiales, date, « Chronos »…)" value="${esc(JR.filtre)}" style="margin-bottom:10px">
     <div class="ms-liste" id="jr-l"></div>`;
   const maj = () => { const f = JR.filtre.toLowerCase(), v = JR.l.filter(x => !f || (x.qui + ' ' + x.quoi + ' ' + x.quand).toLowerCase().includes(f));
-    $('#jr-l').innerHTML = v.slice(0, 300).map(x => `<div class="bu-l"><div class="q"><b>${esc(x.quoi)}</b><small>${esc(x.qui)} · ${esc(dCourt(x.quand.slice(0, 10)))} ${esc(x.quand.slice(11, 16))}</small></div></div>`).join('') || '<div class="bu-l bu-vide"><div class="q"><small>Rien trouvé.</small></div></div>'; };
+    $('#jr-l').innerHTML = v.slice(0, 300).map(x => `<div class="bu-l"><div class="q"><b>${esc(x.quoi).replace(/\b(\d{4}-\d\d-\d\d)\b/g, (m, j) => dCourt(j))}</b><small>${esc(x.qui)} · ${esc(dCourt(x.quand.slice(0, 10)))} ${esc(x.quand.slice(11, 16))}</small></div></div>`).join('') || '<div class="bu-l bu-vide"><div class="q"><small>Rien trouvé.</small></div></div>'; };
   $('#jr-f').oninput = e => { JR.filtre = e.target.value; maj(); }; maj();
 }
 // v296 : notes écrites sur la feuille du planning (« Le 24/12 : … »), pour un jour donné
