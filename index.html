@@ -755,6 +755,9 @@ body.cadre #nav-bas{display:none}body.cadre{padding-bottom:calc(20px + env(safe-
 .gn-t td,.gn-t th{text-align:center}.gn-t tr.gn-we td{background:rgba(255,167,38,.08)}.gn-t tr.gn-we td:first-child{color:#ffcc80}
 .gn-t tr.gn-auj td{background:rgba(66,165,245,.15)}.gn-t tr.gn-m td{text-align:left;font-weight:800;text-transform:capitalize;color:var(--doux);padding-top:14px;background:none}
 .gn-t td.gn-d{font-size:13.5px;text-align:left}.gn-dep{white-space:nowrap}.gn-dep small{color:var(--doux)}
+.ast-rap{border:1px solid rgba(255,167,38,.5);background:linear-gradient(150deg,rgba(255,167,38,.2),var(--carte));border-radius:16px;padding:11px 13px;margin-bottom:10px;font-size:15px}
+.ast-rap-b{display:flex;gap:8px;margin-top:8px}.ast-rap-b button{flex:1;padding:9px;border-radius:12px;border:1px solid var(--ligne);background:var(--carte2);color:var(--txt);font:700 14px system-ui;cursor:pointer}
+.ast-rap-b button.on{background:rgba(255,167,38,.3);border-color:rgba(255,167,38,.7)}
 .tuiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tuile{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:12px 13px 12px;border-radius:18px;cursor:pointer;color:var(--txt);font:inherit;
   background:linear-gradient(150deg,rgba(var(--c),.22),rgba(var(--c),.05) 65%,var(--carte));border:1px solid rgba(var(--c),.4)}
@@ -927,7 +930,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-24-324';
+const VERSION = '2026-12-24-325';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -2543,7 +2546,7 @@ async function vueRecap(C){
   if(!RCP.mois || !mois.includes(RCP.mois)) RCP.mois = cle;
   const P = {}, pp = i => P[i] = P[i] || { i, nom: noms[i] || '', plus: 0, moins: 0, val: 0, nl: 0, dep: 0, depMin: 0, G: 0, N: 0, AJ: 0, AN: 0 };
   (hs.lignes || []).filter(x => x.date.startsWith(RCP.mois)).forEach(x => { const p = pp(x.ini || x.auteur); if(!p.nom) p.nom = x.auteur || ''; x.minutes > 0 ? p.plus += x.minutes : p.moins += x.minutes; if(x.valide) p.val += x.minutes; p.nl++; });
-  (as.lignes || []).filter(x => String(x.date).startsWith(RCP.mois)).forEach(x => { const p = pp(x.ini || x.auteur); if(!p.nom) p.nom = x.auteur || ''; p.dep++; p.depMin += x.minutes; });
+  (as.lignes || []).filter(x => String(x.date).startsWith(RCP.mois) && x.minutes > 0).forEach(x => { const p = pp(x.ini || x.auteur); if(!p.nom) p.nom = x.auteur || ''; p.dep++; p.depMin += x.minutes; });
   Object.keys(J).filter(j => j.startsWith(RCP.mois)).forEach(j => ['G', 'N', 'AJ', 'AN'].forEach(k => (J[j][k] || []).forEach(i => pp(i)[k]++)));
   const L = Object.values(P).sort((a, b) => (a.nom || a.i).localeCompare(b.nom || b.i));
   const [an, mo] = RCP.mois.split('-').map(Number);
@@ -2704,7 +2707,7 @@ async function vueBureau(C){
   const desAT = await api('desid', 'tous').then(r => (r.lignes || []).filter(x => x.date >= iso(new Date()) && !x.statut).sort((a, b) => a.date.localeCompare(b.date))).catch(() => []);
   BU.des = desAT;
   delete cacheMem['astr|tous'];
-  const astAT = await api('astr', 'tous').then(r => (r.lignes || []).filter(x => !x.reporte).sort((a, b) => String(a.date).localeCompare(String(b.date)))).catch(() => []);   // v319
+  const astAT = await api('astr', 'tous').then(r => (r.lignes || []).filter(x => !x.reporte && x.minutes > 0).sort((a, b) => String(a.date).localeCompare(String(b.date)))).catch(() => []);   // v319 (v325 : sans les « Pas déplacé »)
   const absOuv = await api('echanges').then(r => (r.lignes || []).filter(e => e.statut === 'ouvert' && (String(e.email).toLowerCase() === String(moi.email).toLowerCase() || /^Absence de/.test(e.note || '')))
     .sort((a, b) => String(a.date).localeCompare(String(b.date)))).catch(() => []);
   // v311 : un groupe coloré par type ; le groupe Absences reste toujours visible (bouton « chercher un remplaçant »)
@@ -2867,7 +2870,7 @@ async function vueGNA(C){
   // déplacements notés par la personne d'astreinte : le jour même (nuit : aussi le lendemain matin avant 8h)
   const dep = (k, j, l) => { if(!(l || []).length) return '<span class="vd">·</span>';
     return l.map(i => { const d = ast.filter(x => (x.ini === i || x.auteur === noms[i]) && (String(x.date).slice(0, 10) === j || (k === 'AN' && String(x.date).slice(0, 10) === lendemain(j) && String(x.debut) < '08:00')));
-      return d.length ? d.map(x => `<span class="gn-dep">${esc(x.debut)} → ${esc(x.fin)} <small>(${hm2(x.minutes)})</small>${x.reporte ? ' <small style="color:#a5d6a7">✓ Chronos</small>' : ''}</span>`).join('<br>') : '<span class="vd">Non déplacé</span>'; }).join('<br>'); };
+      return d.length ? d.map(x => !x.debut ? '<span style="color:#a5d6a7">Non déplacé</span>' : `<span class="gn-dep">${esc(x.debut)} → ${esc(x.fin)} <small>(${hm2(x.minutes)})</small>${x.reporte ? ' <small style="color:#a5d6a7">✓ Chronos</small>' : ''}</span>`).join('<br>') : (j < auj ? '<span style="color:#ffcc80">Non renseigné</span>' : '<span class="vd">·</span>'); }).join('<br>'); };
   let mPrec = '';
   const nc = GNA.o === 'dep' ? 5 : 5;
   const lignes = jours.map(j => { const d = dloc(j), we = [0, 6].includes(d.getDay()); let h = '';
@@ -2876,7 +2879,7 @@ async function vueGNA(C){
     return h + `<tr class="${we ? 'gn-we' : ''} ${j === auj ? 'gn-auj' : ''}"><td><b>${esc(dCourt(j))}</b></td>${cases}</tr>`; }).join('');
   const tete = GNA.o === 'dep' ? `<th></th><th>Astreinte jour</th><th>Déplacement</th><th>Astreinte nuit</th><th>Déplacement</th>` : `<th></th>${K.map(([, l]) => `<th>${l}</th>`).join('')}`;
   C.innerHTML = seg + (jours.length ? `<div class="ef-w"><table class="ef-t gn-t"><tr>${tete}</tr>${lignes}</table></div>
-    <div class="calc-note" style="margin-top:10px">Week-ends en orange.${GNA.o === 'dep' ? ' Déplacement : d\'après ce que la personne d\'astreinte a noté dans le portail (« Non déplacé » = rien de noté).' : ''} Le compteur par personne est dans <a href="#equite">Équité</a>.</div>`
+    <div class="calc-note" style="margin-top:10px">Week-ends en orange.${GNA.o === 'dep' ? ' Déplacement : noté par la personne d\'astreinte ; « Non déplacé » = elle l\'a déclaré ; « Non renseigné » = rien de noté (elle a un rappel dans son planning).' : ''} Le compteur par personne est dans <a href="#equite">Équité</a>.</div>`
     : `<div class="vide">${GNA.o === 'venir' ? 'Rien d\'annoncé pour le moment.' : 'Rien pour le moment.'}</div>`);
 }
 async function vueAstr(C, id){
@@ -2903,7 +2906,33 @@ async function vueAstr(C, id){
     ${cases}
     <div class="calc-note">Touche le jour du déplacement pour noter l'heure de début et l'heure de fin. Si la fin est le lendemain (ex. 23h → 2h12), la durée est calculée toute seule.</div>
     <div class="cpt" style="margin-top:12px"><div class="cpt-l"><span>Total ${MOIS[mo - 1]}</span><b>${dureeAst(tot)}</b></div>
-    ${duMois.map(x => `<div class="cpt-l"><span>${esc(dCourt(x.date))} · ${esc(x.debut.replace(':', 'h'))} → ${esc(x.fin.replace(':', 'h'))}${x.fin <= x.debut ? ' (lendemain)' : ''}${x.note ? ' · ' + esc(x.note) : ''}</span><b>${dureeAst(x.minutes)}</b></div>`).join('') || '<div class="cpt-l"><span class="doux">Aucun déplacement noté ce mois-ci</span></div>'}</div>`;
+    ${duMois.map(x => !x.debut ? `<div class="cpt-l"><span>${esc(dCourt(x.date))} · ${esc(x.note || 'Pas déplacé')}</span><b>—</b></div>` : `<div class="cpt-l"><span>${esc(dCourt(x.date))} · ${esc(x.debut.replace(':', 'h'))} → ${esc(x.fin.replace(':', 'h'))}${x.fin <= x.debut ? ' (lendemain)' : ''}${x.note ? ' · ' + esc(x.note) : ''}</span><b>${dureeAst(x.minutes)}</b></div>`).join('') || '<div class="cpt-l"><span class="doux">Aucun déplacement noté ce mois-ci</span></div>'}</div>`;
+  if(AST.ouvrir){ const j0 = AST.ouvrir; AST.ouvrir = null; setTimeout(() => astJour(j0), 50); }
+}
+// v325 : astreintes terminées sans rien de noté → rappel dans « Ma semaine » ; « Pas déplacé » en un toucher
+async function astreintesANoter(){
+  const ini = localStorage.getItem('pl_ini'); if(!ini || vueCadre()) return [];
+  const [g, mes] = await Promise.all([chargerGN().catch(() => ({ jours: {} })), api('astr').then(r => r.lignes || []).catch(() => null)]);
+  if(!mes) return [];
+  const J = g.jours || {}, now = Date.now(), r = [], lendemain = j => iso(new Date(dloc(j).getTime() + 864e5));
+  const depuis = iso(new Date(now - 21 * 864e5));
+  Object.keys(J).filter(j => j >= depuis).sort().forEach(j => [['AJ', 'jour', 20], ['AN', 'nuit', 32]].forEach(([k, lib, h]) => {
+    if(!(J[j][k] || []).includes(ini)) return;
+    const fin = new Date(j + 'T00:00:00').getTime() + h * 3600e3; if(now < fin) return;   // jour : finie à 20h ; nuit : le lendemain 8h
+    const note = mes.some(x => String(x.date).slice(0, 10) === j || (k === 'AN' && String(x.date).slice(0, 10) === lendemain(j) && String(x.debut || '99') < '08:00'));
+    if(!note) r.push({ j, lib }); }));
+  return r;
+}
+async function majRappelAstreintes(){
+  const z = document.getElementById('ast-rappel'); if(!z) return;
+  const l = await astreintesANoter().catch(() => []);
+  z.innerHTML = l.map(x => `<div class="ast-rap"><div>📝 Pense à noter ton <b>astreinte de ${x.lib}</b> du <b>${esc(dCourt(x.j))}</b></div>
+    <div class="ast-rap-b"><button onclick="astPasDeplace('${x.j}','${x.lib}',this)">Pas déplacé</button><button class="on" onclick="AST.ouvrir='${x.j}';AST.mois='${x.j.slice(0, 7)}';location.hash='#astreintes'">J'ai été déplacé ›</button></div></div>`).join('');
+}
+async function astPasDeplace(j, lib, b){
+  b.disabled = true;
+  try{ await apiAction('astr_ajout', JSON.stringify({ date: j, aucun: true, type: lib })); delete cacheMem['astr|']; majRappelAstreintes(); }
+  catch(e){ b.disabled = false; dialogue(/heure/i.test(e.message) || e.message === 'requete' ? '« Pas déplacé » sera actif après la mise à jour du serveur (version 27).' : e.message); }
 }
 function astJour(j){
   const l = (AST.liste || []).filter(x => x.date === j);
@@ -3277,7 +3306,7 @@ const GUIDE = [
   <li>Dans « L'équipe », la SSPI ortho et la SSPI ORL ont leur propre bloc sous leur salle, comme la SSPI BOV sous le viscéral ; les pastilles ne montrent que l'heure de début.</li></ul>`, 'Planning'],
  ['--bleu', 'note', 'Désidératas, astreintes et mon compteur', `
   <p><b>Planning → onglet « Mon suivi »</b>.</p>
-  <ul><li><b>Gestion des heures +/-</b> : note les heures faites <b>en plus</b> (+) ou <b>en moins</b> (−), avec le jour et un motif. Seuls toi, les administrateurs et la cadre les voient. La cadre coche « Validé » quand elle les a prises en compte ; sinon c'est affiché « Pas encore validé ».</li><li><b>À venir</b> : prochaine garde et prochaine astreinte, avec le compte à rebours. <b>Astreintes</b> et <b>Gestion des heures +/-</b> : le total du mois ou de l'année ; toucher la tuile pour noter. <b>Congés</b> (provisoire) : CA, fériés et CAN déjà posés d'après les plannings du mois ; les soldes arriveront avec le nouveau logiciel de planning.</li>
+  <ul><li><b>Astreintes</b> : une fois l'astreinte finie, si rien n'est noté, « Ma semaine » affiche « 📝 Pense à noter ton astreinte de nuit du … » avec « Pas déplacé » (un toucher) ou « J'ai été déplacé › » (ouvre le jour pour noter les heures). La cadre voit Non déplacé / Non renseigné / les heures.</li><li><b>Gestion des heures +/-</b> : note les heures faites <b>en plus</b> (+) ou <b>en moins</b> (−), avec le jour et un motif. Seuls toi, les administrateurs et la cadre les voient. La cadre coche « Validé » quand elle les a prises en compte ; sinon c'est affiché « Pas encore validé ».</li><li><b>À venir</b> : prochaine garde et prochaine astreinte, avec le compte à rebours. <b>Astreintes</b> et <b>Gestion des heures +/-</b> : le total du mois ou de l'année ; toucher la tuile pour noter. <b>Congés</b> (provisoire) : CA, fériés et CAN déjà posés d'après les plannings du mois ; les soldes arriveront avec le nouveau logiciel de planning.</li>
   <li><b>Mes astreintes</b> : toucher le jour du déplacement (aujourd'hui ou un jour passé), noter l'heure de début et de fin. Si la fin est le lendemain (23h → 2h12), la durée est calculée toute seule. Plusieurs déplacements possibles le même jour.</li>
   <li><b>Mes désidératas</b> : agenda sur 12 mois ; toucher un jour et choisir RH, CA, férié, soir, garde, endoscopie… avec une note si besoin.</li></ul>
   <p>Ces informations ne sont visibles que par <b>la personne, les administrateurs et la cadre</b>, qui ont la liste de toute l'équipe et peuvent l'exporter. Ils ont aussi <b>Gardes de l'équipe</b> et <b>Nuits de l'équipe</b> : qui est de garde, d'astreinte ou de nuit à venir, et un compteur par année pour l'équité (en orange : écart de plus de 20 % et d'au moins 2 avec la moyenne), d'après tous les plannings reçus (mois et semaines, la dernière feuille fait foi).</p>`, 'Planning'],
@@ -4612,6 +4641,7 @@ async function vuePlanning(C, id){
   let corps = '';
   if(PL.mode==='moi' && cadre && !ini){ corps = '<div class="vide">Touche les initiales d\'un IADE pour voir ses postes à venir.</div>'; }
   else if(PL.mode==='moi'){
+    setTimeout(majRappelAstreintes, 0);   // v325
     // toutes les semaines publiées à partir d'aujourd'hui, en un seul défilement, le prochain jour travaillé en haut (20/12/2026)
     const carte = (p, j, ix) => {
       const d = dloc(j), mes = postesDuJour(p,j).filter(x=>x.initiales===ini), mj=(p.mention_jour||[]).find(x=>x.date===j);
@@ -4665,7 +4695,7 @@ async function vuePlanning(C, id){
         suiteMois += `<div class="mj ${t.length ? '' : 'mj-inc'}" style="--sc:${sc}"><div class="tag"></div><div class="d"><small>${JS[x.getDay()]}</small><b>${x.getDate()}</b></div><div class="p"><b>${esc(ti)}</b><span>${t.length ? '' : 'poste du jour connu avec le planning de la semaine'}</span></div></div>`;
       }
     }catch(e){}
-    corps = (vus.length ? vus.map((x, n) => {
+    corps = (cadre ? '' : '<div id="ast-rappel"></div>') + (vus.length ? vus.map((x, n) => {
       let h = '';
       if(n === 0 && travaille(x)) h += '<div class="pl-sep">Prochain poste</div>';
       else if(x.k !== kPrec || n === 1) h += `<div class="pl-sep">${esc(ps[x.k].titre || 'Semaine')}</div>`;
