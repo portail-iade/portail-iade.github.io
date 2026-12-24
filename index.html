@@ -715,6 +715,13 @@ body.cadre #nav-bas{display:none}body.cadre{padding-bottom:calc(20px + env(safe-
 .cg>.mj{align-items:center}
 .bu-suivi{display:block;width:100%;margin-top:8px;text-align:left;background:var(--carte);border:1px solid var(--ligne);border-radius:14px;padding:10px 12px;color:var(--txt);font:inherit;font-size:14px;cursor:pointer}
 @media (min-width:900px){body.cadre .hs-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:10px;align-items:start}body.cadre .hs-g>.cpt{margin:0}}
+.bu-auj{background:linear-gradient(135deg,rgba(66,165,245,.16),var(--carte));border:1px solid rgba(66,165,245,.4);border-radius:16px;padding:10px 14px;margin:0 0 12px}
+.bu-auj-t{display:flex;align-items:center;gap:8px;font-size:15px;margin-bottom:4px}.bu-auj-t .ico{width:18px;height:18px;color:rgb(66,165,245)}
+.bu-auj-l{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:4px;font-size:14.5px}
+.bu-auj-c i{font-style:normal;color:var(--doux);font-size:12.5px;text-transform:uppercase;letter-spacing:.3px;margin-right:4px}.bu-auj-c small{color:var(--doux)}
+.bu-auj-c.rouge{color:#ffcdd2;cursor:pointer}.bu-auj-c.rouge i{color:#ef9a9a}.bu-auj-c.vert{color:#a5d6a7}
+.bu-ok{padding:9px 12px;border-radius:14px;background:rgba(102,187,106,.1);border:1px solid rgba(102,187,106,.35);color:#a5d6a7;font-size:14px}
+.bu-cn{color:#ffcc80}.ef-t td.eq-o{background:rgba(255,167,38,.2);color:#ffcc80;font-weight:800}
 .tuiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tuile{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:12px 13px 12px;border-radius:18px;cursor:pointer;color:var(--txt);font:inherit;
   background:linear-gradient(150deg,rgba(var(--c),.22),rgba(var(--c),.05) 65%,var(--carte));border:1px solid rgba(var(--c),.4)}
@@ -887,7 +894,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-24-306';
+const VERSION = '2026-12-24-307';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -1189,6 +1196,9 @@ async function afficher(){
     if(vue === 'publier') return await vuePublier(C);       // version cadre (24/12/2026)
     if(vue === 'effectifs') return await vueEffectifs(C);
     if(vue === 'suivi-changements') return await vueSuiviChangements(C);   // v299
+    if(vue === 'recap') return await vueRecap(C);           // v307 : récap du mois (paie)
+    if(vue === 'equite') return await vueEquite(C);
+    if(vue === 'journal') return await vueJournal(C);
     location.hash = 'accueil';
   }catch(e){ if(['refuse','session','connexion'].includes(e.message)) return; C.innerHTML = `<div class="msg">Erreur : ${esc(e.message)}</div>` + (navigator.onLine && !(jeton && jetonValide(jeton)) ? BT_RECO : ''); }
 }
@@ -2056,7 +2066,7 @@ function installer() {
  ['--bleu', 'cal', 'Photographier le planning (administrateurs)', `
   <p>Accueil → rubrique <b>Administration</b> → <b>Photographier le planning</b> (visible seulement des administrateurs) : prendre la feuille entière, à plat, de face, puis « Envoyer le planning ». La photo attend dans le dossier Drive <b>« Planning à lire »</b> ; la maison la récupère dans les 5 minutes et la lit exactement comme une photo reçue sur Signal : <b>le dernier planning reçu fait foi</b> (planning de l'équipe, feuille d'origine dans « Feuilles de planning »). Une photo qui n'est pas un planning est ignorée. Serveur v18. En attendant que le planning soit proposé directement depuis le portail.</p>`],
  ['--violet', 'cal', 'Désidératas, astreintes et rôle cadre', `
-  <p>Onglets <b>Desiderata</b>, <b>Astreintes</b> et <b>Heures</b> du classeur (créés tout seuls). Chacun ne voit que les siens ; les admins et la <b>cadre</b> voient ceux de toute l'équipe (Planning → Moi → « Désidératas / Astreintes / Gestion des heures (+/-) de l'équipe », avec export). Heures supplémentaires (serveur v17) : seule la <b>cadre</b> coche « Validé / pris en compte » ; les admins lisent sans pouvoir valider. Pour donner le rôle cadre : Gérer l'équipe → « Rôle cadre » sous son nom (elle doit d'abord être ajoutée comme collègue).</p><p><b>Version cadre</b> (24/12/2026, démonstration) : avec le rôle cadre, l'accueil devient le « Bureau de la cadre » (une seule liste « Changements » : chaque échange accepté avec les cases « Standard prévenu » pour les gardes/astreintes et « Reporté dans Chronos » ; une fois tout coché il disparaît du Bureau et se retrouve dans « 📋 Suivi mois par mois » (par mois du poste : qui a coché et quand, ce qui reste à faire) ; enregistré sur le serveur à partir de la v27, jours passés inclus (31 jours), heures en plus / en moins (suivi mois par mois : puce par mois avec le nombre à valider, en plus, en moins, solde, validées), gardes, nuits, astreintes, désidératas, notes de la feuille du planning (« Le 24/12 : … ») sur le Bureau pour aujourd'hui et les 6 jours suivants, plus au-dessus de « L'équipe » ; annonces : les 3 dernières sur le Bureau, « Publier une annonce » avec notification à toute l'équipe (serveur v27), « ✕ » pour retirer la sienne) et la barre du bas (Annuaire, Urgence, Antibio, Vidal) disparaît : plus de place, retour au Bureau par la flèche en haut. Dans Planning : « Par IADE » (la cadre touche des initiales pour voir les postes à venir de cette personne), « L'équipe » inchangé ; pas de « Mon suivi » (tout est sur le Bureau, qui a aussi deux tuiles directes « Planning de l'équipe » et « Planning par IADE » ; sur PC : à gauche Changements et Gestion des heures, à droite Équipe et Planning ; tout en bas Notes du planning et Annonces). Un administrateur la voit en aperçu avec l'adresse du portail suivie de <code>?vue=cadre</code> (raccourci séparé sur l'écran d'accueil) ; « Version normale » pour revenir. Pour l'instant, « Standard prévenu » reste sur l'appareil. <b>Effectifs</b> : pour chaque jour de la semaine publiée, postes pourvus / besoin (besoins repris des lignes « Compte » de son Excel : V 5, O 4, L 4, E 2, M I 11h30 12h 14h N 1 ; week-end nuit 1 et garde 1), en rouge s'il manque quelqu'un. <b>Désidératas de l'équipe</b> (v293, serveur v27) : la cadre touche « ✓ Accepter » ou « ✗ Refuser » ; la personne reçoit une notification et voit ✓/✗ sur son calendrier (s'il modifie son souhait, le statut s'efface). « Télécharger en Excel » : un onglet par mois, personnes × jours, vert = accepté, rouge = refusé, jaune = à traiter. <b>Publier le planning</b> : la cadre choisit son fichier Excel, il est lu sur l'appareil (un onglet par mois), aperçu personnes × jours, puis « Valider » — l'envoi n'est pas encore activé (rien n'est publié).</p><p><b>Gardes et nuits</b> : fichier « gardes-nuits.json » du dossier Planning, tenu par la maison de Laurent (mis à jour à chaque planning de la semaine ; un planning du mois est relevé à la main). Serveur v14 : seuls les admins et la cadre le lisent en entier, chacun ne reçoit que ses dates ; les initiales choisies ne peuvent être changées que par un admin ou la cadre (colonne Initiales de l'onglet Acces, à corriger à la main si besoin).</p><p><b>Flux pour l'application des anesthésistes</b> (serveur v16) : adresse du serveur + <code>?flux=planning&amp;cle=…</code> renvoie en lecture seule le planning de la semaine en cours et des suivantes (initiales seulement). La clé est la constante CLE_FLUX du code serveur : la changer (puis nouvelle version) coupe cet accès. Chaque lecture est notée dans le Journal.</p>`],
+  <p>Onglets <b>Desiderata</b>, <b>Astreintes</b> et <b>Heures</b> du classeur (créés tout seuls). Chacun ne voit que les siens ; les admins et la <b>cadre</b> voient ceux de toute l'équipe (Planning → Moi → « Désidératas / Astreintes / Gestion des heures (+/-) de l'équipe », avec export). Heures supplémentaires (serveur v17) : seule la <b>cadre</b> coche « Validé / pris en compte » ; les admins lisent sans pouvoir valider. Pour donner le rôle cadre : Gérer l'équipe → « Rôle cadre » sous son nom (elle doit d'abord être ajoutée comme collègue).</p><p><b>Version cadre</b> (24/12/2026, démonstration) : avec le rôle cadre, l'accueil devient le « Bureau de la cadre » (une seule liste « Changements » : chaque échange accepté avec les cases « Standard prévenu » pour les gardes/astreintes et « Reporté dans Chronos » ; une fois tout coché il disparaît du Bureau et se retrouve dans « 📋 Suivi mois par mois » (par mois du poste : qui a coché et quand, ce qui reste à faire) ; enregistré sur le serveur à partir de la v27, jours passés inclus (31 jours), heures en plus / en moins (suivi mois par mois : puce par mois avec le nombre à valider, en plus, en moins, solde, validées), gardes, nuits, astreintes, désidératas, notes de la feuille du planning (« Le 24/12 : … ») sur le Bureau pour aujourd'hui et les 6 jours suivants, plus au-dessus de « L'équipe » ; annonces : les 3 dernières sur le Bureau, « Publier une annonce » avec notification à toute l'équipe (serveur v27), « ✕ » pour retirer la sienne) et la barre du bas (Annuaire, Urgence, Antibio, Vidal) disparaît : plus de place, retour au Bureau par la flèche en haut. Dans Planning : « Par IADE » (la cadre touche des initiales pour voir les postes à venir de cette personne), « L'équipe » inchangé ; pas de « Mon suivi » (tout est sur le Bureau, qui a aussi deux tuiles directes « Planning de l'équipe » et « Planning par IADE » ; sur PC : à gauche Changements et Gestion des heures, à droite Équipe et Planning ; tout en bas Notes du planning et Annonces). Un administrateur la voit en aperçu avec l'adresse du portail suivie de <code>?vue=cadre</code> (raccourci séparé sur l'écran d'accueil) ; « Version normale » pour revenir. Pour l'instant, « Standard prévenu » reste sur l'appareil. <b>v307</b> : bandeau « Aujourd'hui » (garde, nuit, astreintes du jour avec les noms, postes non pourvus) ; chiffres sur les tuiles (prochaine garde / nuit, désidératas à traiter, déplacements du mois, jours incomplets, demandes de remplacement) ; « 🆘 Absence : chercher un remplaçant » (la cadre met le poste de la personne absente dans la bourse et prévient l'équipe — notification avec le serveur v27 ; elle choisit ensuite qui le prend dans la Bourse) ; <b>Récap du mois</b> pour la paie (heures +/-, déplacements d'astreinte, gardes, nuits, astreintes par personne, téléchargeable en Excel) ; <b>Équité</b> (gardes, nuits, astreintes par personne et par an, écarts en orange) ; <b>Journal</b> (qui a changé quoi, 60 jours, serveur v27). <b>Effectifs</b> : pour chaque jour de la semaine publiée, postes pourvus / besoin (besoins repris des lignes « Compte » de son Excel : V 5, O 4, L 4, E 2, M I 11h30 12h 14h N 1 ; week-end nuit 1 et garde 1), en rouge s'il manque quelqu'un. <b>Désidératas de l'équipe</b> (v293, serveur v27) : la cadre touche « ✓ Accepter » ou « ✗ Refuser » ; la personne reçoit une notification et voit ✓/✗ sur son calendrier (s'il modifie son souhait, le statut s'efface). « Télécharger en Excel » : un onglet par mois, personnes × jours, vert = accepté, rouge = refusé, jaune = à traiter. <b>Publier le planning</b> : la cadre choisit son fichier Excel, il est lu sur l'appareil (un onglet par mois), aperçu personnes × jours, puis « Valider » — l'envoi n'est pas encore activé (rien n'est publié).</p><p><b>Gardes et nuits</b> : fichier « gardes-nuits.json » du dossier Planning, tenu par la maison de Laurent (mis à jour à chaque planning de la semaine ; un planning du mois est relevé à la main). Serveur v14 : seuls les admins et la cadre le lisent en entier, chacun ne reçoit que ses dates ; les initiales choisies ne peuvent être changées que par un admin ou la cadre (colonne Initiales de l'onglet Acces, à corriger à la main si besoin).</p><p><b>Flux pour l'application des anesthésistes</b> (serveur v16) : adresse du serveur + <code>?flux=planning&amp;cle=…</code> renvoie en lecture seule le planning de la semaine en cours et des suivantes (initiales seulement). La clé est la constante CLE_FLUX du code serveur : la changer (puis nouvelle version) coupe cet accès. Chaque lecture est notée dans le Journal.</p>`],
  ['--vert', 'alerte', 'Axes d\'amélioration (HM et portail)', `
   <p>Les propositions de l'équipe sur <b>HM (Hôpital Manager)</b> sont dans l'onglet <b>HM</b> du classeur, visibles par tous dans le portail. Chacun peut retirer la sienne ; un admin peut retirer n'importe laquelle (bouton « Retirer » sous chaque proposition).</p>`],
  ['--sarcelle', 'boite', 'Comment fonctionne le portail (pour le modifier plus tard)', `
@@ -2362,6 +2372,157 @@ async function buCoche(id, quoi, c){
     if(c.checked) localStorage.setItem('cc_' + quoi + '_' + id, '1'); else localStorage.removeItem('cc_' + quoi + '_' + id); }
   vueBureau($('#contenu'));
 }
+// ===== v307 (24/12/2026) : Bureau de la cadre — bandeau « Aujourd'hui », compteurs sur les tuiles, remplacement, récap paie, équité, journal =====
+async function nomsMap(){ try{ const d = await api('accueil'); const m = {}; (d.noms || []).forEach(x => m[x.i] = (x.p + ' ' + x.n).trim()); return m; }catch(e){ return {}; } }
+function efManques(p, j){
+  const r = [];
+  for(const [code, lib, re, b] of EF_POSTES){ const be = efBesoin(code, j, b); if(be === null) continue;
+    const n = postesDuJour(p, j).filter(x => x.role !== 'AS' && re.test(x.sect || '')).length; if(n < be) r.push({ code, lib, n, be }); }
+  return r;
+}
+async function semaineDu(j){
+  await initListe();
+  for(let i = 0; i < (PL.liste || []).length; i++){ const m = PL.liste[i].nom.match(/(\d{4}-\d\d-\d\d)_(\d{4}-\d\d-\d\d)/);
+    if(m && m[1] <= j && j <= m[2]) return { i, p: await chargerSemaine(i) }; }
+  return null;
+}
+// Bandeau du jour : garde, nuit, astreintes (planning de la semaine, sinon planning du mois) + postes non pourvus
+async function bureauAujourdhui(noms){
+  const j = iso(new Date()), s = await semaineDu(j).catch(() => null), p = s && s.p;
+  const g = await chargerGN().catch(() => ({ jours: {} })), J = (g.jours || {})[j] || {};
+  const R = [['Garde', 'G', /^\s*garde\s*$/i], ['Nuit', 'N', /^\s*nuit\s*$/i], ['Astreinte jour', 'AJ', /astreinte\s*jour/i], ['Astreinte nuit', 'AN', /astreinte\s*nuit/i]];
+  const qui = R.map(([lib, k, re]) => { let l = p ? postesDuJour(p, j).filter(x => re.test(x.sect || '')).map(x => x.initiales) : [];
+    if(!l.length) l = J[k] || []; return { lib, l: [...new Set(l)].filter(Boolean) }; }).filter(x => x.l.length);
+  const manq = p ? efManques(p, j) : null;
+  const nom = i => noms[i] ? ` <small>${esc(noms[i])}</small>` : '';
+  return `<div class="bu-auj"><div class="bu-auj-t">${ico('cal')}<b>Aujourd'hui</b></div>
+    <div class="bu-auj-l">${qui.length ? qui.map(x => `<span class="bu-auj-c"><i>${esc(x.lib)}</i> ${x.l.map(i => `<b>${esc(i)}</b>${nom(i)}`).join(', ')}</span>`).join('') : '<span class="bu-auj-c"><i>Garde / nuit / astreintes</i> non renseignées</span>'}</div>
+    <div class="bu-auj-l">${manq === null ? '<span class="bu-auj-c"><i>Effectifs</i> planning de la semaine pas encore publié</span>'
+      : manq.length ? `<span class="bu-auj-c rouge" onclick="location.hash='#effectifs'"><i>Non pourvus</i> ${manq.map(x => `${esc(x.lib)} ${x.n}/${x.be}`).join(' · ')}</span>`
+      : '<span class="bu-auj-c vert"><i>Effectifs</i> tous les postes sont pourvus</span>'}</div></div>`;
+}
+// Compteurs des tuiles, remplis après l'affichage (le Bureau s'ouvre tout de suite)
+async function bureauCompteurs(){
+  const mettre = (k, h) => { const e = document.querySelector(`[data-cpt="${k}"]`); if(e) e.innerHTML = h; };
+  const auj = iso(new Date()), mois = auj.slice(0, 7);
+  chargerGN().then(g => { const J = g.jours || {}, d = Object.keys(J).filter(j => j >= auj).sort();
+    const pro = k => { const j = d.find(x => (J[x][k] || []).length); return j ? `Prochaine : ${esc(dCourt(j))} · ${esc(J[j][k].join(', '))}` : 'À venir et équité'; };
+    mettre('gardes', pro('G')); mettre('nuits', pro('N')); }).catch(() => {});
+  api('desid', 'tous').then(r => { const n = (r.lignes || []).filter(x => x.date >= auj && !x.statut).length;
+    mettre('desid', n ? `<b class="bu-cn">${n} à traiter</b>` : 'Rien à traiter'); }).catch(() => {});
+  api('astreintes', 'tous').then(r => { const n = (r.lignes || []).filter(x => String(x.date).startsWith(mois)).length;
+    mettre('astr', `${n} déplacement${n > 1 ? 's' : ''} ce mois-ci`); }).catch(() => {});
+  api('echanges').then(r => { const l = (r.lignes || []).filter(e => e.statut === 'ouvert' && String(e.email).toLowerCase() === String(moi.email).toLowerCase());
+    const rep = l.reduce((s, e) => s + (e.reponses || []).length, 0);
+    mettre('bourse', l.length ? `<b class="bu-cn">${l.length} demande${l.length > 1 ? 's' : ''} · ${rep} réponse${rep > 1 ? 's' : ''}</b>` : 'Proposer, reprendre, remplacer'); }).catch(() => {});
+  try{ const s = await semaineDu(auj); if(s){ const jm = semaineJours(s.p).filter(j => j >= auj && efManques(s.p, j).length).length;
+    mettre('effectifs', jm ? `<b class="bu-cn">${jm} jour${jm > 1 ? 's' : ''} incomplet${jm > 1 ? 's' : ''}</b> cette semaine` : 'Semaine complète'); } }catch(e){}
+}
+// Absence imprévue : la cadre met le poste à pourvoir dans la bourse, au nom de la personne absente, et prévient l'équipe
+async function remplacement(){
+  await initListe().catch(() => {});
+  const noms = await nomsMap(), inis = Object.keys(noms).sort();
+  const f = feuille(`<h3>🆘 Absence : chercher un remplaçant</h3>
+    <label class="lb">Personne absente</label><select id="rp-i"><option value="">—</option>${inis.map(i => `<option value="${esc(i)}">${esc(i)} · ${esc(noms[i])}</option>`).join('')}</select>
+    <label class="lb" style="margin-top:8px">Jour</label><input type="date" id="rp-d" value="${iso(new Date())}">
+    <label class="lb" style="margin-top:8px">Poste</label><input type="text" id="rp-p" maxlength="80" placeholder="ex. Bloc VISCERAL 7h30">
+    <input type="text" id="rp-n" maxlength="150" placeholder="Note (facultatif)" style="margin-top:8px">
+    <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px"><input type="checkbox" id="rp-v" checked> Prévenir toute l'équipe (notification)</label>
+    <div class="ech-seg" style="margin-top:10px"><button onclick="fermerFeuille()">Annuler</button><button class="on" id="rp-ok">Publier dans la bourse</button></div>`);
+  const devine = async () => { const i = $('#rp-i').value, j = $('#rp-d').value; if(!i || !j) return;
+    const s = await semaineDu(j).catch(() => null); if(!s) return;
+    const x = postesDuJour(s.p, j).find(y => y.initiales === i); if(x) $('#rp-p').value = libPoste(x); };
+  $('#rp-i').onchange = devine; $('#rp-d').onchange = devine;
+  $('#rp-ok').onclick = async () => {
+    const ini = $('#rp-i').value, date = $('#rp-d').value, poste = $('#rp-p').value.trim();
+    if(!ini || !date || !poste) return dialogue('Il faut la personne absente, le jour et le poste.');
+    const b = $('#rp-ok'); b.disabled = true;
+    try{ const r = await apiAction('echange_ajout', JSON.stringify({ date, ini, poste, type: 'cede', prevenir: $('#rp-v').checked,
+        note: 'Absence de ' + ini + ' : remplacement demandé par la cadre.' + ($('#rp-n').value.trim() ? ' ' + $('#rp-n').value.trim() : '') }));
+      fermerFeuille(); oublierEchanges && oublierEchanges();
+      await dialogue(`Le poste est dans la bourse.${r && r.prevenus ? ` ${r.prevenus} téléphone${r.prevenus > 1 ? 's' : ''} prévenu${r.prevenus > 1 ? 's' : ''}.` : ''}\n\nQuand quelqu'un répond, tu choisis la personne dans la Bourse aux échanges.`);
+      location.hash = '#echanges'; }
+    catch(e){ b.disabled = false; dialogue(e.message); }
+  };
+}
+// Excel générique : [{ nom, lignes: [[cellule…]] }] — 1re ligne en gras
+function xlsxTableau(feuilles){
+  const X = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const L = n => { let s = ''; n++; while(n){ const r = (n - 1) % 26; s = String.fromCharCode(65 + r) + s; n = Math.floor((n - 1) / 26); } return s; };
+  const cel = (c, r, v, b) => v === '' || v == null ? '' : typeof v === 'number' ? `<c r="${L(c)}${r}"${b ? ' s="1"' : ''}><v>${v}</v></c>` : `<c r="${L(c)}${r}" t="inlineStr"${b ? ' s="1"' : ''}><is><t xml:space="preserve">${X(v)}</t></is></c>`;
+  const ns = 'http://schemas.openxmlformats.org/', B = ' numFmtId="0" borderId="0" xfId="0"';
+  const fs = feuilles.map((f, k) => ({ nom: `xl/worksheets/sheet${k + 1}.xml`, texte: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="${ns}spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="1" width="30" customWidth="1"/><col min="2" max="30" width="14" customWidth="1"/></cols><sheetData>${f.lignes.map((l, r) => `<row r="${r + 1}">${l.map((v, c) => cel(c, r + 1, v, r === 0)).join('')}</row>`).join('')}</sheetData></worksheet>` }));
+  return zipStocke([
+    { nom: '[Content_Types].xml', texte: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="${ns}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${fs.map(f => `<Override PartName="/${f.nom}" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>` },
+    { nom: '_rels/.rels', texte: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${ns}package/2006/relationships"><Relationship Id="rId1" Type="${ns}officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>` },
+    { nom: 'xl/workbook.xml', texte: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="${ns}spreadsheetml/2006/main" xmlns:r="${ns}officeDocument/2006/relationships"><sheets>${feuilles.map((f, k) => `<sheet name="${X(String(f.nom).slice(0, 31))}" sheetId="${k + 1}" r:id="rId${k + 1}"/>`).join('')}</sheets></workbook>` },
+    { nom: 'xl/_rels/workbook.xml.rels', texte: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${ns}package/2006/relationships">${fs.map((f, k) => `<Relationship Id="rId${k + 1}" Type="${ns}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${k + 1}.xml"/>`).join('')}<Relationship Id="rId${fs.length + 1}" Type="${ns}officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>` },
+    { nom: 'xl/styles.xml', texte: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="${ns}spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf${B} fontId="0" fillId="0"/><xf${B} fontId="1" fillId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>` },
+    ...fs], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+}
+function telecharger(blob, nom){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nom; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
+const hm2 = m => (m < 0 ? '−' : '') + Math.floor(Math.abs(m) / 60) + 'h' + String(Math.abs(m) % 60).padStart(2, '0');
+// Récapitulatif du mois pour la paie : heures (+/-), déplacements d'astreinte, gardes, nuits, astreintes, par personne
+const RCP = { mois: null, lignes: null };
+async function vueRecap(C){
+  if(!estResp()){ location.hash = 'accueil'; return; }
+  barre('Récap du mois', 'Pour la paie : heures, déplacements, gardes, nuits, astreintes', true);
+  C.innerHTML = CHARGE;
+  const [hs, as, g, noms] = await Promise.all([api('heures', 'tous').catch(() => ({ lignes: [] })), api('astreintes', 'tous').catch(() => ({ lignes: [] })), chargerGN().catch(() => ({ jours: {} })), nomsMap()]);
+  const cle = isoL(new Date()).slice(0, 7), J = g.jours || {};
+  const mois = [...new Set([cle, ...(hs.lignes || []).map(x => x.date.slice(0, 7)), ...(as.lignes || []).map(x => String(x.date).slice(0, 7)), ...Object.keys(J).map(j => j.slice(0, 7))])].filter(m => m <= cle).sort().reverse().slice(0, 12);
+  if(!RCP.mois || !mois.includes(RCP.mois)) RCP.mois = cle;
+  const P = {}, pp = i => P[i] = P[i] || { i, nom: noms[i] || '', plus: 0, moins: 0, val: 0, nl: 0, dep: 0, depMin: 0, G: 0, N: 0, AJ: 0, AN: 0 };
+  (hs.lignes || []).filter(x => x.date.startsWith(RCP.mois)).forEach(x => { const p = pp(x.ini || x.auteur); if(!p.nom) p.nom = x.auteur || ''; x.minutes > 0 ? p.plus += x.minutes : p.moins += x.minutes; if(x.valide) p.val += x.minutes; p.nl++; });
+  (as.lignes || []).filter(x => String(x.date).startsWith(RCP.mois)).forEach(x => { const p = pp(x.ini || x.auteur); if(!p.nom) p.nom = x.auteur || ''; p.dep++; p.depMin += x.minutes; });
+  Object.keys(J).filter(j => j.startsWith(RCP.mois)).forEach(j => ['G', 'N', 'AJ', 'AN'].forEach(k => (J[j][k] || []).forEach(i => pp(i)[k]++)));
+  const L = Object.values(P).sort((a, b) => (a.nom || a.i).localeCompare(b.nom || b.i));
+  const [an, mo] = RCP.mois.split('-').map(Number);
+  RCP.lignes = [['Personne', 'Initiales', 'Heures en plus', 'Heures en moins', 'Solde', 'Dont validé', 'Déplacements d\'astreinte', 'Durée des déplacements', 'Gardes', 'Nuits', 'Astreintes jour', 'Astreintes nuit'],
+    ...L.map(p => [p.nom, p.i, hm2(p.plus), hm2(p.moins), hm2(p.plus + p.moins), hm2(p.val), p.dep, hm2(p.depMin), p.G, p.N, p.AJ, p.AN])];
+  RCP.titre = `Récap ${MOIS[mo - 1]} ${an}`;
+  C.innerHTML = `<div class="puces" style="margin:0 0 10px">${mois.map(m => { const [a, b] = m.split('-').map(Number), on = m === RCP.mois;
+      return `<span class="pu" style="--sc:${on ? '66,165,245' : '120,144,156'};cursor:pointer${on ? ';background:rgb(66,165,245);color:#fff' : ''}" onclick="RCP.mois='${m}';afficher()">${MOIS_C[b - 1]} ${a}</span>`; }).join('')}</div>
+    <button class="bouton-plein" style="margin:0 0 12px" onclick="telecharger(xlsxTableau([{nom:RCP.titre,lignes:RCP.lignes}]), RCP.titre + '.xlsx')">📥 Télécharger en Excel</button>
+    <div class="ef-w"><table class="ef-t"><tr>${RCP.lignes[0].filter((h, k) => k !== 1).map((h, k) => `<th style="${k ? '' : 'text-align:left'}">${esc(h)}</th>`).join('')}</tr>
+    ${L.map(p => `<tr><td><b>${esc(p.i)}</b> <small style="color:var(--doux)">${esc(p.nom)}</small></td>${RCP.lignes[L.indexOf(p) + 1].slice(2).map((v, k) => `<td>${v === 0 || v === '0h00' ? '·' : esc(v)}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="11" class="vd">Rien pour ce mois.</td></tr>`}</table></div>
+    <div class="calc-note" style="margin-top:10px">Heures : notées par chacun (« Dont validé » = cochées par la cadre). Gardes, nuits, astreintes : d'après les plannings reçus et les échanges acceptés.</div>`;
+}
+// Équité : gardes, nuits, astreintes par personne sur l'année (orange = écart de plus de 20 % et d'au moins 2 avec la moyenne)
+const EQ = { an: null };
+async function vueEquite(C){
+  if(!estResp()){ location.hash = 'accueil'; return; }
+  barre('Équité', 'Gardes, nuits et astreintes par personne', true);
+  C.innerHTML = CHARGE;
+  const [g, noms] = await Promise.all([chargerGN().catch(() => ({ jours: {} })), nomsMap()]), J = g.jours || {};
+  const ans = [...new Set(Object.keys(J).map(j => j.slice(0, 4)))].sort().reverse();
+  if(!ans.length){ C.innerHTML = '<div class="vide">Pas encore de données.</div>'; return; }
+  if(!EQ.an || !ans.includes(EQ.an)) EQ.an = ans.includes(String(new Date().getFullYear())) ? String(new Date().getFullYear()) : ans[0];
+  const K = [['G', 'Gardes'], ['N', 'Nuits'], ['AJ', 'Astr. jour'], ['AN', 'Astr. nuit']], P = {};
+  Object.keys(J).filter(j => j.startsWith(EQ.an)).forEach(j => K.forEach(([k]) => (J[j][k] || []).forEach(i => { P[i] = P[i] || { G: 0, N: 0, AJ: 0, AN: 0 }; P[i][k]++; })));
+  const inis = Object.keys(P).sort(), moy = {}; K.forEach(([k]) => { const v = inis.map(i => P[i][k]).filter(x => x > 0); moy[k] = v.length ? v.reduce((s, x) => s + x, 0) / v.length : 0; });
+  const ecart = (k, v) => v > 0 && moy[k] && Math.abs(v - moy[k]) >= 2 && Math.abs(v - moy[k]) > .2 * moy[k];
+  C.innerHTML = `<div class="puces" style="margin:0 0 10px">${ans.map(a => `<span class="pu" style="--sc:${a === EQ.an ? '66,165,245' : '120,144,156'};cursor:pointer${a === EQ.an ? ';background:rgb(66,165,245);color:#fff' : ''}" onclick="EQ.an='${a}';afficher()">${a}</span>`).join('')}</div>
+    <div class="ef-w"><table class="ef-t"><tr><th></th>${K.map(([, l]) => `<th>${l}</th>`).join('')}<th>Total</th></tr>
+    <tr><td class="vd">Moyenne</td>${K.map(([k]) => `<td class="vd">${moy[k].toFixed(1)}</td>`).join('')}<td></td></tr>
+    ${inis.map(i => `<tr><td><b>${esc(i)}</b> <small style="color:var(--doux)">${esc(noms[i] || '')}</small></td>${K.map(([k]) => `<td class="${ecart(k, P[i][k]) ? 'eq-o' : ''}">${P[i][k] || '·'}</td>`).join('')}<td><b>${K.reduce((s, [k]) => s + P[i][k], 0)}</b></td></tr>`).join('')}</table></div>
+    <div class="calc-note" style="margin-top:10px">En orange : écart de plus de 20 % et d'au moins 2 avec la moyenne de ceux qui en ont fait. D'après les plannings reçus (la dernière feuille fait foi) et les échanges acceptés.</div>`;
+}
+// Journal : qui a changé quoi (60 derniers jours) — serveur v27
+const JR = { filtre: '' };
+async function vueJournal(C){
+  if(!estResp()){ location.hash = 'accueil'; return; }
+  barre('Journal', 'Qui a changé quoi, 60 derniers jours', true);
+  C.innerHTML = CHARGE;
+  let l; try{ delete cacheMem['cadre_journal|']; l = (await api('cadre_journal')).lignes || []; }
+  catch(e){ C.innerHTML = `<div class="msg">${e.message === 'action' ? 'Le journal sera actif après la mise à jour du serveur (version 27).' : esc(e.message)}</div>`; return; }
+  JR.l = l;
+  C.innerHTML = `<input type="search" id="jr-f" placeholder="Filtrer (nom, initiales, date, « Chronos »…)" value="${esc(JR.filtre)}" style="margin-bottom:10px">
+    <div class="ms-liste" id="jr-l"></div>`;
+  const maj = () => { const f = JR.filtre.toLowerCase(), v = JR.l.filter(x => !f || (x.qui + ' ' + x.quoi + ' ' + x.quand).toLowerCase().includes(f));
+    $('#jr-l').innerHTML = v.slice(0, 300).map(x => `<div class="bu-l"><div class="q"><b>${esc(x.quoi)}</b><small>${esc(x.qui)} · ${esc(dCourt(x.quand.slice(0, 10)))} ${esc(x.quand.slice(11, 16))}</small></div></div>`).join('') || '<div class="bu-l bu-vide"><div class="q"><small>Rien trouvé.</small></div></div>'; };
+  $('#jr-f').oninput = e => { JR.filtre = e.target.value; maj(); }; maj();
+}
 // v296 : notes écrites sur la feuille du planning (« Le 24/12 : … »), pour un jour donné
 function notesJour(p, j){
   const dd = dloc(j), jj = String(dd.getDate()).padStart(2,'0') + '/' + String(dd.getMonth() + 1).padStart(2,'0');
@@ -2396,7 +2557,7 @@ async function vueSuiviChangements(C){
   const du = l.filter(e => String(e.date).slice(0, 7) === SC.mois).sort((a, b) => String(a.date).localeCompare(String(b.date)));
   const ok = du.filter(e => e.chronos && (!ga(e) || e.standard)).length;
   const [an, mo] = SC.mois.split('-').map(Number);
-  C.innerHTML = `<div class="puces" style="margin:0 0 10px">${mois.map(m => { const [a, b] = m.split('-').map(Number); return `<span class="pu" style="--sc:${m === SC.mois ? '66,165,245' : '120,144,156'};cursor:pointer${m === SC.mois ? ';background:rgb(66,165,245);color:#fff' : ''}" onclick="SC.mois='${m}';afficher()">${MOIS[b - 1].slice(0, 4)}. ${a}</span>`; }).join('')}</div>
+  C.innerHTML = `<div class="puces" style="margin:0 0 10px">${mois.map(m => { const [a, b] = m.split('-').map(Number); return `<span class="pu" style="--sc:${m === SC.mois ? '66,165,245' : '120,144,156'};cursor:pointer${m === SC.mois ? ';background:rgb(66,165,245);color:#fff' : ''}" onclick="SC.mois='${m}';afficher()">${MOIS_C[b - 1]} ${a}</span>`; }).join('')}</div>
     <div class="calc-note" style="margin-bottom:8px"><b>${MOIS[mo - 1]} ${an}</b> · ${du.length} échange${du.length > 1 ? 's' : ''} accepté${du.length > 1 ? 's' : ''} · <b style="color:${ok === du.length ? '#a5d6a7' : '#ffcc80'}">${ok}/${du.length} traité${ok > 1 ? 's' : ''}</b>${local ? ' · historique complet après la mise à jour du serveur (v27)' : ''}</div>
     <div class="ms-liste">${du.map(e => `<div class="bu-l"><div class="q"><b>${esc(dCourt(String(e.date).slice(0, 10)))}</b> · ${esc(e.poste || '')}${ga(e) ? ' <span class="bu-ga">garde / astreinte</span>' : ''}<small>${esc(de(e) || '?')} → ${esc(vers(e) || '?')}${e.reprisLe ? ' · accepté le ' + esc(dCourt(String(e.reprisLe).slice(0, 10))) : ''}</small></div>
       <div class="bu-c" style="align-items:flex-end;text-align:right">${ga(e) ? etat(e.standard, 'Standard prévenu') : ''}${etat(e.chronos, 'Reporté dans Chronos')}</div></div>`).join('')}</div>`;
@@ -2451,39 +2612,47 @@ async function vueBureau(C){
   const ligne = e => `<div class="bu-l ${fini(e) ? 'bu-fini' : ''}"><div class="q"><b>${esc(dCourt(String(e.date).slice(0, 10)))}</b> · ${esc(e.poste || '')}${estGA(e) ? ' <span class="bu-ga">garde / astreinte</span>' : ''}<small>${qui(e)}${e.reprisLe ? ' · accepté le ' + esc(dCourt(String(e.reprisLe).slice(0, 10))) : ''}</small></div>
     <div class="bu-c">${estGA(e) ? `<label ${qd(e.standard)}><input type="checkbox" ${e.standard ? 'checked' : ''} onchange="buCoche('${esc(e.id)}','standard',this)"> Standard prévenu</label>` : ''}
     <label ${qd(e.chronos)}><input type="checkbox" ${e.chronos ? 'checked' : ''} onchange="buCoche('${esc(e.id)}','chronos',this)"> Reporté dans Chronos</label></div></div>`;
-  C.innerHTML = tete + `<div class="bu-grille"><div class="bu-col">
-    <h2>Changements ${n(aFaire.length)}</h2>
-    <div class="ms-liste">${aFaire.map(ligne).join('') || '<div class="bu-l bu-vide"><div class="q"><small>Rien à traiter : tous les échanges sont reportés.</small></div></div>'}</div>
+  const sc = (k, s) => `<span data-cpt="${k}">${s}</span>`;
+  C.innerHTML = tete + `<div id="bu-auj">${BU.auj || ''}</div><div class="bu-grille"><div class="bu-col">
+    <h2>Échanges à traiter ${n(aFaire.length)}</h2>
+    ${aFaire.length ? `<div class="ms-liste">${aFaire.map(ligne).join('')}</div>` : '<div class="bu-ok bu-vide">✓ Aucun échange à traiter</div>'}
+    <button class="bu-suivi" onclick="remplacement()">🆘 Absence : chercher un remplaçant ›</button>
     <button class="bu-suivi" onclick="location.hash='#suivi-changements'">📋 Suivi mois par mois${faits.length ? ` · ${faits.length} traité${faits.length > 1 ? 's' : ''} récemment` : ''} ›</button>
     ${BU.local ? '<div class="calc-note" style="margin-top:6px">Cases gardées sur cet appareil jusqu\'à la mise à jour du serveur (v27).</div>' : ''}
     <h2>Gestion des heures (+/-) ${hsAtt === null ? '' : n(hsAtt)}</h2>
-    <div class="tuiles bu-t">${outil('--sarcelle', 'tendance', 'À valider', hsAtt === null ? '' : hsAtt + ' ligne' + (hsAtt > 1 ? 's' : '') + ' en attente', "location.hash='#heures/tous'")}</div>
+    <div class="tuiles bu-t">${outil('--sarcelle', 'tendance', hsAtt ? hsAtt + ' déclaration' + (hsAtt > 1 ? 's' : '') + ' à valider' : 'Tout est validé', 'Suivi mois par mois', "location.hash='#heures/tous'")}</div>
     </div><div class="bu-col">
     <h2>Équipe</h2>
     <div class="tuiles bu-t">
       ${outil('--bleu', 'cal', 'Planning de l\'équipe', 'Jour par jour', "PL.mode='jour';localStorage.setItem('pl_mode','jour');location.hash='#planning'")}
       ${outil('--sarcelle', 'equipe', 'Planning par IADE', 'Les postes d\'une personne', "PL.mode='moi';localStorage.setItem('pl_mode','moi');location.hash='#planning'")}
-      ${outil('--rouge', 'coeur', 'Gardes', 'À venir et équité', "location.hash='#gardes'")}
-      ${outil('--violet', 'note', 'Nuits', 'À venir et équité', "location.hash='#nuits'")}
-      ${outil('--ambre', 'tel', 'Astreintes', 'De toute l\'équipe', "location.hash='#astreintes/tous'")}
-      ${outil('--violet', 'cal', 'Désidératas', 'De toute l\'équipe', "location.hash='#desid/tous'")}
+      ${outil('--rouge', 'coeur', 'Gardes', sc('gardes', 'À venir'), "location.hash='#gardes'")}
+      ${outil('--violet', 'note', 'Nuits', sc('nuits', 'À venir'), "location.hash='#nuits'")}
+      ${outil('--ambre', 'tel', 'Astreintes', sc('astr', 'Déplacements notés'), "location.hash='#astreintes/tous'")}
+      ${outil('--violet', 'cal', 'Désidératas', sc('desid', 'Souhaits de l\'équipe'), "location.hash='#desid/tous'")}
+      ${outil('--vert', 'equipe', 'Bourse aux échanges', sc('bourse', 'Proposer, reprendre, remplacer'), "location.hash='#echanges'")}
+      ${outil('--rouge', 'tendance', 'Équité', 'Gardes, nuits, astreintes par an', "location.hash='#equite'")}
       ${moi.role === 'admin' ? outil('--rouge', 'cle', 'Gérer l\'équipe', 'Comptes, rôles, adjoint', "location.hash='#equipe'") : ''}
     </div>
-    <h2>Planning</h2>
+    <h2>Publication et suivi</h2>
     <div class="tuiles bu-t">
       ${outil('--bleu', 'images', 'Publier le planning', 'Fichier Excel : aperçu, puis Valider', "location.hash='#publier'")}
-      ${outil('--ambre', 'tendance', 'Effectifs', 'Jours où il manque quelqu\'un', "location.hash='#effectifs'")}
+      ${outil('--ambre', 'tendance', 'Effectifs', sc('effectifs', 'Jours où il manque quelqu\'un'), "location.hash='#effectifs'")}
+      ${outil('--sarcelle', 'note', 'Récap du mois', 'Pour la paie · Excel', "location.hash='#recap'")}
+      ${outil('--violet', 'info', 'Journal', 'Qui a changé quoi', "location.hash='#journal'")}
     </div>
     </div></div>
     <div class="bu-grille bu-bas"><div class="bu-col">
     ${notes.length ? `<h2>Notes du planning</h2><div class="ms-liste">${notes.map(x => `<div class="bu-l"><div class="q"><b>${x.j === iso(new Date()) ? 'Aujourd\'hui' : esc(dCourt(x.j))}</b>${x.n.map(t => `<div class="bu-at" style="-webkit-line-clamp:4">• ${esc(t)}</div>`).join('')}</div></div>`).join('')}</div>` : ''}
     </div><div class="bu-col">
     <h2>Annonces</h2>
-    <div class="ms-liste">${ann.slice(0, 3).map((a, i) => `<div class="bu-l"><div class="q"><b>${esc(a['Titre'])}</b><small>${esc(a['Date'])}${a['Auteur'] ? ' · ' + esc(a['Auteur']) : ''}</small>${a['Texte'] ? `<div class="bu-at">${esc(a['Texte'])}</div>` : ''}</div>${a['Auteur'] && a['Auteur'] === ((moi.prenom || '') + ' ' + (moi.nom || '')).trim() ? `<button class="bu-x" title="Retirer" onclick="annRetirer(${i})">✕</button>` : ''}</div>`).join('')
-      || '<div class="bu-l bu-vide"><div class="q"><small>Aucune annonce.</small></div></div>'}</div>
+    ${ann.length ? '' : '<!--'}<div class="ms-liste">${ann.slice(0, 3).map((a, i) => `<div class="bu-l"><div class="q"><b>${esc(a['Titre'])}</b><small>${esc(a['Date'])}${a['Auteur'] ? ' · ' + esc(a['Auteur']) : ''}</small>${a['Texte'] ? `<div class="bu-at">${esc(a['Texte'])}</div>` : ''}</div>${a['Auteur'] && a['Auteur'] === ((moi.prenom || '') + ' ' + (moi.nom || '')).trim() ? `<button class="bu-x" title="Retirer" onclick="annRetirer(${i})">✕</button>` : ''}</div>`).join('')
+      || ''}</div>${ann.length ? '' : '-->'}
     <div class="bu-ab"><button class="bouton-plein bu-petit" onclick="annNouvelle()">📢 Publier une annonce</button>${ann.length > 3 ? `<button class="bouton-plein" style="background:var(--carte2)" onclick="location.hash='#annonces'">Toutes (${ann.length})</button>` : ''}</div>
     </div></div>
     <div class="version-pied">Version ${VERSION.split('-').pop()} · version cadre</div>`;
+  nomsMap().then(bureauAujourdhui).then(h => { BU.auj = h; const z = document.getElementById('bu-auj'); if(z) z.innerHTML = h; }).catch(() => {});
+  bureauCompteurs();
 }
 const dCourt = j => { const d = dloc(j); return JS[d.getDay()] + ' ' + d.getDate() + '/' + String(d.getMonth() + 1).padStart(2, '0'); };
 const AST = { mois: null, liste: null }, DES = { liste: null }, HS = { liste: null, mois: null, signe: 1 };
@@ -2691,7 +2860,7 @@ async function vueHeuresEquipe(C){
   const plus = som(duMois, x => x.minutes > 0), moins = som(duMois, x => x.minutes < 0);
   HS.export = { titre: `Gestion des heures (+/-) · ${MOIS[mo - 1]} ${an}`, pers };
   const puce = m => { const [a, b] = m.split('-').map(Number), n = l.filter(x => x.date.startsWith(m) && !x.valide).length, on = m === HS.mois;
-    return `<span class="pu" style="--sc:${on ? '66,165,245' : '120,144,156'};cursor:pointer${on ? ';background:rgb(66,165,245);color:#fff' : ''}" onclick="HS.mois='${m}';afficher()">${MOIS[b - 1].slice(0, 4)}. ${a}${n ? ` <span class="bu-n">${n}</span>` : ''}</span>`; };
+    return `<span class="pu" style="--sc:${on ? '66,165,245' : '120,144,156'};cursor:pointer${on ? ';background:rgb(66,165,245);color:#fff' : ''}" onclick="HS.mois='${m}';afficher()">${MOIS_C[b - 1]} ${a}${n ? ` <span class="bu-n">${n}</span>` : ''}</span>`; };
   C.innerHTML = `<div class="puces" style="margin:0 0 10px">${mois.map(puce).join('')}</div>
     <div class="cpt" style="margin-bottom:10px"><div class="cpt-l"><b>${MOIS[mo - 1]} ${an}</b><b>${Object.keys(pers).length} personne${Object.keys(pers).length > 1 ? 's' : ''}</b></div>
       <div class="cpt-l"><span>En plus</span><b>${dureeHS(plus)}</b></div><div class="cpt-l"><span>En moins</span><b class="hs-moins">${dureeHS(moins)}</b></div>
@@ -4053,6 +4222,7 @@ function duree(x){ if(x.decale || x.role==='AS') return ''; if(/sspi/i.test(x.se
 function enRepos(p, j, ini){ if(ini && postesDuJour(p,j).some(x=>x.initiales===ini)) return false; const r=(p.repos||[]).find(x=>x.date===j); if(r && r.initiales.includes(ini)) return true; return !!ini && !postesDuJour(p,j).some(x=>x.initiales===ini) && !(p.mention_jour||[]).some(x=>x.date===j); }
 // ===== Version cadre : Effectifs (24/12/2026) — postes pourvus par jour, comparés aux besoins de l'Excel de la cadre =====
 // Besoins lus dans les lignes « Compte » du modèle 2025 (semaine : V 5, O 4, L 4, E 2, M I 11 12 14 N 1 ; week-end : N 1, garde 1). À confirmer avec elle.
+const MOIS_C = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
 const EF = { idx: null };
 const EF_POSTES = [['V','Viscéral',/visc/i,5],['O','Ortho',/ortho/i,4],['L','ORL / OPH',/orl|oph/i,4],['E','Endoscopies',/endo/i,2],['M','Maternité',/mater/i,1],
   ['I','Interventionnel',/interv/i,1],['♥','Cardio',/cardio/i,null],['SSPI','SSPI BOV',/sspi/i,null],['RI','RI / Midline',/^\s*RI\b|midl/i,null],
