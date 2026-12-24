@@ -964,7 +964,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-24-338';
+const VERSION = '2026-12-24-339';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -2059,8 +2059,6 @@ const ADMIN = [
   <li><b>Ajouter un collègue</b> : choisir le <b>Rôle</b> (Aide-soignant(e), IADE ou Cadre) et <b>Pose de midline</b> (oui / non) — un aide-soignant mal réglé verrait la bourse des IADE.</li>
   <li><b>Recommandations SFAR</b> : une page de la SFAR (actualisation GIHP sur les AOD) est illisible chaque matin ; l'ancienne version reste présente.</li>
   <li><b>À venir</b> : congés 2027, nuits 2028, « Vérifie ton salaire » (règles de paie à recueillir), PTAH : mode d'emploi.</li></ul>`],
- ['--vert', 'tendance', 'Nouveautés par version', `
-  <p>Ce que chaque version a apporté, la plus récente en haut. Complété à chaque nouvelle version.</p><div class="ph-table gd-table"><table><tr><td><b>338</b></td><td>Gérer l'équipe : liste rangée par catégorie (administrateurs, cadre, IADE, aides-soignants, accès coupés) avec le nombre de chacun</td></tr><tr><td><b>337</b></td><td>Nouveautés : la plus récente en haut</td></tr><tr><td><b>336</b></td><td>Accueil IADE : la carte « Midlines » (pour ceux qui les posent) remonte juste sous « Mon planning »</td></tr><tr><td><b>335</b></td><td>Administration : cette rubrique « Nouveautés par version »</td></tr><tr><td><b>Serveur 27</b></td><td>Installé le 24/12 : Accepter / Refuser les désidératas, annonces par la cadre, Standard / Chronos enregistrés, journal, déplacements reportés, « Pas déplacé », notification de remplacement</td></tr><tr><td><b>334</b></td><td>IADE : bandeau « 🆘 Remplacement demandé par la cadre » dans la bourse ; « ✓ reporté dans Chronos » sur les déplacements et les heures</td></tr><tr><td><b>333</b></td><td>Journal : dates lisibles</td></tr><tr><td><b>331</b></td><td>Récap paie sans les heures +/- (récupérées, pas payées)</td></tr><tr><td><b>330</b></td><td>Planning de travail : brouillon du mois (Excel ou mois vide), pinceau de codes, besoins du jour, contrôles des désidératas, publication avec confirmation (envoi à activer)</td></tr><tr><td><b>327 → 329</b></td><td>Tuile « Planning » unique (L'équipe à gauche) ; « Par IADE » en calendrier de 7 jours, tous les jours affichés</td></tr><tr><td><b>326, 332</b></td><td>Questions à poser à la cadre (astreinte sans déplacement, moment d'application des échanges de garde / astreinte)</td></tr><tr><td><b>325</b></td><td>IADE : rappel « Pense à noter ton astreinte » dans Ma semaine, « Pas déplacé » en un toucher ; cadre : Non déplacé / Non renseigné</td></tr><tr><td><b>322 → 324</b></td><td>Tuile unique « Gardes · nuits · astreintes » : tableau À venir / Passées / Déplacements (déplacé ou non)</td></tr><tr><td><b>320 → 321</b></td><td>Ordre de la colonne de gauche ; cartes simples colorées comme à droite</td></tr><tr><td><b>319</b></td><td>Déplacements d'astreinte à reporter dans Chronos (Bureau + suivi) ; correction tuile Astreintes et Récap</td></tr><tr><td><b>317 → 318</b></td><td>Gestion des heures : récapitulatif collectif retiré ; chaque déclaration avec « Reporté dans Chronos »</td></tr><tr><td><b>314 → 316</b></td><td>Colonne de gauche plus lisible, une rubrique = un titre avec son « Suivi mois par mois »</td></tr><tr><td><b>312 → 313</b></td><td>Tuile « Absence » ; fenêtre « Chercher un remplaçant » refaite (3 étapes, plusieurs jours, postes trouvés dans le planning)</td></tr><tr><td><b>311</b></td><td>« À traiter » en groupes de couleur (gardes et astreintes, échanges, désidératas, absences) ; Suivi mois par mois des catégories</td></tr><tr><td><b>308 → 310</b></td><td>Bandeau « Aujourd'hui » à droite de « Bonjour », sans nuits ; garde affichée seulement week-ends / fériés</td></tr><tr><td><b>307</b></td><td>Bandeau « Aujourd'hui », chiffres sur les tuiles, « Chercher un remplaçant », Récap du mois (paie, Excel), Équité, Journal</td></tr><tr><td><b>306</b></td><td>Notes du planning et annonces en bas du Bureau</td></tr><tr><td><b>305</b></td><td>Bureau rééquilibré ; la cadre garde ses propres initiales</td></tr><tr><td><b>304</b></td><td>Planning de la cadre : onglet « Suivi équipe » retiré (déjà sur le Bureau)</td></tr><tr><td><b>301 → 303</b></td><td>Nom définitif « Gestion des heures +/- », pour la cadre et pour les IADE</td></tr><tr><td><b>300</b></td><td>Heures sup. renommées « heures en plus / en moins », suivi mois par mois (puces des mois, solde, validées)</td></tr></table></div>`],
  ['--ambre', 'info', 'Questions à trancher ensemble', `
   <p>Sujets mis de côté, à décider entre administrateurs. Une fois tranché, le dire à l'administrateur principal (qui le fait faire par Claude).</p>
   <ul><li><b>Agenda automatique (abonnement)</b> (20/12/2026) : aujourd'hui, « Ajouter mes postes à mon agenda » demande 3 appuis à chaque nouveau planning. Possible : une adresse d'agenda personnelle, ajoutée <b>une seule fois</b> (depuis un ordinateur pour Google Agenda), puis les postes arrivent seuls. Contre : mise à jour du serveur, adresse secrète par personne (à garder pour soi), Google met jusqu'à quelques heures à se rafraîchir.</li>
@@ -2091,39 +2089,6 @@ const ADMIN = [
   <ul><li>Le planning est <b>lu automatiquement</b> dès que la photo de la feuille de la semaine arrive sur le groupe Signal de l'équipe (ou qu'un administrateur l'envoie).</li>
   <li>Une erreur de lecture (initiales, case jaune…) : la signaler à l'administrateur principal, qui la fait corriger.</li>
   <li>Les règles d'horaires (7h30 / 8h, SSPI, maternité…) sont dans le Mode d'emploi.</li></ul>`],
- ['--vert', 'cal', 'Couleurs des postes dans Google Agenda', `
-  <p>Pour un collègue qui le demande : un petit script dans <b>son propre compte Google</b> colore tout seul les postes importés avec « Ajouter mes postes à mon agenda » : <b>vert</b> = jour de travail, <b>rouge</b> = garde, astreinte ou nuit. Ses autres rendez-vous ne bougent pas (le script ne touche que les événements dont la note contient « Portail IADE »). Gratuit, rien ne passe par le portail.</p>
-  <p><b>Installation (une seule fois, 5 minutes, sur un ordinateur)</b></p>
-  <ol><li>Copier le script ci-dessous (bouton « Copier le script ») et se l'envoyer (mail, Signal…) pour l'avoir sur l'ordinateur.</li>
-  <li>Sur l'ordinateur, aller sur <b>script.google.com</b> avec le compte Google de son agenda.</li>
-  <li><b>« Nouveau projet »</b> (en haut à gauche), puis renommer « Projet sans titre » en <b>Couleurs agenda</b>.</li>
-  <li>Effacer tout le code affiché, coller le script.</li>
-  <li>Cliquer sur la <b>disquette</b> (Enregistrer).</li>
-  <li>En haut, dans la liste des fonctions, choisir <b>installer</b>, puis <b>Exécuter</b>.</li>
-  <li>Autorisation Google : <b>« Examiner les autorisations »</b> → son compte → <b>« Paramètres avancés »</b> (en bas à gauche) → <b>« Accéder à Couleurs agenda (non sécurisé) »</b> → <b>« Autoriser »</b>. C'est normal : le script est le sien, Google ne l'a simplement pas vérifié.</li>
-  <li>Attendre <b>« Exécution terminée »</b> : les postes déjà importés changent de couleur.</li></ol>
-  <p>Ensuite plus rien à faire : le script repasse <b>toutes les heures</b> (de la semaine passée à 4 mois devant). Après un import, les couleurs arrivent dans l'heure. Pour l'arrêter : script.google.com → le projet → icône réveil (Déclencheurs) → supprimer.</p>
-  <textarea id="script-couleurs" readonly style="width:100%;height:220px;font:12px/1.4 monospace;background:var(--carte,#111);color:inherit;border:1px solid rgba(127,127,127,.35);border-radius:10px;padding:8px;box-sizing:border-box">// Couleurs des postes du portail dans Google Agenda : vert = travail, rouge = garde / astreinte / nuit
-const ROUGE = /garde|astreinte|nuit/i;
-
-function colorer() {
-  const debut = new Date(); debut.setDate(debut.getDate() - 7);
-  const fin = new Date(); fin.setDate(fin.getDate() + 120);
-  CalendarApp.getAllOwnedCalendars().forEach(cal =&gt; {
-    cal.getEvents(debut, fin).forEach(e =&gt; {
-      if (!/Portail IADE/.test(e.getDescription())) return;   // seulement les postes importés du portail
-      const c = ROUGE.test(e.getTitle()) ? CalendarApp.EventColor.RED : CalendarApp.EventColor.GREEN;
-      if (e.getColor() !== c) e.setColor(c);
-    });
-  });
-}
-
-function installer() {
-  ScriptApp.getProjectTriggers().forEach(t =&gt; ScriptApp.deleteTrigger(t));
-  ScriptApp.newTrigger('colorer').timeBased().everyHours(1).create();
-  colorer();
-}</textarea>
-  <button class="bouton-plein" onclick="navigator.clipboard.writeText(document.getElementById('script-couleurs').value).then(()=>dialogue('Script copié.'),()=>dialogue('Copie impossible : sélectionne le texte à la main.'))">Copier le script</button>`],
  ['--ambre', 'equipe', 'Bourse aux échanges', `
   <p>Onglet <b>Echanges</b>. Pour retirer une annonce erronée : mettre <b>Statut</b> = <i>retiré</i>. Un échange accepté (statut <i>accepté</i>) modifie le planning affiché des deux personnes. La validation par le cadre reste nécessaire pour les gardes et astreintes.</p>`],
  ['--violet', 'doc', 'Protocoles et documents', `
@@ -3356,6 +3321,39 @@ const GUIDE = [
   <p>Pour <b>céder ou reprendre un poste</b> : Accueil → Bourse aux échanges. Un collègue répond, l'auteur <b>accepte</b>, et le planning des deux est mis à jour (repos / poste).</p>
   <p>Quand un collègue propose ou cherche un poste, ou répond à ton annonce, un bandeau et la carte « Bourse aux échanges » <b>clignotent</b> sur l'accueil (pas de notification : il faut ouvrir le portail). La validation par le cadre reste nécessaire <b>pour les gardes et les astreintes</b>.</p>
   <p><b>Deux bourses séparées :</b> les IADE ne voient et n'échangent qu'entre IADE, les aides-soignants qu'entre aides-soignants. Le planning de l'équipe est quand même corrigé pour tout le monde après un échange accepté.</p>`, 'Planning'],
+ ['--vert', 'cal', 'Couleurs des postes dans Google Agenda', `
+  <p>Si tu le souhaites : un petit script dans <b>ton propre compte Google</b> colore tout seul les postes importés avec « Ajouter mes postes à mon agenda » : <b>vert</b> = jour de travail, <b>rouge</b> = garde, astreinte ou nuit. Ses autres rendez-vous ne bougent pas (le script ne touche que les événements dont la note contient « Portail IADE »). Gratuit, rien ne passe par le portail.</p>
+  <p><b>Installation (une seule fois, 5 minutes, sur un ordinateur)</b></p>
+  <ol><li>Copier le script ci-dessous (bouton « Copier le script ») et se l'envoyer (mail, Signal…) pour l'avoir sur l'ordinateur.</li>
+  <li>Sur l'ordinateur, aller sur <b>script.google.com</b> avec le compte Google de son agenda.</li>
+  <li><b>« Nouveau projet »</b> (en haut à gauche), puis renommer « Projet sans titre » en <b>Couleurs agenda</b>.</li>
+  <li>Effacer tout le code affiché, coller le script.</li>
+  <li>Cliquer sur la <b>disquette</b> (Enregistrer).</li>
+  <li>En haut, dans la liste des fonctions, choisir <b>installer</b>, puis <b>Exécuter</b>.</li>
+  <li>Autorisation Google : <b>« Examiner les autorisations »</b> → son compte → <b>« Paramètres avancés »</b> (en bas à gauche) → <b>« Accéder à Couleurs agenda (non sécurisé) »</b> → <b>« Autoriser »</b>. C'est normal : le script est le sien, Google ne l'a simplement pas vérifié.</li>
+  <li>Attendre <b>« Exécution terminée »</b> : les postes déjà importés changent de couleur.</li></ol>
+  <p>Ensuite plus rien à faire : le script repasse <b>toutes les heures</b> (de la semaine passée à 4 mois devant). Après un import, les couleurs arrivent dans l'heure. Pour l'arrêter : script.google.com → le projet → icône réveil (Déclencheurs) → supprimer.</p>
+  <textarea id="script-couleurs" readonly style="width:100%;height:220px;font:12px/1.4 monospace;background:var(--carte,#111);color:inherit;border:1px solid rgba(127,127,127,.35);border-radius:10px;padding:8px;box-sizing:border-box">// Couleurs des postes du portail dans Google Agenda : vert = travail, rouge = garde / astreinte / nuit
+const ROUGE = /garde|astreinte|nuit/i;
+
+function colorer() {
+  const debut = new Date(); debut.setDate(debut.getDate() - 7);
+  const fin = new Date(); fin.setDate(fin.getDate() + 120);
+  CalendarApp.getAllOwnedCalendars().forEach(cal =&gt; {
+    cal.getEvents(debut, fin).forEach(e =&gt; {
+      if (!/Portail IADE/.test(e.getDescription())) return;   // seulement les postes importés du portail
+      const c = ROUGE.test(e.getTitle()) ? CalendarApp.EventColor.RED : CalendarApp.EventColor.GREEN;
+      if (e.getColor() !== c) e.setColor(c);
+    });
+  });
+}
+
+function installer() {
+  ScriptApp.getProjectTriggers().forEach(t =&gt; ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('colorer').timeBased().everyHours(1).create();
+  colorer();
+}</textarea>
+  <button class="bouton-plein" onclick="navigator.clipboard.writeText(document.getElementById('script-couleurs').value).then(()=>dialogue('Script copié.'),()=>dialogue('Copie impossible : sélectionne le texte à la main.'))">Copier le script</button>`, 'Planning'],
  ['--rouge', 'coeur', 'Urgence et arrêt cardiaque', `
   <p><b>Une seule adresse pour chaque chose :</b> l'urgence est dans le bouton rouge, l'antibioprophylaxie et Vidal dans la barre du bas, les fiches, recommandations et protocoles dans la <b>Bibliothèque</b>, le calcul des doses dans <b>Calculs</b> (et dans le bouton rouge).</p>
   <p>Sur la page Urgence, le gros bouton rouge <b>Arrêt cardiaque</b> est en haut ; les numéros utiles sont en dessous (affichés seulement, sans appel direct). Sur la page Arrêt cardiaque, « Démarrer l'arrêt » reste en bas de l'écran pendant qu'on lit l'algorithme, et les <b>4H 4T</b> se cochent au doigt.</p>
@@ -3391,6 +3389,8 @@ const GUIDE = [
   <li><b>Axes d'amélioration · Portail IADE</b> (rubrique Participer) : une idée ou une erreur sur le portail. Comme pour HM, l'auteur ou un administrateur coche <b>« Fait »</b> : la proposition reste visible une semaine, puis disparaît.</li></ul>`, 'Calculs'],
  ['--vert', 'tendance', 'Axes d\'amélioration (HM et portail)', `
   <p>Un souci ou une idée pour <b>HM (Hôpital Manager)</b> ? Accueil → <b>Participer</b> → <b>Axes d'amélioration · Hôpital Manager</b> → <b>« Proposer une amélioration d'HM »</b>, en l'écrivant ou au <b>micro</b> (le texte entendu s'affiche en direct ; dis « virgule », « point » ou « à la ligne »). Choisis le ou les <b>secteurs</b> concernés. Toutes les propositions sont visibles par l'équipe, avec le nom et la date, pour les faire remonter ensemble. Tu peux retirer la tienne. Tu peux <b>joindre une capture d'écran d'HM</b> (📷). Les administrateurs ont un bouton <b>« Exporter la liste des desiderata HM »</b> (mail, Signal, copie…).</p>`, 'Participer'],
+ ['--vert', 'tendance', 'Nouveautés par version', `
+  <p>Ce que chaque version a apporté, la plus récente en haut. Complété à chaque nouvelle version.</p><div class="ph-table gd-table"><table><tr><td><b>338</b></td><td>Gérer l'équipe : liste rangée par catégorie (administrateurs, cadre, IADE, aides-soignants, accès coupés) avec le nombre de chacun</td></tr><tr><td><b>339</b></td><td>« Nouveautés par version » et « Couleurs des postes dans Google Agenda » passent de l'Administration au Mode d'emploi : visibles par toute l'équipe</td></tr><tr><td><b>337</b></td><td>Nouveautés : la plus récente en haut</td></tr><tr><td><b>336</b></td><td>Accueil IADE : la carte « Midlines » (pour ceux qui les posent) remonte juste sous « Mon planning »</td></tr><tr><td><b>335</b></td><td>Administration : cette rubrique « Nouveautés par version »</td></tr><tr><td><b>Serveur 27</b></td><td>Installé le 24/12 : Accepter / Refuser les désidératas, annonces par la cadre, Standard / Chronos enregistrés, journal, déplacements reportés, « Pas déplacé », notification de remplacement</td></tr><tr><td><b>334</b></td><td>IADE : bandeau « 🆘 Remplacement demandé par la cadre » dans la bourse ; « ✓ reporté dans Chronos » sur les déplacements et les heures</td></tr><tr><td><b>333</b></td><td>Journal : dates lisibles</td></tr><tr><td><b>331</b></td><td>Récap paie sans les heures +/- (récupérées, pas payées)</td></tr><tr><td><b>330</b></td><td>Planning de travail : brouillon du mois (Excel ou mois vide), pinceau de codes, besoins du jour, contrôles des désidératas, publication avec confirmation (envoi à activer)</td></tr><tr><td><b>327 → 329</b></td><td>Tuile « Planning » unique (L'équipe à gauche) ; « Par IADE » en calendrier de 7 jours, tous les jours affichés</td></tr><tr><td><b>326, 332</b></td><td>Administration : questions à trancher</td></tr><tr><td><b>325</b></td><td>IADE : rappel « Pense à noter ton astreinte » dans Ma semaine, « Pas déplacé » en un toucher ; cadre : Non déplacé / Non renseigné</td></tr><tr><td><b>322 → 324</b></td><td>Tuile unique « Gardes · nuits · astreintes » : tableau À venir / Passées / Déplacements (déplacé ou non)</td></tr><tr><td><b>320 → 321</b></td><td>Ordre de la colonne de gauche ; cartes simples colorées comme à droite</td></tr><tr><td><b>319</b></td><td>Déplacements d'astreinte à reporter dans Chronos (Bureau + suivi) ; correction tuile Astreintes et Récap</td></tr><tr><td><b>317 → 318</b></td><td>Gestion des heures : récapitulatif collectif retiré ; chaque déclaration avec « Reporté dans Chronos »</td></tr><tr><td><b>314 → 316</b></td><td>Colonne de gauche plus lisible, une rubrique = un titre avec son « Suivi mois par mois »</td></tr><tr><td><b>312 → 313</b></td><td>Tuile « Absence » ; fenêtre « Chercher un remplaçant » refaite (3 étapes, plusieurs jours, postes trouvés dans le planning)</td></tr><tr><td><b>311</b></td><td>« À traiter » en groupes de couleur (gardes et astreintes, échanges, désidératas, absences) ; Suivi mois par mois des catégories</td></tr><tr><td><b>308 → 310</b></td><td>Bandeau « Aujourd'hui » à droite de « Bonjour », sans nuits ; garde affichée seulement week-ends / fériés</td></tr><tr><td><b>307</b></td><td>Bandeau « Aujourd'hui », chiffres sur les tuiles, « Chercher un remplaçant », Récap du mois (paie, Excel), Équité, Journal</td></tr><tr><td><b>306</b></td><td>Notes du planning et annonces en bas du Bureau</td></tr><tr><td><b>305</b></td><td>Bureau rééquilibré ; la cadre garde ses propres initiales</td></tr><tr><td><b>304</b></td><td>Planning de la cadre : onglet « Suivi équipe » retiré (déjà sur le Bureau)</td></tr><tr><td><b>301 → 303</b></td><td>Nom définitif « Gestion des heures +/- », pour la cadre et pour les IADE</td></tr><tr><td><b>300</b></td><td>Heures sup. renommées « heures en plus / en moins », suivi mois par mois (puces des mois, solde, validées)</td></tr></table></div>`, 'Participer'],
  ['--rouge', 'cle', 'Confidentialité et sécurité', `
   <p>Le site lui-même ne contient <b>aucune donnée</b> : tout est stocké dans un Google Drive dédié au portail et n'est envoyé qu'aux comptes autorisés. Aucune donnée patient, aucun nom d'établissement. Ce qui est gardé sur le téléphone (pour le mode hors réseau) reste sur le téléphone.</p>
   <p><b>Téléphone perdu ou volé ?</b> Prévenir tout de suite un administrateur du portail : il coupe l'accès depuis le portail, et il se ferme sur ce téléphone dès son ouverture suivante. Il peut ensuite rétablir l'accès : il suffit de se reconnecter avec Google sur le nouveau téléphone, l'ancien reste fermé.</p>
