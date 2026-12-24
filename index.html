@@ -740,6 +740,12 @@ body.cadre #nav-bas{display:none}body.cadre{padding-bottom:calc(20px + env(safe-
 .rp-l{display:grid;grid-template-columns:auto 82px 1fr;align-items:center;gap:8px}.rp-l input[type=text]{font-size:15px;padding:8px 10px}.rp-l.rp-off b{color:var(--doux)}
 .rp-prev{display:flex;align-items:center;gap:8px;margin:10px 0;font-size:14px}.rp-bt{margin-top:4px}.rp-bt button[disabled]{opacity:.45}
 @media (min-width:900px){.feuille-fond{align-items:center;justify-content:center}.feuille-fond>.feuille{max-width:680px;border-radius:20px}}
+@media (min-width:900px){.bu-haut{margin-top:14px}}
+.bu-h{display:flex;align-items:center;gap:8px}.bu-lien{margin-left:auto;background:none;border:0;color:rgb(66,165,245);font:600 13px system-ui;text-transform:none;letter-spacing:0;cursor:pointer;padding:2px 0}
+.bu-grp{padding:10px 10px 10px 12px;background:linear-gradient(90deg,rgba(var(--gc),.13),rgba(var(--gc),.03) 70%)}
+.bu-grp .bu-l{padding:11px 12px;font-size:15.5px}.bu-grp .bu-l small{font-size:13px;margin-top:2px}
+.bu-grp .bu-c label{font-size:14px;color:var(--txt)}.bu-grp input[type=checkbox]{width:18px;height:18px;accent-color:rgb(var(--gc))}
+.bu-ligne{width:100%;display:flex;align-items:center;text-align:left;background:none;border:0;color:var(--txt);font:inherit;cursor:pointer}.bu-ouvrir{color:rgb(var(--gc));font-weight:700;font-size:14px}
 .tuiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tuile{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:12px 13px 12px;border-radius:18px;cursor:pointer;color:var(--txt);font:inherit;
   background:linear-gradient(150deg,rgba(var(--c),.22),rgba(var(--c),.05) 65%,var(--carte));border:1px solid rgba(var(--c),.4)}
@@ -912,7 +918,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-24-313';
+const VERSION = '2026-12-24-314';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -2691,7 +2697,7 @@ async function vueBureau(C){
     <label ${qd(e.chronos)}><input type="checkbox" ${e.chronos ? 'checked' : ''} onchange="buCoche('${esc(e.id)}','chronos',this)"> Reporté dans Chronos</label></div></div>`;
   const sc = (k, s) => `<span data-cpt="${k}">${s}</span>`;
   C.innerHTML = apercu + `<div class="bu-haut">${tete}<div id="bu-auj">${BU.auj || ''}</div></div><div class="bu-grille"><div class="bu-col">
-    <h2>À traiter ${n(aFaire.length + desAT.length + absOuv.length)}</h2>
+    <h2 class="bu-h">À traiter ${n(aFaire.length + desAT.length + absOuv.length)}<button class="bu-lien" onclick="location.hash='#suivi-changements'">📋 Suivi mois par mois ›</button></h2>
     ${grp('255,167,38', 'Gardes et astreintes', 'standard + Chronos', aFaire.filter(estGA).map(ligne).join(''), aFaire.filter(estGA).length)}
     ${grp('66,165,245', 'Échanges du planning', 'à reporter dans Chronos', aFaire.filter(e => !estGA(e)).map(ligne).join(''), aFaire.filter(e => !estGA(e)).length)}
     ${grp('179,157,219', 'Désidératas', 'souhaits sans réponse', desAT.slice(0, 6).map((x, i) => `<div class="bu-l"><div class="q"><b>${esc(dCourt(x.date))}</b> · ${esc(x.choix || '')}<small>${esc((x.ini ? x.ini + ' · ' : '') + (x.auteur || ''))}${x.note ? ' · ' + esc(x.note) : ''}</small></div>
@@ -2699,10 +2705,8 @@ async function vueBureau(C){
     ${grp('239,83,80', 'Absences', 'remplaçant recherché', absOuv.map(e => `<div class="bu-l"><div class="q"><b>${esc(dCourt(String(e.date).slice(0, 10)))}</b> · ${esc(e.poste || '')}<small>Absence de ${esc(e.ini || '?')} · ${(e.reponses || []).length ? `<b style="color:#a5d6a7">${(e.reponses || []).length} réponse${(e.reponses || []).length > 1 ? 's' : ''}</b>` : 'pas encore de réponse'}</small></div>
       <button class="bu-x" style="color:var(--txt)" onclick="location.hash='#echanges'">Choisir ›</button></div>`).join(''), absOuv.length)}
     ${aFaire.length || desAT.length || absOuv.length ? '' : '<div class="bu-ok bu-vide">✓ Rien à traiter</div>'}
-    <button class="bu-suivi" onclick="location.hash='#suivi-changements'">📋 Suivi mois par mois ›</button>
-    ${BU.local ? '<div class="calc-note" style="margin-top:6px">Cases gardées sur cet appareil jusqu\'à la mise à jour du serveur (v27).</div>' : ''}
-    <h2>Gestion des heures (+/-) ${hsAtt === null ? '' : n(hsAtt)}</h2>
-    <div class="tuiles bu-t">${outil('--sarcelle', 'tendance', hsAtt ? hsAtt + ' déclaration' + (hsAtt > 1 ? 's' : '') + ' à valider' : 'Tout est validé', 'Suivi mois par mois', "location.hash='#heures/tous'")}</div>
+    <h2 class="bu-h">Gestion des heures (+/-) ${hsAtt === null ? '' : n(hsAtt)}<button class="bu-lien" onclick="location.hash='#heures/tous'">📋 Suivi mois par mois ›</button></h2>
+    <div class="bu-grp" style="--gc:38,198,218"><div class="ms-liste"><button class="bu-l bu-ligne" onclick="location.hash='#heures/tous'"><div class="q"><b>${hsAtt ? hsAtt + ' déclaration' + (hsAtt > 1 ? 's' : '') + ' à valider' : '✓ Tout est validé'}</b><small>Heures en plus ou en moins notées par l'équipe</small></div><span class="bu-ouvrir">Ouvrir ›</span></button></div></div>
     </div><div class="bu-col">
     <h2>Équipe</h2>
     <div class="tuiles bu-t">
