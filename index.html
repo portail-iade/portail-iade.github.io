@@ -752,6 +752,8 @@ body.cadre #nav-bas{display:none}body.cadre{padding-bottom:calc(20px + env(safe-
 .bu-grp .bu-l{border:1px solid rgba(var(--gc),.4);border-radius:18px;background:linear-gradient(150deg,rgba(var(--gc),.22),rgba(var(--gc),.05) 65%,var(--carte));padding:12px 14px}
 .bu-grp .bu-l:first-child{border-top:1px solid rgba(var(--gc),.4)}
 .bu-grp .bu-l.bu-plus{background:none;border:0;padding:4px 6px}
+.gn-t td,.gn-t th{text-align:center}.gn-t tr.gn-we td{background:rgba(255,167,38,.08)}.gn-t tr.gn-we td:first-child{color:#ffcc80}
+.gn-t tr.gn-auj td{background:rgba(66,165,245,.15)}.gn-t tr.gn-m td{text-align:left;font-weight:800;text-transform:capitalize;color:var(--doux);padding-top:14px;background:none}
 .tuiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tuile{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:12px 13px 12px;border-radius:18px;cursor:pointer;color:var(--txt);font:inherit;
   background:linear-gradient(150deg,rgba(var(--c),.22),rgba(var(--c),.05) 65%,var(--carte));border:1px solid rgba(var(--c),.4)}
@@ -924,7 +926,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-24-322';
+const VERSION = '2026-12-24-323';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -2845,14 +2847,26 @@ function fermerFeuille(){ const f = document.getElementById('feuille'); if(f) f.
 
 // ===== Astreintes : déplacements, jour passé ou du jour =====
 // v322 (essai, Laurent) : une seule entrée « Gardes · nuits · astreintes » sur le Bureau, avec 3 onglets
-const GNA = { o: 'gardes' };
+const GNA = { o: 'gn' };
 async function vueGNA(C){
   if(!estResp()){ location.hash = 'accueil'; return; }
+  if(GNA.o !== 'astr') GNA.o = 'gn';
   const seg = () => { const b = (k, l) => `<button class="${GNA.o === k ? 'on' : ''}" onclick="GNA.o='${k}';afficher()">${l}</button>`;
-    return `<div class="seg" style="margin-bottom:10px">${b('gardes', 'Gardes')}${b('nuits', 'Nuits')}${b('astr', 'Déplacements d\'astreinte')}</div>`; };
-  if(GNA.o === 'astr') await vueAstr(C, 'tous'); else await vueGN(C, GNA.o);
-  barre('Gardes · nuits · astreintes', GNA.o === 'astr' ? 'Déplacements notés par chacun' : 'À venir et équité, d\'après les plannings reçus', true);
-  C.insertAdjacentHTML('afterbegin', seg());
+    return `<div class="seg" style="margin-bottom:10px">${b('gn', 'Gardes, nuits et astreintes à venir')}${b('astr', 'Déplacements d\'astreinte')}</div>`; };
+  if(GNA.o === 'astr'){ await vueAstr(C, 'tous'); barre('Gardes · nuits · astreintes', 'Déplacements notés par chacun', true); C.insertAdjacentHTML('afterbegin', seg()); return; }
+  // v323 : un seul tableau, jour par jour : garde, astreinte de jour, nuit, astreinte de nuit (le compteur est dans Équité)
+  barre('Gardes · nuits · astreintes', 'À venir, d\'après les plannings reçus et les échanges acceptés', true);
+  C.innerHTML = seg() + CHARGE;
+  const [g, noms] = await Promise.all([chargerGN().catch(() => ({ jours: {} })), nomsMap()]), J = g.jours || {}, auj = iso(new Date());
+  const K = [['G', 'Garde'], ['AJ', 'Astreinte jour'], ['N', 'Nuit'], ['AN', 'Astreinte nuit']];
+  const jours = Object.keys(J).filter(j => j >= auj && K.some(([k]) => (J[j][k] || []).length)).sort().slice(0, 90);
+  const cel = l => (l || []).length ? l.map(i => `<b title="${esc(noms[i] || '')}">${esc(i)}</b>`).join(', ') : '<span class="vd">·</span>';
+  let mPrec = '';
+  const lignes = jours.map(j => { const d = dloc(j), we = [0, 6].includes(d.getDay()); let h = '';
+    if(j.slice(0, 7) !== mPrec){ mPrec = j.slice(0, 7); h += `<tr class="gn-m"><td colspan="5">${MOIS[d.getMonth()]} ${d.getFullYear()}</td></tr>`; }
+    return h + `<tr class="${we ? 'gn-we' : ''} ${j === auj ? 'gn-auj' : ''}"><td><b>${esc(dCourt(j))}</b></td>${K.map(([k]) => `<td>${cel(J[j][k])}</td>`).join('')}</tr>`; }).join('');
+  C.innerHTML = seg() + (jours.length ? `<div class="ef-w"><table class="ef-t gn-t"><tr><th></th>${K.map(([, l]) => `<th>${l}</th>`).join('')}</tr>${lignes}</table></div>
+    <div class="calc-note" style="margin-top:10px">Week-ends en orange. Le compteur par personne est dans <a href="#equite">Équité</a>.</div>` : '<div class="vide">Rien d\'annoncé pour le moment.</div>');
 }
 async function vueAstr(C, id){
   if(id === 'tous') return vueAstrEquipe(C);
