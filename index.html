@@ -924,7 +924,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-24-321';
+const VERSION = '2026-12-24-322';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -1220,6 +1220,7 @@ async function afficher(){
     if(vue === 'hm' || vue === 'ameliorer'){ const m = vue === 'hm' ? 'hm' : 'portail'; if(HMV.mode !== m){ HMV.mode = m; HMV.form = false; HMV.sect = []; HMV.img = null; } return await vueHM(C); }
     if(vue === 'desid') return await vueDesid(C, id);
     if(vue === 'astreintes') return await vueAstr(C, id);
+    if(vue === 'gna') return await vueGNA(C);   // v322 (essai) : gardes, nuits et astreintes réunies pour la cadre
     if(vue === 'heures') return await vueHeures(C, id);
     if(vue === 'gardes' || vue === 'nuits') return await vueGN(C, vue);
     if(vue === 'chercher') return await vueChercher(C);
@@ -2438,7 +2439,9 @@ async function bureauCompteurs(){
   const auj = iso(new Date()), mois = auj.slice(0, 7);
   chargerGN().then(g => { const J = g.jours || {}, d = Object.keys(J).filter(j => j >= auj).sort();
     const pro = k => { const j = d.find(x => (J[x][k] || []).length); return j ? `Prochaine : ${esc(dCourt(j))} · ${esc(J[j][k].join(', '))}` : 'À venir et équité'; };
-    mettre('gardes', pro('G')); mettre('nuits', pro('N')); }).catch(() => {});
+    mettre('gardes', pro('G')); mettre('nuits', pro('N'));
+    const pj = k => { const j = d.find(x => (J[x][k] || []).length); return j ? `${esc(dCourt(j))} ${esc(J[j][k].join(', '))}` : '—'; };
+    mettre('gna', `Garde ${pj('G')} · Nuit ${pj('N')}`); }).catch(() => {});
   api('desid', 'tous').then(r => { const n = (r.lignes || []).filter(x => x.date >= auj && !x.statut).length;
     mettre('desid', n ? `<b class="bu-cn">${n} à traiter</b>` : 'Rien à traiter'); }).catch(() => {});
   api('astr', 'tous').then(r => { const n = (r.lignes || []).filter(x => String(x.date).startsWith(mois)).length;
@@ -2738,10 +2741,8 @@ async function vueBureau(C){
     <div class="tuiles bu-t">
       ${outil('--bleu', 'cal', 'Planning de l\'équipe', 'Jour par jour', "PL.mode='jour';localStorage.setItem('pl_mode','jour');location.hash='#planning'")}
       ${outil('--sarcelle', 'equipe', 'Planning par IADE', 'Les postes d\'une personne', "PL.mode='moi';localStorage.setItem('pl_mode','moi');location.hash='#planning'")}
-      ${outil('--rouge', 'coeur', 'Gardes', sc('gardes', 'À venir'), "location.hash='#gardes'")}
-      ${outil('--violet', 'note', 'Nuits', sc('nuits', 'À venir'), "location.hash='#nuits'")}
-      ${outil('--ambre', 'tel', 'Astreintes', sc('astr', 'Déplacements notés'), "location.hash='#astreintes/tous'")}
-      ${outil('--rouge', 'tendance', 'Équité', 'Gardes, nuits, astreintes par an', "location.hash='#equite'")}
+      ${outil('--rouge', 'coeur', 'Gardes · nuits · astreintes', sc('gna', 'À venir et déplacements'), "location.hash='#gna'")}
+      ${outil('--violet', 'tendance', 'Équité', 'Gardes, nuits, astreintes par an', "location.hash='#equite'")}
       ${outil('--rouge', 'alerte', 'Absence', 'Chercher un remplaçant', "remplacement()")}
       ${outil('--vert', 'equipe', 'Bourse aux échanges', sc('bourse', 'Proposer, reprendre, remplacer'), "location.hash='#echanges'")}
       ${moi.role === 'admin' ? outil('--rouge', 'cle', 'Gérer l\'équipe', 'Comptes, rôles, adjoint', "location.hash='#equipe'") : ''}
@@ -2843,6 +2844,16 @@ function feuille(html){
 function fermerFeuille(){ const f = document.getElementById('feuille'); if(f) f.remove(); }
 
 // ===== Astreintes : déplacements, jour passé ou du jour =====
+// v322 (essai, Laurent) : une seule entrée « Gardes · nuits · astreintes » sur le Bureau, avec 3 onglets
+const GNA = { o: 'gardes' };
+async function vueGNA(C){
+  if(!estResp()){ location.hash = 'accueil'; return; }
+  const seg = () => { const b = (k, l) => `<button class="${GNA.o === k ? 'on' : ''}" onclick="GNA.o='${k}';afficher()">${l}</button>`;
+    return `<div class="seg" style="margin-bottom:10px">${b('gardes', 'Gardes')}${b('nuits', 'Nuits')}${b('astr', 'Déplacements d\'astreinte')}</div>`; };
+  if(GNA.o === 'astr') await vueAstr(C, 'tous'); else await vueGN(C, GNA.o);
+  barre('Gardes · nuits · astreintes', GNA.o === 'astr' ? 'Déplacements notés par chacun' : 'À venir et équité, d\'après les plannings reçus', true);
+  C.insertAdjacentHTML('afterbegin', seg());
+}
 async function vueAstr(C, id){
   if(id === 'tous') return vueAstrEquipe(C);
   barre('Mes astreintes', 'Heures de déplacement', true);
