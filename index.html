@@ -918,7 +918,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-24-319';
+const VERSION = '2026-12-24-320';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -2716,18 +2716,17 @@ async function vueBureau(C){
     <label ${qd(e.chronos)}><input type="checkbox" ${e.chronos ? 'checked' : ''} onchange="buCoche('${esc(e.id)}','chronos',this)"> Reporté dans Chronos</label></div></div>`;
   const sc = (k, s) => `<span data-cpt="${k}">${s}</span>`;
   C.innerHTML = apercu + `<div class="bu-haut">${tete}<div id="bu-auj">${BU.auj || ''}</div></div><div class="bu-grille"><div class="bu-col">
-    ${grp('255,167,38', 'Gardes et astreintes', 'standard + Chronos', aFaire.filter(estGA).map(ligne).join(''), aFaire.filter(estGA).length)}
+    ${grp('255,167,38', 'Changements de garde et d\'astreinte', 'standard + Chronos', aFaire.filter(estGA).map(ligne).join(''), aFaire.filter(estGA).length)}
     ${grp('66,165,245', 'Échanges du planning', 'à reporter dans Chronos', aFaire.filter(e => !estGA(e)).map(ligne).join(''), aFaire.filter(e => !estGA(e)).length)}
-    ${grp('179,157,219', 'Désidératas', 'souhaits sans réponse', desAT.slice(0, 6).map((x, i) => `<div class="bu-l"><div class="q"><b>${esc(dCourt(x.date))}</b> · ${esc(x.choix || '')}<small>${esc((x.ini ? x.ini + ' · ' : '') + (x.auteur || ''))}${x.note ? ' · ' + esc(x.note) : ''}</small></div>
-      <div class="ds-bt"><button class="ok" onclick="buDesid(${i},'accepté')">✓ Accepter</button><button class="non" onclick="buDesid(${i},'refusé')">✗ Refuser</button></div></div>`).join('') + (desAT.length > 6 ? `<button class="bu-l bu-plus" onclick="location.hash='#desid/tous'">Voir les ${desAT.length} désidératas ›</button>` : ''), desAT.length)}
-    ${grp('239,83,80', 'Absences', 'remplaçant recherché', absOuv.map(e => `<div class="bu-l"><div class="q"><b>${esc(dCourt(String(e.date).slice(0, 10)))}</b> · ${esc(e.poste || '')}<small>Absence de ${esc(e.ini || '?')} · ${(e.reponses || []).length ? `<b style="color:#a5d6a7">${(e.reponses || []).length} réponse${(e.reponses || []).length > 1 ? 's' : ''}</b>` : 'pas encore de réponse'}</small></div>
-      <button class="bu-x" style="color:var(--txt)" onclick="location.hash='#echanges'">Choisir ›</button></div>`).join(''), absOuv.length)}
-    ${aFaire.length || desAT.length || absOuv.length ? '' : '<h2 class="bu-h">À traiter<button class="bu-lien" onclick="location.hash=\'#suivi-changements\'">📋 Suivi mois par mois ›</button></h2><div class="bu-ok bu-vide">✓ Rien à traiter</div>'}
     ${grp('255,213,79', 'Déplacements d\'astreinte', '', astAT.slice(0, 8).map(x => `<div class="bu-l"><div class="q"><b>${esc(dCourt(String(x.date).slice(0, 10)))} · ${esc(x.auteur || x.ini || '')}</b> <b style="margin-left:6px">${esc(x.debut)} → ${esc(x.fin)}</b> <span style="color:var(--doux)">(${hm2(x.minutes)})</span><small>${x.note ? esc(x.note) : 'sans note'}</small></div>
       <div class="bu-c"><label><input type="checkbox" onchange="buAstr('${esc(x.id)}', this)"> Reporté dans Chronos</label></div></div>`).join('') + (astAT.length > 8 ? `<button class="bu-l bu-plus" onclick="location.hash='#astreintes/tous'">Voir les ${astAT.length} déplacements ›</button>` : ''), astAT.length)}
     <h2 class="bu-h">Gestion des heures +/- ${hsAtt === null ? '' : n(hsAtt)}<button class="bu-lien" onclick="location.hash='#heures/tous'">📋 Suivi mois par mois ›</button></h2>
     ${hsL.length ? `<div class="bu-grp" style="--gc:38,198,218"><div class="ms-liste">${hsL.slice(0, 8).map(x => `<div class="bu-l"><div class="q"><b>${esc(dCourt(x.date))} · ${esc(x.auteur || x.ini || '')}</b> <b class="${x.minutes < 0 ? 'hs-moins' : ''}" style="margin-left:6px">${dureeHS(x.minutes)}</b><small>${x.motif ? esc(x.motif) : 'sans motif'}</small></div>
       <div class="bu-c"><label><input type="checkbox" onchange="buHeures('${esc(x.id)}', this)"> Reporté dans Chronos</label></div></div>`).join('')}${hsL.length > 8 ? `<button class="bu-l bu-plus" onclick="location.hash='#heures/tous'">Voir les ${hsL.length} déclarations ›</button>` : ''}</div></div>` : '<div class="bu-ok bu-vide">✓ Tout est reporté dans Chronos</div>'}
+    ${grp('239,83,80', 'Absences', 'remplaçant recherché', absOuv.map(e => `<div class="bu-l"><div class="q"><b>${esc(dCourt(String(e.date).slice(0, 10)))}</b> · ${esc(e.poste || '')}<small>Absence de ${esc(e.ini || '?')} · ${(e.reponses || []).length ? `<b style="color:#a5d6a7">${(e.reponses || []).length} réponse${(e.reponses || []).length > 1 ? 's' : ''}</b>` : 'pas encore de réponse'}</small></div>
+      <button class="bu-x" style="color:var(--txt)" onclick="location.hash='#echanges'">Choisir ›</button></div>`).join(''), absOuv.length)}
+    ${grp('179,157,219', 'Désidératas', 'souhaits sans réponse', desAT.slice(0, 6).map((x, i) => `<div class="bu-l"><div class="q"><b>${esc(dCourt(x.date))}</b> · ${esc(x.choix || '')}<small>${esc((x.ini ? x.ini + ' · ' : '') + (x.auteur || ''))}${x.note ? ' · ' + esc(x.note) : ''}</small></div>
+      <div class="ds-bt"><button class="ok" onclick="buDesid(${i},'accepté')">✓ Accepter</button><button class="non" onclick="buDesid(${i},'refusé')">✗ Refuser</button></div></div>`).join('') + (desAT.length > 6 ? `<button class="bu-l bu-plus" onclick="location.hash='#desid/tous'">Voir les ${desAT.length} désidératas ›</button>` : ''), desAT.length)}
     </div><div class="bu-col">
     <h2>Équipe</h2>
     <div class="tuiles bu-t">
