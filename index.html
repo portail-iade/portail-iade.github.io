@@ -729,6 +729,17 @@ body.cadre #nav-bas{display:none}body.cadre{padding-bottom:calc(20px + env(safe-
 .bu-gt{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 6px 2px;font-size:14px}.bu-gt b{color:rgb(var(--gc))}.bu-gt small{color:var(--doux);font-size:12px;margin-left:4px}
 .bu-grp .bu-plus{padding:8px 4px 0}
 @media (min-width:900px){.sc-g{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:start}}
+.rp h3{display:flex;align-items:center;gap:8px}
+.rp-e{background:var(--carte2,#1b2028);border:1px solid var(--ligne);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.rp-t{display:flex;align-items:center;gap:8px;font-weight:800;margin-bottom:8px}.rp-t span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:rgb(239,83,80);color:#fff;font-size:13px}
+.rp-pu{gap:6px}.rp-pu .pu{--sc:120,144,156;cursor:pointer;font:inherit;font-weight:800;color:var(--txt);min-width:50px}.rp-pu .pu.on{background:rgb(239,83,80);border-color:rgb(239,83,80);color:#fff}
+.rp-nom{margin-top:8px;color:var(--doux);font-size:14px}.rp-nom b{color:var(--txt)}
+.rp-q{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.rp-q label{display:flex;align-items:center;gap:6px;color:var(--doux);font-size:14px}
+.rp-q input[type=date]{font:inherit;font-size:15px;padding:7px 9px;border-radius:10px;border:1px solid var(--ligne);background:var(--carte);color:var(--txt);color-scheme:dark}
+.rp-vite{margin:0;min-width:250px}.rp-vite button{padding:8px 10px}.rp-postes{display:flex;flex-direction:column;gap:6px}.rp-vide{color:var(--doux);font-size:14px}
+.rp-l{display:grid;grid-template-columns:auto 82px 1fr;align-items:center;gap:8px}.rp-l input[type=text]{font-size:15px;padding:8px 10px}.rp-l.rp-off b{color:var(--doux)}
+.rp-prev{display:flex;align-items:center;gap:8px;margin:10px 0;font-size:14px}.rp-bt{margin-top:4px}.rp-bt button[disabled]{opacity:.45}
+@media (min-width:900px){.feuille-fond{align-items:center;justify-content:center}.feuille-fond>.feuille{max-width:680px;border-radius:20px}}
 .tuiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tuile{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:12px 13px 12px;border-radius:18px;cursor:pointer;color:var(--txt);font:inherit;
   background:linear-gradient(150deg,rgba(var(--c),.22),rgba(var(--c),.05) 65%,var(--carte));border:1px solid rgba(var(--c),.4)}
@@ -901,7 +912,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-24-312';
+const VERSION = '2026-12-24-313';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -2426,31 +2437,63 @@ async function bureauCompteurs(){
   try{ const s = await semaineDu(auj); if(s){ const jm = semaineJours(s.p).filter(j => j >= auj && efManques(s.p, j).length).length;
     mettre('effectifs', jm ? `<b class="bu-cn">${jm} jour${jm > 1 ? 's' : ''} incomplet${jm > 1 ? 's' : ''}</b> cette semaine` : 'Semaine complète'); } }catch(e){}
 }
-// Absence imprévue : la cadre met le poste à pourvoir dans la bourse, au nom de la personne absente, et prévient l'équipe
+// Absence imprévue (v313, refaite) : 1. qui  2. quand (un ou plusieurs jours)  3. postes trouvés dans le planning, à cocher
+// → un poste par jour dans la bourse, au nom de la personne absente, l'équipe est prévenue ; la cadre choisit ensuite le remplaçant.
+const RP = { ini: '', du: '', au: '' };
 async function remplacement(){
   await initListe().catch(() => {});
   const noms = await nomsMap(), inis = Object.keys(noms).sort();
-  const f = feuille(`<h3>🆘 Absence : chercher un remplaçant</h3>
-    <label class="lb">Personne absente</label><select id="rp-i"><option value="">—</option>${inis.map(i => `<option value="${esc(i)}">${esc(i)} · ${esc(noms[i])}</option>`).join('')}</select>
-    <label class="lb" style="margin-top:8px">Jour</label><input type="date" id="rp-d" value="${iso(new Date())}">
-    <label class="lb" style="margin-top:8px">Poste</label><input type="text" id="rp-p" maxlength="80" placeholder="ex. Bloc VISCERAL 7h30">
-    <input type="text" id="rp-n" maxlength="150" placeholder="Note (facultatif)" style="margin-top:8px">
-    <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px"><input type="checkbox" id="rp-v" checked> Prévenir toute l'équipe (notification)</label>
-    <div class="ech-seg" style="margin-top:10px"><button onclick="fermerFeuille()">Annuler</button><button class="on" id="rp-ok">Publier dans la bourse</button></div>`);
-  const devine = async () => { const i = $('#rp-i').value, j = $('#rp-d').value; if(!i || !j) return;
-    const s = await semaineDu(j).catch(() => null); if(!s) return;
-    const x = postesDuJour(s.p, j).find(y => y.initiales === i); if(x) $('#rp-p').value = libPoste(x); };
-  $('#rp-i').onchange = devine; $('#rp-d').onchange = devine;
+  RP.ini = ''; RP.du = RP.au = iso(new Date());
+  feuille(`<div class="rp">
+    <h3>🆘 Absence : chercher un remplaçant</h3>
+    <div class="rp-e"><div class="rp-t"><span>1</span>Qui est absent ?</div>
+      <div class="puces rp-pu">${inis.map(i => `<button type="button" class="pu" data-i="${esc(i)}" title="${esc(noms[i])}">${esc(i)}</button>`).join('')}</div>
+      <div class="rp-nom" id="rp-nom">Touche les initiales de la personne absente.</div></div>
+    <div class="rp-e"><div class="rp-t"><span>2</span>Quand ?</div>
+      <div class="rp-q"><div class="ech-seg rp-vite"><button type="button" data-j="0" class="on">Aujourd'hui</button><button type="button" data-j="1">Demain</button></div>
+      <label>du <input type="date" id="rp-du" value="${RP.du}"></label><label>au <input type="date" id="rp-au" value="${RP.au}"></label></div></div>
+    <div class="rp-e"><div class="rp-t"><span>3</span>Postes à remplacer</div><div id="rp-postes" class="rp-postes"><div class="rp-vide">Choisis d'abord la personne absente.</div></div></div>
+    <input type="text" id="rp-n" maxlength="150" placeholder="Note pour l'équipe (facultatif)">
+    <label class="rp-prev"><input type="checkbox" id="rp-v" checked> Prévenir toute l'équipe par notification</label>
+    <div class="ech-seg rp-bt"><button type="button" onclick="fermerFeuille()">Annuler</button><button type="button" class="on" id="rp-ok" disabled>Publier dans la bourse</button></div></div>`);
+  const majPostes = async () => {
+    const Z = $('#rp-postes'), ok = $('#rp-ok');
+    if(!RP.ini){ Z.innerHTML = '<div class="rp-vide">Choisis d\'abord la personne absente.</div>'; ok.disabled = true; return; }
+    let du = $('#rp-du').value, au = $('#rp-au').value || du; if(!du) return; if(au < du) au = du;
+    const jours = []; for(let d = dloc(du); iso(d) <= au && jours.length < 14; d.setDate(d.getDate() + 1)) jours.push(iso(d));
+    Z.innerHTML = CHARGE;
+    const l = [];
+    for(const j of jours){ const s = await semaineDu(j).catch(() => null), x = s && postesDuJour(s.p, j).find(y => y.initiales === RP.ini);
+      l.push({ j, poste: x ? libPoste(x) : '', connu: !!s }); }
+    Z.innerHTML = l.map((x, k) => `<label class="rp-l ${x.poste ? '' : 'rp-off'}"><input type="checkbox" data-k="${k}" ${x.poste ? 'checked' : ''}>
+      <b>${esc(dCourt(x.j))}</b><input type="text" data-p="${k}" value="${esc(x.poste)}" placeholder="${x.connu ? 'pas de poste (repos ?) — écrire le poste' : 'planning pas encore publié — écrire le poste'}"></label>`).join('');
+    Z.dataset.jours = JSON.stringify(l.map(x => x.j));
+    Z.querySelectorAll('input[data-p]').forEach(i => i.oninput = () => { const c = Z.querySelector(`input[data-k="${i.dataset.p}"]`); if(i.value.trim()) c.checked = true; c.closest('.rp-l').classList.toggle('rp-off', !i.value.trim()); compte(); });
+    Z.querySelectorAll('input[data-k]').forEach(c => c.onchange = compte);
+    compte();
+  };
+  const choisis = () => [...document.querySelectorAll('#rp-postes input[data-k]')].filter(c => c.checked)
+    .map(c => ({ date: JSON.parse($('#rp-postes').dataset.jours)[+c.dataset.k], poste: document.querySelector(`#rp-postes input[data-p="${c.dataset.k}"]`).value.trim() })).filter(x => x.poste);
+  const compte = () => { const n = choisis().length, ok = $('#rp-ok'); ok.disabled = !n; ok.textContent = n > 1 ? `Publier ${n} postes dans la bourse` : 'Publier dans la bourse'; };
+  document.querySelectorAll('.rp-pu .pu').forEach(b => b.onclick = () => {
+    document.querySelectorAll('.rp-pu .pu').forEach(x => x.classList.remove('on')); b.classList.add('on'); RP.ini = b.dataset.i;
+    $('#rp-nom').innerHTML = `<b>${esc(RP.ini)}</b> · ${esc(noms[RP.ini] || '')}`; majPostes(); });
+  document.querySelectorAll('.rp-vite button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('.rp-vite button').forEach(x => x.classList.remove('on')); b.classList.add('on');
+    const d = iso(new Date(Date.now() + (+b.dataset.j) * 864e5)); $('#rp-du').value = $('#rp-au').value = d; majPostes(); });
+  $('#rp-du').onchange = () => { if($('#rp-au').value < $('#rp-du').value) $('#rp-au').value = $('#rp-du').value; document.querySelectorAll('.rp-vite button').forEach(x => x.classList.remove('on')); majPostes(); };
+  $('#rp-au').onchange = () => { document.querySelectorAll('.rp-vite button').forEach(x => x.classList.remove('on')); majPostes(); };
   $('#rp-ok').onclick = async () => {
-    const ini = $('#rp-i').value, date = $('#rp-d').value, poste = $('#rp-p').value.trim();
-    if(!ini || !date || !poste) return dialogue('Il faut la personne absente, le jour et le poste.');
-    const b = $('#rp-ok'); b.disabled = true;
-    try{ const r = await apiAction('echange_ajout', JSON.stringify({ date, ini, poste, type: 'cede', prevenir: $('#rp-v').checked,
-        note: 'Absence de ' + ini + ' : remplacement demandé par la cadre.' + ($('#rp-n').value.trim() ? ' ' + $('#rp-n').value.trim() : '') }));
-      fermerFeuille(); oublierEchanges && oublierEchanges();
-      await dialogue(`Le poste est dans la bourse.${r && r.prevenus ? ` ${r.prevenus} téléphone${r.prevenus > 1 ? 's' : ''} prévenu${r.prevenus > 1 ? 's' : ''}.` : ''}\n\nQuand quelqu'un répond, tu choisis la personne dans la Bourse aux échanges.`);
+    const l = choisis(); if(!l.length) return;
+    const b = $('#rp-ok'); b.disabled = true; b.textContent = 'Publication…';
+    const note = 'Absence de ' + RP.ini + ' : remplacement demandé par la cadre.' + ($('#rp-n').value.trim() ? ' ' + $('#rp-n').value.trim() : '');
+    let prev = 0, faits = 0;
+    try{ for(const x of l){ const r = await apiAction('echange_ajout', JSON.stringify({ date: x.date, ini: RP.ini, poste: x.poste, type: 'cede', prevenir: $('#rp-v').checked, note }));
+        faits++; prev = Math.max(prev, (r && r.prevenus) || 0); }
+      fermerFeuille(); oublierEchanges();
+      await dialogue(`${faits} poste${faits > 1 ? 's' : ''} publié${faits > 1 ? 's' : ''} dans la bourse.${prev ? ` ${prev} téléphone${prev > 1 ? 's' : ''} prévenu${prev > 1 ? 's' : ''}.` : ''}\n\nQuand quelqu'un répond, tu choisis la personne dans la Bourse aux échanges.`);
       location.hash = '#echanges'; }
-    catch(e){ b.disabled = false; dialogue(e.message); }
+    catch(e){ b.disabled = false; compte(); dialogue((faits ? faits + ' poste(s) déjà publié(s). ' : '') + e.message); }
   };
 }
 // Excel générique : [{ nom, lignes: [[cellule…]] }] — 1re ligne en gras
