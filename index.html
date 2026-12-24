@@ -683,7 +683,14 @@ body.cadre #nav-bas{display:none}body.cadre{padding-bottom:calc(20px + env(safe-
 .cg>:not(.mj):not(.pl-sep):not(.vide){display:none}
 @media (min-width:900px){body.cadre #contenu{max-width:1240px;margin-left:auto;margin-right:auto}
  .cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}.cg>*{grid-column:1/-1}.cg>.mj{grid-column:auto;margin:0}
- body.cadre .tuiles{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}}
+ body.cadre .tuiles{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+ .bu-grille{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;align-items:start}
+ .bu-col>h2:first-child{margin-top:4px}
+ body.cadre .bu-t{grid-template-columns:1fr 1fr;gap:8px}
+ body.cadre .bu-t .tuile{flex-direction:row;align-items:center;gap:10px;padding:9px 12px;min-height:0}
+ body.cadre .bu-t .tuile .pi{margin:0;flex:none}
+ body.cadre .bu-col .bientot{gap:8px}
+ body.cadre .entete{margin-bottom:6px}}
 .tuiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tuile{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:12px 13px 12px;border-radius:18px;cursor:pointer;color:var(--txt);font:inherit;
   background:linear-gradient(150deg,rgba(var(--c),.22),rgba(var(--c),.05) 65%,var(--carte));border:1px solid rgba(var(--c),.4)}
@@ -856,7 +863,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-24-290';
+const VERSION = '2026-12-24-291';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -2334,7 +2341,7 @@ async function vueBureau(C){
   const hsAtt = hs && hs.lignes ? hs.lignes.filter(x => !x.valide).length : null;
   const n = (k) => `<span class="bu-n ${k ? '' : 'ok'}">${k}</span>`;
   const outil = (c, i, t, s, h) => `<button class="tuile" style="--c:var(${c})" onclick="${h}"><span class="pi">${ico(i)}</span><span class="tx"><b>${t}</b>${s ? `<small>${s}</small>` : ''}</span></button>`;
-  C.innerHTML = tete + `
+  C.innerHTML = tete + `<div class="bu-grille"><div class="bu-col">
     <h2>Garde / astreinte ${n(aFaire)}</h2>
     <div class="ms-liste">${ga.map(e => `<div class="bu-l"><div class="q"><b>${esc(dCourt(String(e.date).slice(0, 10)))}</b> · ${esc(e.poste || '')}<small>${qui(e)}</small></div>
       <label><input type="checkbox" ${localStorage.getItem('std_' + e.id) ? 'checked' : ''} onchange="stdPrevenu('${esc(e.id)}', this)"> Standard prévenu</label></div>`).join('')
@@ -2343,9 +2350,10 @@ async function vueBureau(C){
     <div class="ms-liste">${acc.map(e => `<div class="bu-l"><div class="q"><b>${esc(dCourt(String(e.date).slice(0, 10)))}</b> · ${esc(e.poste || '')}<small>${qui(e)}${e.reprisLe ? ' · accepté le ' + esc(dCourt(String(e.reprisLe).slice(0, 10))) : ''}</small></div></div>`).join('')
       || '<div class="bu-l bu-vide"><div class="q"><small>Aucun échange accepté à venir.</small></div></div>'}</div>
     <h2>Heures supplémentaires ${hsAtt === null ? '' : n(hsAtt)}</h2>
-    <div class="tuiles">${outil('--sarcelle', 'tendance', 'À valider', hsAtt === null ? '' : hsAtt + ' ligne' + (hsAtt > 1 ? 's' : '') + ' en attente', "location.hash='#heures/tous'")}</div>
+    <div class="tuiles bu-t">${outil('--sarcelle', 'tendance', 'À valider', hsAtt === null ? '' : hsAtt + ' ligne' + (hsAtt > 1 ? 's' : '') + ' en attente', "location.hash='#heures/tous'")}</div>
+    </div><div class="bu-col">
     <h2>Équipe</h2>
-    <div class="tuiles">
+    <div class="tuiles bu-t">
       ${outil('--bleu', 'cal', 'Planning de l\'équipe', 'Jour par jour', "PL.mode='jour';localStorage.setItem('pl_mode','jour');location.hash='#planning'")}
       ${outil('--rouge', 'coeur', 'Gardes', 'À venir et équité', "location.hash='#gardes'")}
       ${outil('--violet', 'note', 'Nuits', 'À venir et équité', "location.hash='#nuits'")}
@@ -2358,7 +2366,7 @@ async function vueBureau(C){
     <div class="bientot">
       <div style="grid-column:1/-1"><span style="--c:var(--bleu)">${ico('images')}<span style="display:block;padding:0;border:0;opacity:1"><b style="display:block">Publier le planning</b><small>Déposer le fichier Excel : aperçu, puis Valider</small></span></span></div>
       <div style="grid-column:1/-1"><span style="--c:var(--ambre)">${ico('tendance')}<span style="display:block;padding:0;border:0;opacity:1"><b style="display:block">Effectifs</b><small>Jours où il manque quelqu'un (V 5, O 4, L 4, E 2…)</small></span></span></div>
-    </div>
+    </div></div></div>
     <div class="version-pied">Version ${VERSION.split('-').pop()} · version cadre</div>`;
 }
 const dCourt = j => { const d = dloc(j); return JS[d.getDay()] + ' ' + d.getDate() + '/' + String(d.getMonth() + 1).padStart(2, '0'); };
