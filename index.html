@@ -816,6 +816,23 @@ body.cadre #nav-bas{display:none}body.cadre{padding-bottom:calc(20px + env(safe-
 .na-x{margin-left:auto;background:none;border:1px solid var(--ligne);color:var(--doux);border-radius:10px;padding:4px 10px;font:600 12.5px system-ui;cursor:pointer}
 .na-c h3{margin:10px 0 8px;font-size:22px;line-height:1.3}.na-c.prem h3{font-size:26px}.na-t{font-size:17.5px;line-height:1.6;white-space:pre-wrap;color:var(--txt);opacity:.92}
 @media(max-width:700px){.na-l{grid-template-columns:1fr}.np-j{padding:14px;gap:14px}.np-d{flex-basis:72px}.np-d b{font-size:30px}.np-t p{font-size:17px}}
+.bu-6{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:12px}
+.bu-6c{display:flex;flex-direction:column;text-align:left;padding:12px 14px;border-radius:16px;border:1px solid rgba(var(--gc),.45);background:linear-gradient(145deg,rgba(var(--gc),.18),var(--carte) 70%);color:var(--txt);font:inherit;cursor:pointer;min-height:0;overflow:hidden;transition:transform .12s,box-shadow .12s}
+.bu-6c:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(var(--gc),.18)}.bu-6c.zero{opacity:.55;background:var(--carte);border-color:var(--ligne)}
+.bu-6t{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.bu-6t b{font-size:15.5px;color:rgb(var(--gc));line-height:1.25}
+.bu-6n{flex:none;min-width:34px;height:34px;padding:0 9px;border-radius:17px;display:grid;place-items:center;background:rgb(var(--gc));color:#111;font-weight:800;font-size:17px}.bu-6c.zero .bu-6n{background:rgba(102,187,106,.25);color:#a5d6a7}
+.bu-6a{flex:1;margin-top:8px;font-size:13.5px;line-height:1.5;min-height:0;overflow:hidden}.bu-6a>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bu-6p,.bu-6v{color:var(--doux)}
+.bu-6s{margin-top:6px;font-size:12px;color:var(--doux)}
+.bu-det{max-width:1000px;margin:0 auto}.bu-det-h{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px;font-size:15px}.bu-det-h b{font-size:22px}
+@media (min-width:900px){
+  html:has(body.bu-fixe),body.bu-fixe{overflow:hidden;height:100%}
+  body.bu-fixe #contenu{height:100vh;box-sizing:border-box;display:flex;flex-direction:column;padding-top:10px;padding-bottom:10px}
+  body.bu-fixe .bu-grille{flex:1;min-height:0}
+  body.bu-fixe .bu-grille>.bu-col:first-child{height:100%;display:flex;flex-direction:column}
+  body.bu-fixe .bu-6{flex:1;min-height:0;grid-template-rows:repeat(3,1fr)}
+  body.bu-fixe .version-pied{display:none}
+  body.bu-fixe .bu-col>h2{margin:10px 0 6px}body.bu-fixe .bu-t .tuile{padding-top:9px;padding-bottom:9px}
+}
 .tuiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tuile{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:12px 13px 12px;border-radius:18px;cursor:pointer;color:var(--txt);font:inherit;
   background:linear-gradient(150deg,rgba(var(--c),.22),rgba(var(--c),.05) 65%,var(--carte));border:1px solid rgba(var(--c),.4)}
@@ -988,7 +1005,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-24-344';
+const VERSION = '2026-12-24-345';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -1250,7 +1267,8 @@ function barre(titre, sous, retour){
 async function afficher(){
   if(!moi) return;
   document.body.classList.toggle('cadre', vueCadre());
-  document.body.classList.toggle('sans-defil', (location.hash.slice(1) || '').split('/')[0] === 'calculatrice');   // 22/12/2026 : la calculatrice ne défile pas
+  document.body.classList.toggle('sans-defil', (location.hash.slice(1) || '').split('/')[0] === 'calculatrice');
+  document.body.classList.toggle('bu-fixe', vueCadre() && (location.hash.slice(1) || 'accueil').split('/')[0] === 'accueil');   // v345 : Bureau de la cadre sur un seul écran   // 22/12/2026 : la calculatrice ne défile pas
   horsLigneDepuis = 0; $('#bandeau-hl').classList.add('cache');
   { const v0 = (location.hash.slice(1) || 'accueil').split('/')[0];
     const cle = v0 === 'page' && /^antibioprophylaxie/.test(location.hash.split('/')[1] || '') ? 'antibio' : v0;   // 21/12 : nav Antibio + Vidal
@@ -1292,6 +1310,7 @@ async function afficher(){
     if(vue === 'effectifs') return await vueEffectifs(C);
     if(vue === 'suivi-changements') return await vueSuiviChangements(C);   // v299
     if(vue === 'notes-planning') return await vueNotesPlanning(C);         // v341
+    if(vue === 'traiter') return await vueBureau(C);                        // v345 : une rubrique « à traiter » en pleine page
     if(vue === 'annonces-cadre') return await vueAnnoncesCadre(C);
     if(vue === 'recap') return await vueRecap(C);           // v307 : récap du mois (paie)
     if(vue === 'equite') return await vueEquite(C);
@@ -2774,12 +2793,13 @@ async function buHeures(id, c){
   catch(e){ c.checked = false; c.disabled = false; dialogue(e.message); }
 }
 async function vueBureau(C){
-  barre('Portail IADE', 'Bureau de la cadre');
-  document.querySelector('header.barre').classList.add('cache');
+  const det = location.hash.startsWith('#traiter/') ? location.hash.split('/')[1] : null;   // v345
+  barre('Portail IADE', 'Bureau de la cadre', !!det);
+  if(!det) document.querySelector('header.barre').classList.add('cache');
   const date = new Date().toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' });
   const apercu = moi.role === 'admin' ? `<div class="bu-ap">${ico('info')}<span>Aperçu de la version cadre</span><button onclick="quitterApercu()">Version normale</button></div>` : '';
   const tete = `<div class="entete"><div class="av">${esc(mesInitiales())}</div><div class="tx"><b>Bonjour ${esc(moi.prenom)}</b><small>${date.charAt(0).toUpperCase() + date.slice(1)} · Bureau de la cadre</small></div></div>`;
-  if(!C.querySelector('.bu-l, .bu-vide')) C.innerHTML = apercu + tete + CHARGE;
+  if(!C.querySelector('.bu-l, .bu-vide, .bu-6')) C.innerHTML = det ? CHARGE : apercu + tete + CHARGE;
   delete cacheMem['cadre_changements|']; delete cacheMem['heures|tous']; delete cacheMem['desid|tous'];
   const [cc, hs] = await Promise.all([
     api('cadre_changements').then(r => { BU.local = false; return r.lignes || []; })
@@ -2795,7 +2815,7 @@ async function vueBureau(C){
   // v311 : un groupe coloré par type ; le groupe Absences reste toujours visible (bouton « chercher un remplaçant »)
   const grp = (c, titre, sous, corps, nb, pied) => (corps || pied) ? `<h2 class="bu-h" id="bg-${c.replace(/,/g, '-')}">${titre} ${nb ? n(nb) : ''}<button class="bu-lien" onclick="location.hash='#suivi-changements'">📋 Suivi mois par mois ›</button></h2><div class="bu-grp" style="--gc:${c}">${corps ? `<div class="ms-liste">${corps}</div>` : ''}${pied || ''}</div>` : '';
   const [ann, notes] = await Promise.all([api('accueil').then(d => (d.annonces || []).filter(a => !/^Bienvenue sur le portail/i.test(a['Titre'] || ''))).catch(() => []), notesAVenir()]);
-  if((location.hash.slice(1) || 'accueil').split('/')[0] !== 'accueil') return;
+  if(!['accueil', 'traiter'].includes((location.hash.slice(1) || 'accueil').split('/')[0])) return;
   BU.ann = ann;
   const acc = cc.slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
   const de = e => e.type === 'cherche' ? e.reprisIni : e.ini, vers = e => e.type === 'cherche' ? e.ini : e.reprisIni;
@@ -2812,30 +2832,47 @@ async function vueBureau(C){
     <div class="bu-c">${estGA(e) ? `<label ${qd(e.standard)}><input type="checkbox" ${e.standard ? 'checked' : ''} onchange="buCoche('${esc(e.id)}','standard',this)"> Standard prévenu</label>` : ''}
     <label ${qd(e.chronos)}><input type="checkbox" ${e.chronos ? 'checked' : ''} onchange="buCoche('${esc(e.id)}','chronos',this)"> Reporté dans Chronos</label></div></div>`;
   const sc = (k, s) => `<span data-cpt="${k}">${s}</span>`;
+  // v345 : six rubriques « à traiter » (cases à gauche → page de la rubrique)
+  const dt = x => esc(dCourt(String(x.date).slice(0, 10)));
+  const R = [
+    { k: 'gardes', c: '255,167,38', t: 'Changements de garde et d\'astreinte', court: 'Gardes / astreintes', sous: 'Standard à prévenir, à reporter dans Chronos', l: aFaire.filter(estGA), rendu: ligne, ap: e => `${dt(e)} · ${esc(e.poste || '')}`, suivi: '#suivi-changements' },
+    { k: 'echanges', c: '66,165,245', t: 'Échanges du planning', court: 'Échanges du planning', sous: 'À reporter dans Chronos', l: aFaire.filter(e => !estGA(e)), rendu: ligne, ap: e => `${dt(e)} · ${esc(e.poste || '')}`, suivi: '#suivi-changements' },
+    { k: 'deplacements', c: '255,213,79', t: 'Déplacements d\'astreinte', court: 'Déplacements d\'astreinte', sous: 'À reporter dans Chronos', l: astAT, ap: x => `${dt(x)} · ${esc(x.auteur || x.ini || '?')} · ${hm2(x.minutes)}`, suivi: '#suivi-changements',
+      rendu: x => `<div class="bu-l"><div class="q"><b>${dt(x)} · ${esc(x.auteur || x.ini || '')}</b> <b style="margin-left:6px">${esc(x.debut)} → ${esc(x.fin)}</b> <span style="color:var(--doux)">(${hm2(x.minutes)})</span><small>${x.note ? esc(x.note) : 'sans note'}</small></div>
+      <div class="bu-c"><label><input type="checkbox" onchange="buAstr('${esc(x.id)}', this)"> Reporté dans Chronos</label></div></div>` },
+    { k: 'heures', c: '38,198,218', t: 'Gestion des heures +/-', court: 'Gestion des heures +/-', sous: 'À reporter dans Chronos', l: hsL, ap: x => `${dt(x)} · ${esc(x.auteur || x.ini || '?')} · ${dureeHS(x.minutes)}`, suivi: '#heures/tous',
+      rendu: x => `<div class="bu-l"><div class="q"><b>${dt(x)} · ${esc(x.auteur || x.ini || '')}</b> <b class="${x.minutes < 0 ? 'hs-moins' : ''}" style="margin-left:6px">${dureeHS(x.minutes)}</b><small>${x.motif ? esc(x.motif) : 'sans motif'}</small></div>
+      <div class="bu-c"><label><input type="checkbox" onchange="buHeures('${esc(x.id)}', this)"> Reporté dans Chronos</label></div></div>` },
+    { k: 'absences', c: '239,83,80', t: 'Absences', court: 'Absences', sous: 'Remplaçant recherché', l: absOuv, ap: e => `${dt(e)} · ${esc(e.ini || '?')}`, suivi: '#suivi-changements',
+      pied: '<button class="bouton-plein bu-petit" style="margin-top:12px" onclick="remplacement()">🆘 Chercher un remplaçant</button>',
+      rendu: e => `<div class="bu-l"><div class="q"><b>${dt(e)}</b> · ${esc(e.poste || '')}<small>Absence de ${esc(e.ini || '?')} · ${(e.reponses || []).length ? `<b style="color:#a5d6a7">${(e.reponses || []).length} réponse${(e.reponses || []).length > 1 ? 's' : ''}</b>` : 'pas encore de réponse'}</small></div>
+      <button class="bu-x" style="color:var(--txt)" onclick="location.hash='#echanges'">Choisir ›</button></div>` },
+    { k: 'desiderata', c: '179,157,219', t: 'Désidératas', court: 'Désidératas', sous: 'Souhaits sans réponse', l: desAT, ap: x => `${dt(x)} · ${esc(x.ini || x.auteur || '?')} · ${esc(x.choix || '')}`, suivi: '#suivi-changements',
+      rendu: (x, i) => `<div class="bu-l"><div class="q"><b>${dt(x)}</b> · ${esc(x.choix || '')}<small>${esc((x.ini ? x.ini + ' · ' : '') + (x.auteur || ''))}${x.note ? ' · ' + esc(x.note) : ''}</small></div>
+      <div class="ds-bt"><button class="ok" onclick="buDesid(${i},'accepté')">✓ Accepter</button><button class="non" onclick="buDesid(${i},'refusé')">✗ Refuser</button></div></div>` }];
+  if(det){
+    const s = R.find(x => x.k === det); if(!s){ location.hash = 'accueil'; return; }
+    barre(s.t, s.l.length ? s.l.length + ' à traiter · ' + s.sous.toLowerCase() : 'Rien à traiter', true);
+    C.innerHTML = `<div class="bu-det"><div class="bu-det-h"><span>${s.l.length ? `<b style="color:rgb(${s.c})">${s.l.length}</b> à traiter` : ''}</span><button class="bu-lien" onclick="location.hash='${s.suivi}'">📋 Suivi mois par mois ›</button></div>
+      ${s.l.length ? `<div class="bu-grp" style="--gc:${s.c}"><div class="ms-liste">${s.l.map(s.rendu).join('')}</div></div>` : '<div class="bu-ok">✓ Rien à traiter</div>'}${s.pied || ''}</div>`;
+    return;
+  }
+  const case6 = s => `<button class="bu-6c ${s.l.length ? '' : 'zero'}" style="--gc:${s.c}" onclick="location.hash='#traiter/${s.k}'"><div class="bu-6t"><b>${s.court}</b><span class="bu-6n">${s.l.length || '✓'}</span></div>
+    <div class="bu-6a">${s.l.length ? s.l.slice(0, 3).map(x => `<div>${s.ap(x)}</div>`).join('') + (s.l.length > 3 ? `<div class="bu-6p">+ ${s.l.length - 3} autre${s.l.length - 3 > 1 ? 's' : ''}</div>` : '') : '<div class="bu-6v">Rien à traiter</div>'}</div><div class="bu-6s">${s.sous} ›</div></button>`;
   // v343 : compteur du travail à faire, à droite de « Bonjour »
   const nGA = aFaire.filter(estGA).length, nE = aFaire.length - nGA, nAst = astAT.length, nH = hsL.length, nAbs = absOuv.length, nD = desAT.length;
   const nChr = nGA + nE + nAst + nH, nTot = nChr + nAbs + nD;
-  const cl = (c, lib, k, id) => `<button class="bu-cpt-i ${k ? '' : 'zero'}" style="--gc:${c}" ${k ? `onclick="document.getElementById('${id}').scrollIntoView({behavior:'smooth',block:'start'})"` : 'disabled'}><span>${lib}</span><b>${k}</b></button>`;
+  const cl = (c, lib, k, id) => `<button class="bu-cpt-i ${k ? '' : 'zero'}" style="--gc:${c}" onclick="location.hash='#traiter/${id}'"><span>${lib}</span><b>${k}</b></button>`;
   const cpt = `<div class="bu-cpt ${nTot ? '' : 'ok'}"><div class="bu-cpt-n"><b>${nTot || '✓'}</b><small>${nTot ? 'à traiter' : 'Tout est à jour'}</small>${nChr ? `<em>dont ${nChr} à reporter dans Chronos</em>` : ''}</div><div class="bu-cpt-l">
-    ${cl('255,167,38', 'Gardes / astreintes', nGA, 'bg-255-167-38')}${cl('66,165,245', 'Échanges du planning', nE, 'bg-66-165-245')}${cl('255,213,79', 'Déplacements d\'astreinte', nAst, 'bg-255-213-79')}
-    ${cl('38,198,218', 'Gestion des heures', nH, 'bg-heures')}${cl('239,83,80', 'Absences', nAbs, 'bg-239-83-80')}${cl('179,157,219', 'Désidératas', nD, 'bg-179-157-219')}</div></div>`;
+    ${cl('255,167,38', 'Gardes / astreintes', nGA, 'gardes')}${cl('66,165,245', 'Échanges du planning', nE, 'echanges')}${cl('255,213,79', 'Déplacements d\'astreinte', nAst, 'deplacements')}
+    ${cl('38,198,218', 'Gestion des heures', nH, 'heures')}${cl('239,83,80', 'Absences', nAbs, 'absences')}${cl('179,157,219', 'Désidératas', nD, 'desiderata')}</div></div>`;
   C.innerHTML = apercu + `<div class="bu-haut"><div class="bu-haut-g">${tete}${cpt}</div><div class="bu-haut-d"><div id="bu-auj">${BU.auj || ''}</div>
     <div class="tuiles bu-t">
       ${outil('--ambre', 'note', 'Notes du planning', notes.length ? `${notes.length} jour${notes.length > 1 ? 's' : ''} avec une note · ${notes[0].j === iso(new Date()) ? 'dont aujourd\'hui' : 'prochaine ' + esc(dCourt(notes[0].j))}` : 'Aucune note cette semaine', "location.hash='#notes-planning'")}
       ${outil('--sarcelle', 'annonce', 'Annonces', ann.length ? `${ann.length} annonce${ann.length > 1 ? 's' : ''} · ${esc(String(ann[0]['Titre'] || '').slice(0, 34))}` : 'Aucune annonce', "location.hash='#annonces-cadre'")}
     </div>
     </div></div><div class="bu-grille"><div class="bu-col">
-    ${grp('255,167,38', 'Changements de garde et d\'astreinte', 'standard + Chronos', aFaire.filter(estGA).map(ligne).join(''), aFaire.filter(estGA).length)}
-    ${grp('66,165,245', 'Échanges du planning', 'à reporter dans Chronos', aFaire.filter(e => !estGA(e)).map(ligne).join(''), aFaire.filter(e => !estGA(e)).length)}
-    ${grp('255,213,79', 'Déplacements d\'astreinte', '', astAT.slice(0, 8).map(x => `<div class="bu-l"><div class="q"><b>${esc(dCourt(String(x.date).slice(0, 10)))} · ${esc(x.auteur || x.ini || '')}</b> <b style="margin-left:6px">${esc(x.debut)} → ${esc(x.fin)}</b> <span style="color:var(--doux)">(${hm2(x.minutes)})</span><small>${x.note ? esc(x.note) : 'sans note'}</small></div>
-      <div class="bu-c"><label><input type="checkbox" onchange="buAstr('${esc(x.id)}', this)"> Reporté dans Chronos</label></div></div>`).join('') + (astAT.length > 8 ? `<button class="bu-l bu-plus" onclick="location.hash='#astreintes/tous'">Voir les ${astAT.length} déplacements ›</button>` : ''), astAT.length)}
-    <h2 class="bu-h" id="bg-heures">Gestion des heures +/- ${hsAtt === null ? '' : n(hsAtt)}<button class="bu-lien" onclick="location.hash='#heures/tous'">📋 Suivi mois par mois ›</button></h2>
-    ${hsL.length ? `<div class="bu-grp" style="--gc:38,198,218"><div class="ms-liste">${hsL.slice(0, 8).map(x => `<div class="bu-l"><div class="q"><b>${esc(dCourt(x.date))} · ${esc(x.auteur || x.ini || '')}</b> <b class="${x.minutes < 0 ? 'hs-moins' : ''}" style="margin-left:6px">${dureeHS(x.minutes)}</b><small>${x.motif ? esc(x.motif) : 'sans motif'}</small></div>
-      <div class="bu-c"><label><input type="checkbox" onchange="buHeures('${esc(x.id)}', this)"> Reporté dans Chronos</label></div></div>`).join('')}${hsL.length > 8 ? `<button class="bu-l bu-plus" onclick="location.hash='#heures/tous'">Voir les ${hsL.length} déclarations ›</button>` : ''}</div></div>` : '<div class="bu-ok bu-vide">✓ Tout est reporté dans Chronos</div>'}
-    ${grp('239,83,80', 'Absences', 'remplaçant recherché', absOuv.map(e => `<div class="bu-l"><div class="q"><b>${esc(dCourt(String(e.date).slice(0, 10)))}</b> · ${esc(e.poste || '')}<small>Absence de ${esc(e.ini || '?')} · ${(e.reponses || []).length ? `<b style="color:#a5d6a7">${(e.reponses || []).length} réponse${(e.reponses || []).length > 1 ? 's' : ''}</b>` : 'pas encore de réponse'}</small></div>
-      <button class="bu-x" style="color:var(--txt)" onclick="location.hash='#echanges'">Choisir ›</button></div>`).join(''), absOuv.length)}
-    ${grp('179,157,219', 'Désidératas', 'souhaits sans réponse', desAT.slice(0, 6).map((x, i) => `<div class="bu-l"><div class="q"><b>${esc(dCourt(x.date))}</b> · ${esc(x.choix || '')}<small>${esc((x.ini ? x.ini + ' · ' : '') + (x.auteur || ''))}${x.note ? ' · ' + esc(x.note) : ''}</small></div>
-      <div class="ds-bt"><button class="ok" onclick="buDesid(${i},'accepté')">✓ Accepter</button><button class="non" onclick="buDesid(${i},'refusé')">✗ Refuser</button></div></div>`).join('') + (desAT.length > 6 ? `<button class="bu-l bu-plus" onclick="location.hash='#desid/tous'">Voir les ${desAT.length} désidératas ›</button>` : ''), desAT.length)}
+    <div class="bu-6">${R.map(case6).join('')}</div>
     </div><div class="bu-col">
     <h2>Équipe</h2>
     <div class="tuiles bu-t">
@@ -2855,6 +2892,8 @@ async function vueBureau(C){
     </div>
     </div></div>
     <div class="version-pied">Version ${VERSION.split('-').pop()} · version cadre</div>`;
+  // v345 : si l'écran est trop petit pour tout montrer, on laisse défiler
+  setTimeout(() => { const g = document.querySelector('body.bu-fixe .bu-grille'); if(g && g.scrollHeight > g.clientHeight + 4) document.body.classList.remove('bu-fixe'); }, 60);
   nomsMap().then(bureauAujourdhui).then(h => { BU.auj = h; const z = document.getElementById('bu-auj'); if(z) z.innerHTML = h; }).catch(() => {});
   bureauCompteurs();
 }
@@ -3468,7 +3507,7 @@ function installer() {
  ['--vert', 'tendance', 'Axes d\'amélioration (HM et portail)', `
   <p>Un souci ou une idée pour <b>HM (Hôpital Manager)</b> ? Accueil → <b>Participer</b> → <b>Axes d'amélioration · Hôpital Manager</b> → <b>« Proposer une amélioration d'HM »</b>, en l'écrivant ou au <b>micro</b> (le texte entendu s'affiche en direct ; dis « virgule », « point » ou « à la ligne »). Choisis le ou les <b>secteurs</b> concernés. Toutes les propositions sont visibles par l'équipe, avec le nom et la date, pour les faire remonter ensemble. Tu peux retirer la tienne. Tu peux <b>joindre une capture d'écran d'HM</b> (📷). Les administrateurs ont un bouton <b>« Exporter la liste des desiderata HM »</b> (mail, Signal, copie…).</p>`, 'Participer'],
  ['--vert', 'tendance', 'Nouveautés par version', `
-  <p>Ce que chaque version a apporté, la plus récente en haut. Complété à chaque nouvelle version.</p><div class="ph-table gd-table"><table><tr><td><b>338</b></td><td>Gérer l'équipe : liste rangée par catégorie (administrateurs, cadre, IADE, aides-soignants, accès coupés) avec le nombre de chacun</td></tr><tr><td><b>344</b></td><td>Bureau de la cadre : « Aujourd'hui » tout en haut à droite, « Notes du planning » et « Annonces » juste en dessous</td></tr><tr><td><b>343</b></td><td>Bureau de la cadre : compteur du travail à faire à droite de « Bonjour » (total, dont à reporter dans Chronos, détail par rubrique) ; « Aujourd'hui » au-dessus d'Informations</td></tr><tr><td><b>342</b></td><td>Cadre : « ✏️ Écrire une note » dans Notes du planning ; la note s'affiche sous le jour, dans le planning de toute l'équipe (serveur v28)</td></tr><tr><td><b>341</b></td><td>Cadre : « Notes du planning » et « Annonces » deviennent des cartes en haut à droite, qui ouvrent chacune une page pleine largeur</td></tr><tr><td><b>340</b></td><td>Accueil : la carte « Midline » n'apparaît que s'il y a des midlines à poser (en attente ou prises par toi), « Midlines » au pluriel à partir de 2</td></tr><tr><td><b>339</b></td><td>« Nouveautés par version » et « Couleurs des postes dans Google Agenda » passent de l'Administration au Mode d'emploi : visibles par toute l'équipe</td></tr><tr><td><b>337</b></td><td>Nouveautés : la plus récente en haut</td></tr><tr><td><b>336</b></td><td>Accueil IADE : la carte « Midlines » (pour ceux qui les posent) remonte juste sous « Mon planning »</td></tr><tr><td><b>335</b></td><td>Administration : cette rubrique « Nouveautés par version »</td></tr><tr><td><b>Serveur 27</b></td><td>Installé le 24/12 : Accepter / Refuser les désidératas, annonces par la cadre, Standard / Chronos enregistrés, journal, déplacements reportés, « Pas déplacé », notification de remplacement</td></tr><tr><td><b>334</b></td><td>IADE : bandeau « 🆘 Remplacement demandé par la cadre » dans la bourse ; « ✓ reporté dans Chronos » sur les déplacements et les heures</td></tr><tr><td><b>333</b></td><td>Journal : dates lisibles</td></tr><tr><td><b>331</b></td><td>Récap paie sans les heures +/- (récupérées, pas payées)</td></tr><tr><td><b>330</b></td><td>Planning de travail : brouillon du mois (Excel ou mois vide), pinceau de codes, besoins du jour, contrôles des désidératas, publication avec confirmation (envoi à activer)</td></tr><tr><td><b>327 → 329</b></td><td>Tuile « Planning » unique (L'équipe à gauche) ; « Par IADE » en calendrier de 7 jours, tous les jours affichés</td></tr><tr><td><b>326, 332</b></td><td>Administration : questions à trancher</td></tr><tr><td><b>325</b></td><td>IADE : rappel « Pense à noter ton astreinte » dans Ma semaine, « Pas déplacé » en un toucher ; cadre : Non déplacé / Non renseigné</td></tr><tr><td><b>322 → 324</b></td><td>Tuile unique « Gardes · nuits · astreintes » : tableau À venir / Passées / Déplacements (déplacé ou non)</td></tr><tr><td><b>320 → 321</b></td><td>Ordre de la colonne de gauche ; cartes simples colorées comme à droite</td></tr><tr><td><b>319</b></td><td>Déplacements d'astreinte à reporter dans Chronos (Bureau + suivi) ; correction tuile Astreintes et Récap</td></tr><tr><td><b>317 → 318</b></td><td>Gestion des heures : récapitulatif collectif retiré ; chaque déclaration avec « Reporté dans Chronos »</td></tr><tr><td><b>314 → 316</b></td><td>Colonne de gauche plus lisible, une rubrique = un titre avec son « Suivi mois par mois »</td></tr><tr><td><b>312 → 313</b></td><td>Tuile « Absence » ; fenêtre « Chercher un remplaçant » refaite (3 étapes, plusieurs jours, postes trouvés dans le planning)</td></tr><tr><td><b>311</b></td><td>« À traiter » en groupes de couleur (gardes et astreintes, échanges, désidératas, absences) ; Suivi mois par mois des catégories</td></tr><tr><td><b>308 → 310</b></td><td>Bandeau « Aujourd'hui » à droite de « Bonjour », sans nuits ; garde affichée seulement week-ends / fériés</td></tr><tr><td><b>307</b></td><td>Bandeau « Aujourd'hui », chiffres sur les tuiles, « Chercher un remplaçant », Récap du mois (paie, Excel), Équité, Journal</td></tr><tr><td><b>306</b></td><td>Notes du planning et annonces en bas du Bureau</td></tr><tr><td><b>305</b></td><td>Bureau rééquilibré ; la cadre garde ses propres initiales</td></tr><tr><td><b>304</b></td><td>Planning de la cadre : onglet « Suivi équipe » retiré (déjà sur le Bureau)</td></tr><tr><td><b>301 → 303</b></td><td>Nom définitif « Gestion des heures +/- », pour la cadre et pour les IADE</td></tr><tr><td><b>300</b></td><td>Heures sup. renommées « heures en plus / en moins », suivi mois par mois (puces des mois, solde, validées)</td></tr></table></div>`, 'Participer'],
+  <p>Ce que chaque version a apporté, la plus récente en haut. Complété à chaque nouvelle version.</p><div class="ph-table gd-table"><table><tr><td><b>338</b></td><td>Gérer l'équipe : liste rangée par catégorie (administrateurs, cadre, IADE, aides-soignants, accès coupés) avec le nombre de chacun</td></tr><tr><td><b>345</b></td><td>Bureau de la cadre sur un seul écran, sans défiler : six cases à gauche (gardes / astreintes, échanges, déplacements, heures, absences, désidératas) avec le nombre et les premières lignes ; un clic ouvre la rubrique en pleine page</td></tr><tr><td><b>344</b></td><td>Bureau de la cadre : « Aujourd'hui » tout en haut à droite, « Notes du planning » et « Annonces » juste en dessous</td></tr><tr><td><b>343</b></td><td>Bureau de la cadre : compteur du travail à faire à droite de « Bonjour » (total, dont à reporter dans Chronos, détail par rubrique) ; « Aujourd'hui » au-dessus d'Informations</td></tr><tr><td><b>342</b></td><td>Cadre : « ✏️ Écrire une note » dans Notes du planning ; la note s'affiche sous le jour, dans le planning de toute l'équipe (serveur v28)</td></tr><tr><td><b>341</b></td><td>Cadre : « Notes du planning » et « Annonces » deviennent des cartes en haut à droite, qui ouvrent chacune une page pleine largeur</td></tr><tr><td><b>340</b></td><td>Accueil : la carte « Midline » n'apparaît que s'il y a des midlines à poser (en attente ou prises par toi), « Midlines » au pluriel à partir de 2</td></tr><tr><td><b>339</b></td><td>« Nouveautés par version » et « Couleurs des postes dans Google Agenda » passent de l'Administration au Mode d'emploi : visibles par toute l'équipe</td></tr><tr><td><b>337</b></td><td>Nouveautés : la plus récente en haut</td></tr><tr><td><b>336</b></td><td>Accueil IADE : la carte « Midlines » (pour ceux qui les posent) remonte juste sous « Mon planning »</td></tr><tr><td><b>335</b></td><td>Administration : cette rubrique « Nouveautés par version »</td></tr><tr><td><b>Serveur 27</b></td><td>Installé le 24/12 : Accepter / Refuser les désidératas, annonces par la cadre, Standard / Chronos enregistrés, journal, déplacements reportés, « Pas déplacé », notification de remplacement</td></tr><tr><td><b>334</b></td><td>IADE : bandeau « 🆘 Remplacement demandé par la cadre » dans la bourse ; « ✓ reporté dans Chronos » sur les déplacements et les heures</td></tr><tr><td><b>333</b></td><td>Journal : dates lisibles</td></tr><tr><td><b>331</b></td><td>Récap paie sans les heures +/- (récupérées, pas payées)</td></tr><tr><td><b>330</b></td><td>Planning de travail : brouillon du mois (Excel ou mois vide), pinceau de codes, besoins du jour, contrôles des désidératas, publication avec confirmation (envoi à activer)</td></tr><tr><td><b>327 → 329</b></td><td>Tuile « Planning » unique (L'équipe à gauche) ; « Par IADE » en calendrier de 7 jours, tous les jours affichés</td></tr><tr><td><b>326, 332</b></td><td>Administration : questions à trancher</td></tr><tr><td><b>325</b></td><td>IADE : rappel « Pense à noter ton astreinte » dans Ma semaine, « Pas déplacé » en un toucher ; cadre : Non déplacé / Non renseigné</td></tr><tr><td><b>322 → 324</b></td><td>Tuile unique « Gardes · nuits · astreintes » : tableau À venir / Passées / Déplacements (déplacé ou non)</td></tr><tr><td><b>320 → 321</b></td><td>Ordre de la colonne de gauche ; cartes simples colorées comme à droite</td></tr><tr><td><b>319</b></td><td>Déplacements d'astreinte à reporter dans Chronos (Bureau + suivi) ; correction tuile Astreintes et Récap</td></tr><tr><td><b>317 → 318</b></td><td>Gestion des heures : récapitulatif collectif retiré ; chaque déclaration avec « Reporté dans Chronos »</td></tr><tr><td><b>314 → 316</b></td><td>Colonne de gauche plus lisible, une rubrique = un titre avec son « Suivi mois par mois »</td></tr><tr><td><b>312 → 313</b></td><td>Tuile « Absence » ; fenêtre « Chercher un remplaçant » refaite (3 étapes, plusieurs jours, postes trouvés dans le planning)</td></tr><tr><td><b>311</b></td><td>« À traiter » en groupes de couleur (gardes et astreintes, échanges, désidératas, absences) ; Suivi mois par mois des catégories</td></tr><tr><td><b>308 → 310</b></td><td>Bandeau « Aujourd'hui » à droite de « Bonjour », sans nuits ; garde affichée seulement week-ends / fériés</td></tr><tr><td><b>307</b></td><td>Bandeau « Aujourd'hui », chiffres sur les tuiles, « Chercher un remplaçant », Récap du mois (paie, Excel), Équité, Journal</td></tr><tr><td><b>306</b></td><td>Notes du planning et annonces en bas du Bureau</td></tr><tr><td><b>305</b></td><td>Bureau rééquilibré ; la cadre garde ses propres initiales</td></tr><tr><td><b>304</b></td><td>Planning de la cadre : onglet « Suivi équipe » retiré (déjà sur le Bureau)</td></tr><tr><td><b>301 → 303</b></td><td>Nom définitif « Gestion des heures +/- », pour la cadre et pour les IADE</td></tr><tr><td><b>300</b></td><td>Heures sup. renommées « heures en plus / en moins », suivi mois par mois (puces des mois, solde, validées)</td></tr></table></div>`, 'Participer'],
  ['--rouge', 'cle', 'Confidentialité et sécurité', `
   <p>Le site lui-même ne contient <b>aucune donnée</b> : tout est stocké dans un Google Drive dédié au portail et n'est envoyé qu'aux comptes autorisés. Aucune donnée patient, aucun nom d'établissement. Ce qui est gardé sur le téléphone (pour le mode hors réseau) reste sur le téléphone.</p>
   <p><b>Téléphone perdu ou volé ?</b> Prévenir tout de suite un administrateur du portail : il coupe l'accès depuis le portail, et il se ferme sur ce téléphone dès son ouverture suivante. Il peut ensuite rétablir l'accès : il suffit de se reconnecter avec Google sur le nouveau téléphone, l'ancien reste fermé.</p>
