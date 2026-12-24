@@ -754,6 +754,7 @@ body.cadre #nav-bas{display:none}body.cadre{padding-bottom:calc(20px + env(safe-
 .bu-grp .bu-l.bu-plus{background:none;border:0;padding:4px 6px}
 .gn-t td,.gn-t th{text-align:center}.gn-t tr.gn-we td{background:rgba(255,167,38,.08)}.gn-t tr.gn-we td:first-child{color:#ffcc80}
 .gn-t tr.gn-auj td{background:rgba(66,165,245,.15)}.gn-t tr.gn-m td{text-align:left;font-weight:800;text-transform:capitalize;color:var(--doux);padding-top:14px;background:none}
+.gn-t td.gn-d{font-size:13.5px;text-align:left}.gn-dep{white-space:nowrap}.gn-dep small{color:var(--doux)}
 .tuiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tuile{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:12px 13px 12px;border-radius:18px;cursor:pointer;color:var(--txt);font:inherit;
   background:linear-gradient(150deg,rgba(var(--c),.22),rgba(var(--c),.05) 65%,var(--carte));border:1px solid rgba(var(--c),.4)}
@@ -926,7 +927,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-24-323';
+const VERSION = '2026-12-24-324';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -2847,26 +2848,36 @@ function fermerFeuille(){ const f = document.getElementById('feuille'); if(f) f.
 
 // ===== Astreintes : déplacements, jour passé ou du jour =====
 // v322 (essai, Laurent) : une seule entrée « Gardes · nuits · astreintes » sur le Bureau, avec 3 onglets
-const GNA = { o: 'gn' };
+const GNA = { o: 'venir' };
+// v324 : À venir (par défaut) | Passées | Déplacements d'astreinte — même présentation en tableau jour par jour
 async function vueGNA(C){
   if(!estResp()){ location.hash = 'accueil'; return; }
-  if(GNA.o !== 'astr') GNA.o = 'gn';
-  const seg = () => { const b = (k, l) => `<button class="${GNA.o === k ? 'on' : ''}" onclick="GNA.o='${k}';afficher()">${l}</button>`;
-    return `<div class="seg" style="margin-bottom:10px">${b('gn', 'Gardes, nuits et astreintes à venir')}${b('astr', 'Déplacements d\'astreinte')}</div>`; };
-  if(GNA.o === 'astr'){ await vueAstr(C, 'tous'); barre('Gardes · nuits · astreintes', 'Déplacements notés par chacun', true); C.insertAdjacentHTML('afterbegin', seg()); return; }
-  // v323 : un seul tableau, jour par jour : garde, astreinte de jour, nuit, astreinte de nuit (le compteur est dans Équité)
-  barre('Gardes · nuits · astreintes', 'À venir, d\'après les plannings reçus et les échanges acceptés', true);
-  C.innerHTML = seg() + CHARGE;
-  const [g, noms] = await Promise.all([chargerGN().catch(() => ({ jours: {} })), nomsMap()]), J = g.jours || {}, auj = iso(new Date());
-  const K = [['G', 'Garde'], ['AJ', 'Astreinte jour'], ['N', 'Nuit'], ['AN', 'Astreinte nuit']];
-  const jours = Object.keys(J).filter(j => j >= auj && K.some(([k]) => (J[j][k] || []).length)).sort().slice(0, 90);
-  const cel = l => (l || []).length ? l.map(i => `<b title="${esc(noms[i] || '')}">${esc(i)}</b>`).join(', ') : '<span class="vd">·</span>';
+  if(!['venir', 'passe', 'dep'].includes(GNA.o)) GNA.o = 'venir';
+  const seg = `<div class="seg" style="margin-bottom:10px">${[['venir', 'À venir'], ['passe', 'Passées'], ['dep', 'Déplacements d\'astreinte']].map(([k, l]) => `<button class="${GNA.o === k ? 'on' : ''}" onclick="GNA.o='${k}';afficher()">${l}</button>`).join('')}</div>`;
+  barre('Gardes · nuits · astreintes', GNA.o === 'dep' ? 'Astreintes passées : déplacé ou non' : GNA.o === 'passe' ? 'Passées, d\'après les plannings reçus' : 'À venir, d\'après les plannings reçus et les échanges acceptés', true);
+  C.innerHTML = seg + CHARGE;
+  const [g, noms, ast] = await Promise.all([chargerGN().catch(() => ({ jours: {} })), nomsMap(), GNA.o === 'dep' ? api('astr', 'tous').then(r => r.lignes || []).catch(() => []) : []]);
+  const J = g.jours || {}, auj = iso(new Date());
+  const K = GNA.o === 'dep' ? [['AJ', 'Astreinte jour'], ['AN', 'Astreinte nuit']] : [['G', 'Garde'], ['AJ', 'Astreinte jour'], ['N', 'Nuit'], ['AN', 'Astreinte nuit']];
+  let jours = Object.keys(J).filter(j => K.some(([k]) => (J[j][k] || []).length));
+  jours = GNA.o === 'venir' ? jours.filter(j => j >= auj).sort().slice(0, 90) : jours.filter(j => GNA.o === 'dep' ? j <= auj : j < auj).sort().reverse().slice(0, 120);
+  const ini = i => `<b title="${esc(noms[i] || '')}">${esc(i)}</b>`;
+  const cel = l => (l || []).length ? l.map(ini).join(', ') : '<span class="vd">·</span>';
+  const lendemain = j => iso(new Date(dloc(j).getTime() + 864e5));
+  // déplacements notés par la personne d'astreinte : le jour même (nuit : aussi le lendemain matin avant 8h)
+  const dep = (k, j, l) => { if(!(l || []).length) return '<span class="vd">·</span>';
+    return l.map(i => { const d = ast.filter(x => (x.ini === i || x.auteur === noms[i]) && (String(x.date).slice(0, 10) === j || (k === 'AN' && String(x.date).slice(0, 10) === lendemain(j) && String(x.debut) < '08:00')));
+      return d.length ? d.map(x => `<span class="gn-dep">${esc(x.debut)} → ${esc(x.fin)} <small>(${hm2(x.minutes)})</small>${x.reporte ? ' <small style="color:#a5d6a7">✓ Chronos</small>' : ''}</span>`).join('<br>') : '<span class="vd">Non déplacé</span>'; }).join('<br>'); };
   let mPrec = '';
+  const nc = GNA.o === 'dep' ? 5 : 5;
   const lignes = jours.map(j => { const d = dloc(j), we = [0, 6].includes(d.getDay()); let h = '';
-    if(j.slice(0, 7) !== mPrec){ mPrec = j.slice(0, 7); h += `<tr class="gn-m"><td colspan="5">${MOIS[d.getMonth()]} ${d.getFullYear()}</td></tr>`; }
-    return h + `<tr class="${we ? 'gn-we' : ''} ${j === auj ? 'gn-auj' : ''}"><td><b>${esc(dCourt(j))}</b></td>${K.map(([k]) => `<td>${cel(J[j][k])}</td>`).join('')}</tr>`; }).join('');
-  C.innerHTML = seg() + (jours.length ? `<div class="ef-w"><table class="ef-t gn-t"><tr><th></th>${K.map(([, l]) => `<th>${l}</th>`).join('')}</tr>${lignes}</table></div>
-    <div class="calc-note" style="margin-top:10px">Week-ends en orange. Le compteur par personne est dans <a href="#equite">Équité</a>.</div>` : '<div class="vide">Rien d\'annoncé pour le moment.</div>');
+    if(j.slice(0, 7) !== mPrec){ mPrec = j.slice(0, 7); h += `<tr class="gn-m"><td colspan="${nc}">${MOIS[d.getMonth()]} ${d.getFullYear()}</td></tr>`; }
+    const cases = GNA.o === 'dep' ? K.map(([k]) => `<td>${cel(J[j][k])}</td><td class="gn-d">${dep(k, j, J[j][k])}</td>`).join('') : K.map(([k]) => `<td>${cel(J[j][k])}</td>`).join('');
+    return h + `<tr class="${we ? 'gn-we' : ''} ${j === auj ? 'gn-auj' : ''}"><td><b>${esc(dCourt(j))}</b></td>${cases}</tr>`; }).join('');
+  const tete = GNA.o === 'dep' ? `<th></th><th>Astreinte jour</th><th>Déplacement</th><th>Astreinte nuit</th><th>Déplacement</th>` : `<th></th>${K.map(([, l]) => `<th>${l}</th>`).join('')}`;
+  C.innerHTML = seg + (jours.length ? `<div class="ef-w"><table class="ef-t gn-t"><tr>${tete}</tr>${lignes}</table></div>
+    <div class="calc-note" style="margin-top:10px">Week-ends en orange.${GNA.o === 'dep' ? ' Déplacement : d\'après ce que la personne d\'astreinte a noté dans le portail (« Non déplacé » = rien de noté).' : ''} Le compteur par personne est dans <a href="#equite">Équité</a>.</div>`
+    : `<div class="vide">${GNA.o === 'venir' ? 'Rien d\'annoncé pour le moment.' : 'Rien pour le moment.'}</div>`);
 }
 async function vueAstr(C, id){
   if(id === 'tous') return vueAstrEquipe(C);
