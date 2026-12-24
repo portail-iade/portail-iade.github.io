@@ -897,7 +897,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-24-309';
+const VERSION = '2026-12-24-310';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -2399,7 +2399,8 @@ async function bureauAujourdhui(noms){
   const manq = p ? efManques(p, j) : null;
   const nom = i => noms[i] ? ` <small>${esc(noms[i])}</small>` : '';
   return `<div class="bu-auj"><div class="bu-auj-t">${ico('cal')}<b>Aujourd'hui</b></div>
-    <div class="bu-auj-l">${qui.length ? qui.map(x => `<span class="bu-auj-c"><i>${esc(x.lib)}</i> ${x.l.map(i => `<b>${esc(i)}</b>${nom(i)}`).join(', ')}</span>`).join('') : '<span class="bu-auj-c"><i>Garde</i> non renseignée</span>'}</div>
+    ${qui.length ? `<div class="bu-auj-l">${qui.map(x => `<span class="bu-auj-c"><i>${esc(x.lib)}</i> ${x.l.map(i => `<b>${esc(i)}</b>${nom(i)}`).join(', ')}</span>`).join('')}</div>`
+      : [0, 6].includes(new Date().getDay()) ? '<div class="bu-auj-l"><span class="bu-auj-c"><i>Garde</i> non renseignée</span></div>' : ''}
     <div class="bu-auj-l">${manq === null ? '<span class="bu-auj-c"><i>Effectifs</i> planning de la semaine pas encore publié</span>'
       : manq.length ? `<span class="bu-auj-c rouge" onclick="location.hash='#effectifs'"><i>Non pourvus</i> ${manq.map(x => `${esc(x.lib)} ${x.n}/${x.be}`).join(' · ')}</span>`
       : '<span class="bu-auj-c vert"><i>Effectifs</i> tous les postes sont pourvus</span>'}</div></div>`;
