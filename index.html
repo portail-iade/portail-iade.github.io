@@ -918,7 +918,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-24-316';
+const VERSION = '2026-12-24-317';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -2947,12 +2947,8 @@ async function vueHeuresEquipe(C){
   const puce = m => { const [a, b] = m.split('-').map(Number), n = l.filter(x => x.date.startsWith(m) && !x.valide).length, on = m === HS.mois;
     return `<span class="pu" style="--sc:${on ? '66,165,245' : '120,144,156'};cursor:pointer${on ? ';background:rgb(66,165,245);color:#fff' : ''}" onclick="HS.mois='${m}';afficher()">${MOIS_C[b - 1]} ${a}${n ? ` <span class="bu-n">${n}</span>` : ''}</span>`; };
   C.innerHTML = `<div class="puces" style="margin:0 0 10px">${mois.map(puce).join('')}</div>
-    <div class="cpt" style="margin-bottom:10px"><div class="cpt-l"><b>${MOIS[mo - 1]} ${an}</b><b>${Object.keys(pers).length} personne${Object.keys(pers).length > 1 ? 's' : ''}</b></div>
-      <div class="cpt-l"><span>En plus</span><b>${dureeHS(plus)}</b></div><div class="cpt-l"><span>En moins</span><b class="hs-moins">${dureeHS(moins)}</b></div>
-      <div class="cpt-l"><span>Solde</span><b>${dureeHS(plus + moins)}</b></div>
-      <div class="cpt-l"><span>Validées</span><b style="color:${att ? '#ffcc80' : '#a5d6a7'}">${duMois.length - att}/${duMois.length}</b></div></div>
     ${duMois.length ? `<div class="calc-note" style="margin:0 0 10px">${att ? `<b>${att}</b> ligne${att > 1 ? 's' : ''} pas encore validée${att > 1 ? 's' : ''}` : 'Tout est validé ce mois-ci'}${cadre ? ' · coche « Validé » quand tu as pris les heures en compte.' : ' · seule la cadre peut cocher « Validé ».'}</div>
-    <button class="bouton-plein" style="margin:0 0 12px;background:var(--carte2)" onclick="hsExporter()">📤 Exporter le mois</button>` : ''}
+    <button class="bu-lien" style="margin:0 0 10px" onclick="hsExporter()">📤 Exporter le mois</button>` : ''}
     <div class="hs-g">${Object.keys(pers).sort().map(n => { const L = pers[n], p = som(L, x => x.minutes > 0), m = som(L, x => x.minutes < 0), v = som(L, x => x.valide);
       return `<div class="cpt"><div class="cpt-l"><b>${esc(n)}</b><b>${dureeHS(p + m)} <small>(+${dureeHS(p).replace(/^\+/, '')} / ${dureeHS(m)} · validé ${dureeHS(v)})</small></b></div>
       ${L.map(x => `<div class="hs-l"><div class="cpt-l"><span>${esc(dCourt(x.date))}${x.motif ? ' · ' + esc(x.motif) : ''}</span><b class="${x.minutes < 0 ? 'hs-moins' : ''}">${dureeHS(x.minutes)}</b></div>
