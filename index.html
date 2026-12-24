@@ -963,7 +963,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-24-331';
+const VERSION = '2026-12-24-332';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -2065,6 +2065,7 @@ const ADMIN = [
   <li><b>Accord du cadre</b> : un mail de présentation est prêt (l'administrateur principal l'a). Qui l'envoie, et quand ? Proposer une démonstration de 5 minutes.</li>
   <li><b>Notifications sur le téléphone</b> (bourse aux échanges, nouveau planning) : pour l'instant seulement des bandeaux dans le portail. De vraies notifications demanderaient un service Google en plus (Firebase).</li>
   <li><b>Date limite des CA</b> (à demander à la cadre ou à la DRH) : jusqu'à quand peut-on poser les CA d'une année ? Laurent pense que les CA 2027 peuvent être posés jusqu'à fin janvier 2028. Sur la feuille, « Car » = CA de l'année d'avant pas encore posés (reliquat), « CA » = CA de l'année.</li>
+  <li><b>Échange de garde ou d'astreinte : quand l'appliquer ?</b> (à demander à la cadre) : aujourd'hui le planning change dès que l'échange est accepté dans la bourse, et les cases « Standard prévenu » / « Reporté dans Chronos » ne sont qu'un suivi. Faut-il plutôt laisser l'échange « en attente » jusqu'à ce que la cadre coche « Standard prévenu » ? Selon la réponse, corriger aussi la phrase « la validation par le cadre reste nécessaire » montrée aux IADE.</li>
   <li><b>Astreinte sans déplacement</b> (à demander à la cadre) : quand l'IADE déclare « Pas déplacé », faut-il que l'astreinte apparaisse quand même dans « Déplacements d'astreinte » à reporter dans Chronos (case à cocher), ou seulement dans le tableau Gardes · nuits · astreintes (comme aujourd'hui) ?</li></ul>`],
  ['--rouge', 'equipe', 'Ajouter un collègue, couper un accès', `
   <p>Tout se fait ici, avec le bouton <b>« Gérer l'équipe »</b> en haut de cette page.</p>
