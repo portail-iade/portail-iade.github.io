@@ -918,7 +918,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-24-315';
+const VERSION = '2026-12-24-316';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -2678,7 +2678,7 @@ async function vueBureau(C){
   const absOuv = await api('echanges').then(r => (r.lignes || []).filter(e => e.statut === 'ouvert' && (String(e.email).toLowerCase() === String(moi.email).toLowerCase() || /^Absence de/.test(e.note || '')))
     .sort((a, b) => String(a.date).localeCompare(String(b.date)))).catch(() => []);
   // v311 : un groupe coloré par type ; le groupe Absences reste toujours visible (bouton « chercher un remplaçant »)
-  const grp = (c, titre, sous, corps, nb, pied) => (corps || pied) ? `<div class="bu-grp" style="--gc:${c}"><div class="bu-gt"><b>${titre}</b>${nb === undefined ? '' : nb ? ` <span class="bu-n">${nb}</span>` : ''}<small>${sous}</small></div>${corps ? `<div class="ms-liste">${corps}</div>` : ''}${pied || ''}</div>` : '';
+  const grp = (c, titre, sous, corps, nb, pied) => (corps || pied) ? `<h2 class="bu-h">${titre} ${nb ? n(nb) : ''}<button class="bu-lien" onclick="location.hash='#suivi-changements'">📋 Suivi mois par mois ›</button></h2><div class="bu-grp" style="--gc:${c}">${corps ? `<div class="ms-liste">${corps}</div>` : ''}${pied || ''}</div>` : '';
   const [ann, notes] = await Promise.all([api('accueil').then(d => (d.annonces || []).filter(a => !/^Bienvenue sur le portail/i.test(a['Titre'] || ''))).catch(() => []), notesAVenir()]);
   if((location.hash.slice(1) || 'accueil').split('/')[0] !== 'accueil') return;
   BU.ann = ann;
@@ -2697,14 +2697,13 @@ async function vueBureau(C){
     <label ${qd(e.chronos)}><input type="checkbox" ${e.chronos ? 'checked' : ''} onchange="buCoche('${esc(e.id)}','chronos',this)"> Reporté dans Chronos</label></div></div>`;
   const sc = (k, s) => `<span data-cpt="${k}">${s}</span>`;
   C.innerHTML = apercu + `<div class="bu-haut">${tete}<div id="bu-auj">${BU.auj || ''}</div></div><div class="bu-grille"><div class="bu-col">
-    <h2 class="bu-h">À traiter ${n(aFaire.length + desAT.length + absOuv.length)}<button class="bu-lien" onclick="location.hash='#suivi-changements'">📋 Suivi mois par mois ›</button></h2>
     ${grp('255,167,38', 'Gardes et astreintes', 'standard + Chronos', aFaire.filter(estGA).map(ligne).join(''), aFaire.filter(estGA).length)}
     ${grp('66,165,245', 'Échanges du planning', 'à reporter dans Chronos', aFaire.filter(e => !estGA(e)).map(ligne).join(''), aFaire.filter(e => !estGA(e)).length)}
     ${grp('179,157,219', 'Désidératas', 'souhaits sans réponse', desAT.slice(0, 6).map((x, i) => `<div class="bu-l"><div class="q"><b>${esc(dCourt(x.date))}</b> · ${esc(x.choix || '')}<small>${esc((x.ini ? x.ini + ' · ' : '') + (x.auteur || ''))}${x.note ? ' · ' + esc(x.note) : ''}</small></div>
       <div class="ds-bt"><button class="ok" onclick="buDesid(${i},'accepté')">✓ Accepter</button><button class="non" onclick="buDesid(${i},'refusé')">✗ Refuser</button></div></div>`).join('') + (desAT.length > 6 ? `<button class="bu-l bu-plus" onclick="location.hash='#desid/tous'">Voir les ${desAT.length} désidératas ›</button>` : ''), desAT.length)}
     ${grp('239,83,80', 'Absences', 'remplaçant recherché', absOuv.map(e => `<div class="bu-l"><div class="q"><b>${esc(dCourt(String(e.date).slice(0, 10)))}</b> · ${esc(e.poste || '')}<small>Absence de ${esc(e.ini || '?')} · ${(e.reponses || []).length ? `<b style="color:#a5d6a7">${(e.reponses || []).length} réponse${(e.reponses || []).length > 1 ? 's' : ''}</b>` : 'pas encore de réponse'}</small></div>
       <button class="bu-x" style="color:var(--txt)" onclick="location.hash='#echanges'">Choisir ›</button></div>`).join(''), absOuv.length)}
-    ${aFaire.length || desAT.length || absOuv.length ? '' : '<div class="bu-ok bu-vide">✓ Rien à traiter</div>'}
+    ${aFaire.length || desAT.length || absOuv.length ? '' : '<h2 class="bu-h">À traiter<button class="bu-lien" onclick="location.hash=\'#suivi-changements\'">📋 Suivi mois par mois ›</button></h2><div class="bu-ok bu-vide">✓ Rien à traiter</div>'}
     <h2 class="bu-h">Gestion des heures +/- ${hsAtt === null ? '' : n(hsAtt)}<button class="bu-lien" onclick="location.hash='#heures/tous'">📋 Suivi mois par mois ›</button></h2>
     <div class="bu-grp" style="--gc:38,198,218"><div class="ms-liste"><button class="bu-l bu-ligne" onclick="location.hash='#heures/tous'"><div class="q"><b>${hsAtt ? hsAtt + ' déclaration' + (hsAtt > 1 ? 's' : '') + ' à valider' : '✓ Tout est validé'}</b><small>Heures en plus ou en moins notées par l'équipe</small></div><span class="bu-ouvrir">Ouvrir ›</span></button></div></div>
     </div><div class="bu-col">
