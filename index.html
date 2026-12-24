@@ -680,6 +680,10 @@ mark.ph{background:rgba(255,213,79,.35);color:inherit;border-radius:3px}
 .bu-ap{display:flex;align-items:center;gap:8px;padding:8px 12px;margin:0 0 12px;border-radius:14px;background:rgba(255,167,38,.12);border:1px solid rgba(255,167,38,.4);font-size:13.5px}
 .bu-ap button{margin-left:auto;background:none;border:1px solid var(--ligne);color:var(--txt);border-radius:10px;padding:5px 10px;font-size:13px}
 body.cadre #nav-bas{display:none}body.cadre{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+.cg>:not(.mj):not(.pl-sep):not(.vide){display:none}
+@media (min-width:900px){body.cadre #contenu{max-width:1240px;margin-left:auto;margin-right:auto}
+ .cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}.cg>*{grid-column:1/-1}.cg>.mj{grid-column:auto;margin:0}
+ body.cadre .tuiles{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}}
 .tuiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tuile{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:12px 13px 12px;border-radius:18px;cursor:pointer;color:var(--txt);font:inherit;
   background:linear-gradient(150deg,rgba(var(--c),.22),rgba(var(--c),.05) 65%,var(--carte));border:1px solid rgba(var(--c),.4)}
@@ -852,7 +856,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-24-289';
+const VERSION = '2026-12-24-290';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -3858,7 +3862,7 @@ function duree(x){ if(x.decale || x.role==='AS') return ''; if(/sspi/i.test(x.se
 function enRepos(p, j, ini){ if(ini && postesDuJour(p,j).some(x=>x.initiales===ini)) return false; const r=(p.repos||[]).find(x=>x.date===j); if(r && r.initiales.includes(ini)) return true; return !!ini && !postesDuJour(p,j).some(x=>x.initiales===ini) && !(p.mention_jour||[]).some(x=>x.date===j); }
 // Version cadre (24/12/2026) : choix de l'IADE à afficher dans « Un IADE » (gardé à part, ne touche pas aux initiales du compte)
 function pucesCadre(p, ini){
-  return `<div class="puces" style="margin:10px 0 12px">${toutesInitiales(p).map(i => `<span class="pu" style="--sc:${i === ini ? '66,165,245' : '120,144,156'};min-width:54px;padding:8px${i === ini ? ';font-weight:800' : ''}" onclick="localStorage.setItem('cadre_ini','${esc(i)}');afficher()">${esc(i)}</span>`).join('')}</div>`;
+  return `<div class="puces" style="margin:10px 0 12px">${toutesInitiales(p).map(i => `<span class="pu" style="--sc:${i === ini ? '66,165,245' : '120,144,156'};min-width:54px;padding:8px;cursor:pointer${i === ini ? ';background:rgb(66,165,245);color:#fff;font-weight:800' : ''}" onclick="localStorage.setItem('cadre_ini','${esc(i)}');afficher()">${esc(i)}</span>`).join('')}</div>`;
 }
 function suiviEquipeHTML(){
   const l = (i, t, s, h, c) => `<button class="ms-r" onclick="location.hash='${h}'"><span class="ms-ri" style="--c:${c}">${ico(i)}</span><span class="ms-rt">${t}<small style="display:block;color:var(--doux);font-size:12.5px;font-weight:500">${s}</small></span>${ico('chevron')}</button>`;
@@ -4105,7 +4109,7 @@ async function vuePlanning(C, id){
     corps = barreJ + leg + h;
   }
   const orig = PL.images.length ? `<button class="bouton-plein" onclick="location.hash='#dossier/planning'">Voir la feuille d'origine (photo)</button>` : '';
-  C.innerHTML = (PL.mode === 'moi' ? '' : nav) + seg + corps + orig;
+  C.innerHTML = (PL.mode === 'moi' ? '' : nav) + seg + (cadre && PL.mode === 'moi' ? '<div class="cg">' + corps + '</div>' : corps) + orig;   // cadre : grille sur grand écran
 }
 
 // ---------- Nouveau planning sur l'accueil + mes postes dans l'agenda du téléphone (20/12/2026) ----------
