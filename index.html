@@ -759,7 +759,8 @@ body.cadre #nav-bas{display:none}body.cadre{padding-bottom:calc(20px + env(safe-
 .ast-rap-b{display:flex;gap:8px;margin-top:8px}.ast-rap-b button{flex:1;padding:9px;border-radius:12px;border:1px solid var(--ligne);background:var(--carte2);color:var(--txt);font:700 14px system-ui;cursor:pointer}
 .ast-rap-b button.on{background:rgba(255,167,38,.3);border-color:rgba(255,167,38,.7)}
 @media (min-width:900px){
- body.cadre .cg{grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+ body.cadre .cg{grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:start}
+ body.cadre .cg>.mj.mj-vide{min-height:0;opacity:.35;padding:6px 9px;background:none}
  body.cadre .cg>.mj{grid-column:var(--dow);flex-direction:column;align-items:stretch;gap:3px;padding:7px 9px 9px;min-height:74px;border-radius:12px;font-size:13px}
  body.cadre .cg>.mj .tag{width:auto;height:4px;align-self:stretch;border-radius:2px}
  body.cadre .cg>.mj .d{width:auto;text-align:left;display:flex;align-items:baseline;gap:5px}
@@ -940,7 +941,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-24-328';
+const VERSION = '2026-12-24-329';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -4699,9 +4700,10 @@ async function vuePlanning(C, id){
       for(let x = dloc(finSem), n = 0; n < 120; n++){
         x = new Date(x.getFullYear(), x.getMonth(), x.getDate() + 1); const j = isoL(x); if(!finMois || j > finMois) break;
         const t = Object.keys(LIB).filter(k => ((J[j] || {})[k] || []).includes(ini));
-        if(!t.length) continue;   // v297 : seulement les jours connus (garde, nuit, astreinte, congé) ; les autres = planning de la semaine
+        if(!t.length && !cadre) continue;   // v329 : la cadre voit le mois en vrai calendrier (cases vides comprises) ; v297 : seulement les jours connus (garde, nuit, astreinte, congé) ; les autres = planning de la semaine
         if(j.slice(0, 7) !== mPrec){ mPrec = j.slice(0, 7); suiteMois += `<div class="pl-sep">Planning du mois · ${MOIS[x.getMonth()]} ${x.getFullYear()}<small style="display:block;text-transform:none;letter-spacing:0;font-weight:500">Gardes, nuits, astreintes et congés ; le reste arrive avec le planning de la semaine</small></div>`; }
         const ti = t.length ? t.map(k => LIB[k][0]).join(' + ') : '—', sc = t.length ? LIB[t[0]][1] : '154,165,177';
+        if(!t.length){ suiteMois += `<div class="mj mj-vide" style="--dow:${(x.getDay() + 6) % 7 + 1}"><div class="d"><small>${JS[x.getDay()]}</small><b>${x.getDate()}</b></div></div>`; continue; }
         suiteMois += `<div class="mj ${t.length ? '' : 'mj-inc'}" style="--sc:${sc};--dow:${(x.getDay() + 6) % 7 + 1}"><div class="tag"></div><div class="d"><small>${JS[x.getDay()]}</small><b>${x.getDate()}</b></div><div class="p"><b>${esc(ti)}</b><span>${t.length ? '' : 'poste du jour connu avec le planning de la semaine'}</span></div></div>`;
       }
     }catch(e){}
