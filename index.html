@@ -798,6 +798,7 @@ body.cadre #nav-bas{display:none}body.cadre{padding-bottom:calc(20px + env(safe-
 .np-d{flex:0 0 96px;text-align:center;padding:10px 0;border-radius:16px;background:rgba(255,167,38,.14);color:#ffcc80}
 .np-d span{display:block;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}.np-d b{display:block;font-size:40px;line-height:1.1;color:var(--txt)}.np-d small{font-size:14px;color:var(--doux)}
 .np-t{flex:1;align-self:center}.np-t p{margin:0 0 10px;font-size:19px;line-height:1.5;padding-left:16px;border-left:3px solid rgba(255,167,38,.55)}.np-t p:last-child{margin-bottom:0}
+.np-s{display:block;margin-top:4px;font-size:13px;color:var(--doux)}.np-s button{background:none;border:0;color:#ffcc80;font:600 13px system-ui;cursor:pointer;padding:0}
 .np-vide{display:flex;flex-direction:column;align-items:center;gap:8px;margin:12vh auto;color:var(--doux);font-size:16px;text-align:center}.np-vide .ico{width:52px;height:52px;opacity:.5}.np-vide b{font-size:21px;color:var(--txt)}
 .na-haut{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1100px;margin:0 auto 14px;color:var(--doux);font-size:14.5px}.na-haut .bouton-plein{width:auto;margin:0;padding:10px 18px}
 .na-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:16px;max-width:1100px;margin:0 auto}
@@ -979,7 +980,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-24-341';
+const VERSION = '2026-12-24-342';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -2682,13 +2683,37 @@ async function vueSuiviChangements(C){
 const dLong = j => { const d = dloc(j); const s = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }); return s.charAt(0).toUpperCase() + s.slice(1); };
 const dAnn = v => { const s = String(v || ''); return /^\d{4}-\d\d-\d\d/.test(s) ? dLong(s.slice(0, 10)) + (s.length > 15 ? ' · ' + s.slice(11, 16).replace(':', 'h') : '') : s; };
 async function vueNotesPlanning(C){
-  barre('Notes du planning', 'Écrites sur la feuille du planning · 7 prochains jours', true);
+  barre('Notes du planning', 'Affichées sous le jour, dans le planning de toute l\'équipe', true);
   C.innerHTML = CHARGE;
-  const l = await notesAVenir(), auj = iso(new Date()), dem = iso(new Date(Date.now() + 864e5));
-  C.innerHTML = l.length ? `<div class="np-l">${l.map(x => { const d = dloc(x.j);
-    return `<div class="np-j ${x.j === auj ? 'auj' : ''}"><div class="np-d"><span>${x.j === auj ? 'Aujourd\'hui' : x.j === dem ? 'Demain' : d.toLocaleDateString('fr-FR', { weekday: 'long' })}</span><b>${d.getDate()}</b><small>${MOIS[d.getMonth()]}</small></div>
-      <div class="np-t">${x.n.map(t => `<p>${esc(t)}</p>`).join('')}</div></div>`; }).join('')}</div>`
-    : `<div class="np-vide">${ico('note')}<b>Aucune note sur le planning</b><span>pour les 7 prochains jours</span></div>`;
+  const srv = await notesServeur(true), l = await notesAVenir(), auj = iso(new Date()), dem = iso(new Date(Date.now() + 864e5));
+  const parJ = {};
+  l.forEach(x => { parJ[x.j] = x.n.filter(t => !srv.some(s => s.date === x.j && s.texte === t)).map(t => ({ t })); });
+  srv.filter(s => s.date >= auj).forEach(s => (parJ[s.date] = parJ[s.date] || []).push({ t: s.texte, id: s.id, auteur: s.auteur }));
+  const jours = Object.keys(parJ).filter(j => parJ[j].length).sort();
+  C.innerHTML = `<div class="na-haut"><span>${jours.length ? 'Feuille du planning et notes écrites ici' : ''}</span>${estResp() ? '<button class="bouton-plein bu-petit" onclick="noteNouvelle()">✏️ Écrire une note</button>' : ''}</div>`
+    + (jours.length ? `<div class="np-l">${jours.map(j => { const d = dloc(j);
+    return `<div class="np-j ${j === auj ? 'auj' : ''}"><div class="np-d"><span>${j === auj ? 'Aujourd\'hui' : j === dem ? 'Demain' : d.toLocaleDateString('fr-FR', { weekday: 'long' })}</span><b>${d.getDate()}</b><small>${MOIS[d.getMonth()]}</small></div>
+      <div class="np-t">${parJ[j].map(x => `<p>${esc(x.t)}${x.id ? `<span class="np-s">écrite par ${esc(x.auteur || 'la cadre')}${estResp() ? ` · <button onclick="noteRetirer('${esc(x.id)}')">Retirer</button>` : ''}</span>` : ''}</p>`).join('')}</div></div>`; }).join('')}</div>`
+    : `<div class="np-vide">${ico('note')}<b>Aucune note sur le planning</b><span>pour les jours à venir</span></div>`);
+}
+function noteNouvelle(){
+  feuille(`<h3>✏️ Note du planning</h3>
+    <div class="lb">Jour</div><input type="date" id="nt-d" value="${iso(new Date())}" min="${iso(new Date())}" style="font-size:17px;margin:6px 0 10px">
+    <textarea id="nt-x" maxlength="500" rows="4" placeholder="Ex. : Pas de salle ortho l'après-midi" style="width:100%;box-sizing:border-box;font-size:17px"></textarea>
+    <div class="calc-note" style="margin-top:8px">Visible par toute l'équipe, sous ce jour, dans le planning.</div>
+    <div class="ech-seg" style="margin-top:10px"><button onclick="fermerFeuille()">Annuler</button><button class="on" id="nt-ok">Enregistrer</button></div>`);
+  $('#nt-ok').onclick = async () => {
+    const date = $('#nt-d').value, texte = $('#nt-x').value.trim();
+    if(!date || !texte) return dialogue('Choisis le jour et écris la note.');
+    const b = $('#nt-ok'); b.disabled = true;
+    try{ await apiAction('note_ajout', JSON.stringify({ date, texte })); fermerFeuille(); notesServeur(true); afficher(); }
+    catch(e){ b.disabled = false; dialogue(e.message === 'action' || e.message === 'requete' ? 'Écrire une note sera actif après la mise à jour du serveur (version 28).' : e.message); }
+  };
+}
+async function noteRetirer(id){
+  if(!(await dialogue('Retirer cette note du planning ?', true))) return;
+  try{ await apiAction('note_retirer', JSON.stringify({ id })); notesServeur(true); afficher(); }
+  catch(e){ dialogue(e.message); }
 }
 async function vueAnnoncesCadre(C){
   barre('Annonces', 'Affichées sur l\'accueil de toute l\'équipe', true);
@@ -3325,7 +3350,7 @@ const GUIDE = [
   <li>Chaque page garde aussi sa propre recherche.</li></ul>`, 'Démarrer'],
  ['--sarcelle', 'annonce', 'Annonces de l\'accueil', `
   <ul><li><b>Midline / VVP à poser :</b> les demandes envoyées sur le groupe de messagerie de l'équipe s'affichent <b>en direct</b>, jusqu'à <b>17h</b>, puis disparaissent. Le <b>nom du patient est masqué</b> (« monsieur Dupont » devient « M. D. »).</li>
-  <li><b>Remarques du planning</b> (le bas de la feuille) : celles d'<b>aujourd'hui</b> jusqu'à la fin de ton service, puis celles de <b>demain</b> seulement. Rien s'il n'y en a pas : jamais celles des jours suivants.</li>
+  <li><b>Remarques du planning</b> (le bas de la feuille, ou écrites par la cadre dans le portail) : celles d'<b>aujourd'hui</b> jusqu'à la fin de ton service, puis celles de <b>demain</b> seulement. Rien s'il n'y en a pas : jamais celles des jours suivants.</li>
   <li><b>Nouveau planning :</b> bandeau bleu quand la feuille d'une semaine à venir arrive.</li>
   <li><b>Bourse aux échanges</b> et <b>Prochaines gardes et astreintes</b> : juste en dessous.</li></ul>`, 'Démarrer'],
  ['--bleu', 'cal', 'Mon planning et le planning de l\'équipe', `
@@ -3428,7 +3453,7 @@ function installer() {
  ['--vert', 'tendance', 'Axes d\'amélioration (HM et portail)', `
   <p>Un souci ou une idée pour <b>HM (Hôpital Manager)</b> ? Accueil → <b>Participer</b> → <b>Axes d'amélioration · Hôpital Manager</b> → <b>« Proposer une amélioration d'HM »</b>, en l'écrivant ou au <b>micro</b> (le texte entendu s'affiche en direct ; dis « virgule », « point » ou « à la ligne »). Choisis le ou les <b>secteurs</b> concernés. Toutes les propositions sont visibles par l'équipe, avec le nom et la date, pour les faire remonter ensemble. Tu peux retirer la tienne. Tu peux <b>joindre une capture d'écran d'HM</b> (📷). Les administrateurs ont un bouton <b>« Exporter la liste des desiderata HM »</b> (mail, Signal, copie…).</p>`, 'Participer'],
  ['--vert', 'tendance', 'Nouveautés par version', `
-  <p>Ce que chaque version a apporté, la plus récente en haut. Complété à chaque nouvelle version.</p><div class="ph-table gd-table"><table><tr><td><b>338</b></td><td>Gérer l'équipe : liste rangée par catégorie (administrateurs, cadre, IADE, aides-soignants, accès coupés) avec le nombre de chacun</td></tr><tr><td><b>341</b></td><td>Cadre : « Notes du planning » et « Annonces » deviennent des cartes en haut à droite, qui ouvrent chacune une page pleine largeur</td></tr><tr><td><b>340</b></td><td>Accueil : la carte « Midline » n'apparaît que s'il y a des midlines à poser (en attente ou prises par toi), « Midlines » au pluriel à partir de 2</td></tr><tr><td><b>339</b></td><td>« Nouveautés par version » et « Couleurs des postes dans Google Agenda » passent de l'Administration au Mode d'emploi : visibles par toute l'équipe</td></tr><tr><td><b>337</b></td><td>Nouveautés : la plus récente en haut</td></tr><tr><td><b>336</b></td><td>Accueil IADE : la carte « Midlines » (pour ceux qui les posent) remonte juste sous « Mon planning »</td></tr><tr><td><b>335</b></td><td>Administration : cette rubrique « Nouveautés par version »</td></tr><tr><td><b>Serveur 27</b></td><td>Installé le 24/12 : Accepter / Refuser les désidératas, annonces par la cadre, Standard / Chronos enregistrés, journal, déplacements reportés, « Pas déplacé », notification de remplacement</td></tr><tr><td><b>334</b></td><td>IADE : bandeau « 🆘 Remplacement demandé par la cadre » dans la bourse ; « ✓ reporté dans Chronos » sur les déplacements et les heures</td></tr><tr><td><b>333</b></td><td>Journal : dates lisibles</td></tr><tr><td><b>331</b></td><td>Récap paie sans les heures +/- (récupérées, pas payées)</td></tr><tr><td><b>330</b></td><td>Planning de travail : brouillon du mois (Excel ou mois vide), pinceau de codes, besoins du jour, contrôles des désidératas, publication avec confirmation (envoi à activer)</td></tr><tr><td><b>327 → 329</b></td><td>Tuile « Planning » unique (L'équipe à gauche) ; « Par IADE » en calendrier de 7 jours, tous les jours affichés</td></tr><tr><td><b>326, 332</b></td><td>Administration : questions à trancher</td></tr><tr><td><b>325</b></td><td>IADE : rappel « Pense à noter ton astreinte » dans Ma semaine, « Pas déplacé » en un toucher ; cadre : Non déplacé / Non renseigné</td></tr><tr><td><b>322 → 324</b></td><td>Tuile unique « Gardes · nuits · astreintes » : tableau À venir / Passées / Déplacements (déplacé ou non)</td></tr><tr><td><b>320 → 321</b></td><td>Ordre de la colonne de gauche ; cartes simples colorées comme à droite</td></tr><tr><td><b>319</b></td><td>Déplacements d'astreinte à reporter dans Chronos (Bureau + suivi) ; correction tuile Astreintes et Récap</td></tr><tr><td><b>317 → 318</b></td><td>Gestion des heures : récapitulatif collectif retiré ; chaque déclaration avec « Reporté dans Chronos »</td></tr><tr><td><b>314 → 316</b></td><td>Colonne de gauche plus lisible, une rubrique = un titre avec son « Suivi mois par mois »</td></tr><tr><td><b>312 → 313</b></td><td>Tuile « Absence » ; fenêtre « Chercher un remplaçant » refaite (3 étapes, plusieurs jours, postes trouvés dans le planning)</td></tr><tr><td><b>311</b></td><td>« À traiter » en groupes de couleur (gardes et astreintes, échanges, désidératas, absences) ; Suivi mois par mois des catégories</td></tr><tr><td><b>308 → 310</b></td><td>Bandeau « Aujourd'hui » à droite de « Bonjour », sans nuits ; garde affichée seulement week-ends / fériés</td></tr><tr><td><b>307</b></td><td>Bandeau « Aujourd'hui », chiffres sur les tuiles, « Chercher un remplaçant », Récap du mois (paie, Excel), Équité, Journal</td></tr><tr><td><b>306</b></td><td>Notes du planning et annonces en bas du Bureau</td></tr><tr><td><b>305</b></td><td>Bureau rééquilibré ; la cadre garde ses propres initiales</td></tr><tr><td><b>304</b></td><td>Planning de la cadre : onglet « Suivi équipe » retiré (déjà sur le Bureau)</td></tr><tr><td><b>301 → 303</b></td><td>Nom définitif « Gestion des heures +/- », pour la cadre et pour les IADE</td></tr><tr><td><b>300</b></td><td>Heures sup. renommées « heures en plus / en moins », suivi mois par mois (puces des mois, solde, validées)</td></tr></table></div>`, 'Participer'],
+  <p>Ce que chaque version a apporté, la plus récente en haut. Complété à chaque nouvelle version.</p><div class="ph-table gd-table"><table><tr><td><b>338</b></td><td>Gérer l'équipe : liste rangée par catégorie (administrateurs, cadre, IADE, aides-soignants, accès coupés) avec le nombre de chacun</td></tr><tr><td><b>342</b></td><td>Cadre : « ✏️ Écrire une note » dans Notes du planning ; la note s'affiche sous le jour, dans le planning de toute l'équipe (serveur v28)</td></tr><tr><td><b>341</b></td><td>Cadre : « Notes du planning » et « Annonces » deviennent des cartes en haut à droite, qui ouvrent chacune une page pleine largeur</td></tr><tr><td><b>340</b></td><td>Accueil : la carte « Midline » n'apparaît que s'il y a des midlines à poser (en attente ou prises par toi), « Midlines » au pluriel à partir de 2</td></tr><tr><td><b>339</b></td><td>« Nouveautés par version » et « Couleurs des postes dans Google Agenda » passent de l'Administration au Mode d'emploi : visibles par toute l'équipe</td></tr><tr><td><b>337</b></td><td>Nouveautés : la plus récente en haut</td></tr><tr><td><b>336</b></td><td>Accueil IADE : la carte « Midlines » (pour ceux qui les posent) remonte juste sous « Mon planning »</td></tr><tr><td><b>335</b></td><td>Administration : cette rubrique « Nouveautés par version »</td></tr><tr><td><b>Serveur 27</b></td><td>Installé le 24/12 : Accepter / Refuser les désidératas, annonces par la cadre, Standard / Chronos enregistrés, journal, déplacements reportés, « Pas déplacé », notification de remplacement</td></tr><tr><td><b>334</b></td><td>IADE : bandeau « 🆘 Remplacement demandé par la cadre » dans la bourse ; « ✓ reporté dans Chronos » sur les déplacements et les heures</td></tr><tr><td><b>333</b></td><td>Journal : dates lisibles</td></tr><tr><td><b>331</b></td><td>Récap paie sans les heures +/- (récupérées, pas payées)</td></tr><tr><td><b>330</b></td><td>Planning de travail : brouillon du mois (Excel ou mois vide), pinceau de codes, besoins du jour, contrôles des désidératas, publication avec confirmation (envoi à activer)</td></tr><tr><td><b>327 → 329</b></td><td>Tuile « Planning » unique (L'équipe à gauche) ; « Par IADE » en calendrier de 7 jours, tous les jours affichés</td></tr><tr><td><b>326, 332</b></td><td>Administration : questions à trancher</td></tr><tr><td><b>325</b></td><td>IADE : rappel « Pense à noter ton astreinte » dans Ma semaine, « Pas déplacé » en un toucher ; cadre : Non déplacé / Non renseigné</td></tr><tr><td><b>322 → 324</b></td><td>Tuile unique « Gardes · nuits · astreintes » : tableau À venir / Passées / Déplacements (déplacé ou non)</td></tr><tr><td><b>320 → 321</b></td><td>Ordre de la colonne de gauche ; cartes simples colorées comme à droite</td></tr><tr><td><b>319</b></td><td>Déplacements d'astreinte à reporter dans Chronos (Bureau + suivi) ; correction tuile Astreintes et Récap</td></tr><tr><td><b>317 → 318</b></td><td>Gestion des heures : récapitulatif collectif retiré ; chaque déclaration avec « Reporté dans Chronos »</td></tr><tr><td><b>314 → 316</b></td><td>Colonne de gauche plus lisible, une rubrique = un titre avec son « Suivi mois par mois »</td></tr><tr><td><b>312 → 313</b></td><td>Tuile « Absence » ; fenêtre « Chercher un remplaçant » refaite (3 étapes, plusieurs jours, postes trouvés dans le planning)</td></tr><tr><td><b>311</b></td><td>« À traiter » en groupes de couleur (gardes et astreintes, échanges, désidératas, absences) ; Suivi mois par mois des catégories</td></tr><tr><td><b>308 → 310</b></td><td>Bandeau « Aujourd'hui » à droite de « Bonjour », sans nuits ; garde affichée seulement week-ends / fériés</td></tr><tr><td><b>307</b></td><td>Bandeau « Aujourd'hui », chiffres sur les tuiles, « Chercher un remplaçant », Récap du mois (paie, Excel), Équité, Journal</td></tr><tr><td><b>306</b></td><td>Notes du planning et annonces en bas du Bureau</td></tr><tr><td><b>305</b></td><td>Bureau rééquilibré ; la cadre garde ses propres initiales</td></tr><tr><td><b>304</b></td><td>Planning de la cadre : onglet « Suivi équipe » retiré (déjà sur le Bureau)</td></tr><tr><td><b>301 → 303</b></td><td>Nom définitif « Gestion des heures +/- », pour la cadre et pour les IADE</td></tr><tr><td><b>300</b></td><td>Heures sup. renommées « heures en plus / en moins », suivi mois par mois (puces des mois, solde, validées)</td></tr></table></div>`, 'Participer'],
  ['--rouge', 'cle', 'Confidentialité et sécurité', `
   <p>Le site lui-même ne contient <b>aucune donnée</b> : tout est stocké dans un Google Drive dédié au portail et n'est envoyé qu'aux comptes autorisés. Aucune donnée patient, aucun nom d'établissement. Ce qui est gardé sur le téléphone (pour le mode hors réseau) reste sur le téléphone.</p>
   <p><b>Téléphone perdu ou volé ?</b> Prévenir tout de suite un administrateur du portail : il coupe l'accès depuis le portail, et il se ferme sur ce téléphone dès son ouverture suivante. Il peut ensuite rétablir l'accès : il suffit de se reconnecter avec Google sur le nouveau téléphone, l'ancien reste fermé.</p>
@@ -4751,7 +4776,20 @@ async function chargerFichierSemaine(f){
   if(!PL.data[f.id]){ const d = await api('fichier', f.id); PL.data[f.id] = PL.data[f.id] || JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(d.base64), c=>c.charCodeAt(0)))); }
   return PL.data[f.id];
 }
-function chargerSemaine(i){ return chargerFichierSemaine(PL.liste[i]); }
+// v342 : notes du planning écrites par la cadre (serveur v28) ajoutées aux notes de la feuille, comme « Le JJ/MM : texte »
+const NS = { p: null, t: 0 };
+function notesServeur(force){
+  if(force || !NS.p || Date.now() - NS.t > 120e3){ NS.t = Date.now(); delete cacheMem['notes_planning|'];
+    NS.p = api('notes_planning').then(r => r.lignes || []).catch(() => []); }
+  return NS.p;
+}
+async function chargerSemaine(i){
+  const p = await chargerFichierSemaine(PL.liste[i]); if(!p) return p;
+  if(!p._notesFeuille) p._notesFeuille = (p.notes || []).slice();
+  const jours = semaineJours(p), l = await notesServeur();
+  p.notes = [...p._notesFeuille, ...l.filter(x => jours.includes(x.date)).map(x => { const d = dloc(x.date); return `Le ${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')} : ${x.texte}`; })];
+  return p;
+}
 // ---- Planning des MAR (flux d'Arthur, relu chaque heure par la maison) : initiales des MAR dans le secteur IADE correspondant (21/12/2026)
 const MAR_SECT = n => /viscer/i.test(n) ? 'VIS' : /ortho/i.test(n) ? 'ORT' : /orl|oph/i.test(n) ? 'ORL' : /endo/i.test(n) ? 'END' : /mater/i.test(n) ? 'MAT' : /cardio/i.test(n) ? 'CI' : /interv/i.test(n) ? 'RI' : null;
 function marLigne(code, j){ const w = (PL.mar && PL.mar.semaines || []).find(x => x.du <= j && j <= x.au); if(!w) return null;
