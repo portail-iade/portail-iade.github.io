@@ -885,7 +885,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-24-297';
+const VERSION = '2026-12-24-298';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -3898,7 +3898,7 @@ function choixHTML(x, seulDemande){   // seulDemande (carte « Mon prochain post
   if(seulDemande) return haut ? `<div class="hch" onclick="event.stopPropagation()">${haut}</div>` : '';
   else if(dm && dm.de === x.initiales)
     haut = `<div class="hcd">🙋 Demande envoyée à ${esc(dm.cibles.filter(c => !dm.refus.includes(c)).join(', '))} pour ${esc(dm.h)} — en attente <button class="lien" onclick="event.stopPropagation();repondreHoraire('${esc(k)}',-1)">Annuler</button></div>`;
-  return `<div class="hch" onclick="event.stopPropagation()">${haut}<small>${x.choisi ? 'Horaire choisi' : cour ? 'Horaire déduit — tu peux le changer' : 'Choisis ton horaire'}</small><div class="ech-seg">`
+  return `<div class="hch" onclick="event.stopPropagation()">${haut}<small>${x.choisi ? 'Horaire choisi' : vueCadre() ? (cour ? 'Horaire déduit — modifiable' : 'Choisir son horaire') : cour ? 'Horaire déduit — tu peux le changer' : 'Choisis ton horaire'}</small><div class="ech-seg">`
     + x.choix.opts.map(h => {
       const plein = h !== cour && !estRespMoi() && x.choix.taille && tenants(x, h).length >= quotaH(x.choix, h);
       return plein ? `<button onclick="event.stopPropagation();demanderHoraire('${esc(k)}','${h}')">🙋 Demander le ${h}</button>`
