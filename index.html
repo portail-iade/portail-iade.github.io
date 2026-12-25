@@ -270,6 +270,48 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .repos-auj small{display:block;font-weight:500;color:rgba(255,255,255,.8);font-size:13px}
 .mj .soleil-mini{width:15px;height:15px;vertical-align:-2px;margin-right:5px}
 @media (prefers-reduced-motion: reduce){.capno-trace{animation:none;stroke-dashoffset:0}.capno-cx .logo{animation:none;opacity:1;transform:none}.seringue .goutte,.repos-auj .rayons,.repos-auj .visage{animation:none}}
+/* 25/12/2026 (Laurent) : décor animé de « Mon prochain poste » les jours fériés */
+.hero>:not(.fd){position:relative;z-index:1}
+.fd{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.fd .sc{position:absolute;right:6px;top:4px;width:92px;height:80px;overflow:visible}
+.fd .msg{position:absolute;right:10px;top:84px;white-space:nowrap;text-align:right;font-size:11.5px;font-weight:800;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.fd i{position:absolute;top:-14px;display:block;animation:fd-tombe linear infinite}
+.fd .neige{width:5px;height:5px;border-radius:50%;background:#fff;opacity:.85}
+.fd .confetti{width:5px;height:9px;border-radius:1px;opacity:.9}
+.fd .feuille{width:10px;height:10px;border-radius:0 70% 0 70%;opacity:.9;animation-name:fd-vole}
+.fd .petale{width:7px;height:10px;border-radius:50% 50% 50% 0;background:#f8bbd0;opacity:.85;animation-name:fd-vole}
+.fd .etoile{top:auto;width:3px;height:3px;border-radius:50%;background:#fff8c4;box-shadow:0 0 6px 2px rgba(255,240,150,.7);animation:fd-scint 2.4s ease-in-out infinite}
+@keyframes fd-tombe{to{transform:translateY(330px) rotate(300deg)}}
+@keyframes fd-vole{0%{transform:translate(0,0) rotate(0)}33%{transform:translate(16px,110px) rotate(140deg)}66%{transform:translate(-12px,220px) rotate(250deg)}100%{transform:translate(8px,330px) rotate(380deg)}}
+@keyframes fd-scint{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1.3)}}
+.fd .clig{animation:fd-clig 1.6s ease-in-out infinite}
+.fd .clig.b{animation-delay:.55s}.fd .clig.c{animation-delay:1.1s}
+@keyframes fd-clig{0%,100%{opacity:1}50%{opacity:.25}}
+.fd .star{transform-origin:40px 9px;animation:fd-star 2.4s ease-in-out infinite}
+@keyframes fd-star{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.25) rotate(18deg)}}
+.fd .bonhomme{transform-origin:72px 74px;animation:fd-dandine 2.6s ease-in-out infinite}
+@keyframes fd-dandine{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.fd .bouquet{transform-origin:50% 100%;transform-box:fill-box}
+.fd .eclat{transform-box:view-box;animation:fd-eclat 2.2s ease-out infinite}
+.fd .eclat.b{animation-delay:.75s}.fd .eclat.c{animation-delay:1.5s}
+@keyframes fd-eclat{0%{transform:scale(.1);opacity:0}15%{opacity:1}70%{opacity:.9}100%{transform:scale(1.15);opacity:0}}
+.fd .balance{transform-box:fill-box;transform-origin:50% 100%;animation:fd-balance 3s ease-in-out infinite}
+@keyframes fd-balance{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+.fd .saute{animation:fd-saute 1.4s ease-in-out infinite}
+@keyframes fd-saute{0%,100%{transform:translateY(0)}40%{transform:translateY(-7px)}60%{transform:translateY(-7px)}}
+.fd .flotte{animation:fd-flotte 4s ease-in-out infinite}
+@keyframes fd-flotte{0%,100%{transform:translateY(4px)}50%{transform:translateY(-6px)}}
+.fd .vague{animation:fd-vague 3s linear infinite}
+@keyframes fd-vague{to{transform:translateX(-20px)}}
+.fd .flamme{transform-box:fill-box;transform-origin:50% 100%;animation:fd-flamme .9s ease-in-out infinite alternate}
+.fd .flamme.b{animation-delay:.3s}.fd .flamme.c{animation-delay:.6s}
+@keyframes fd-flamme{from{transform:scale(1,1)}to{transform:scale(.8,1.2)}}
+.fd .vol{animation:fd-vol 7s linear infinite}
+.fd .vol.b{animation-delay:-3.5s}
+@keyframes fd-vol{0%{transform:translate(-120px,30px)}100%{transform:translate(40px,-10px)}}
+.fd .aile{transform-box:fill-box;transform-origin:50% 100%;animation:fd-aile .5s ease-in-out infinite alternate}
+@keyframes fd-aile{to{transform:scaleY(-.6)}}
+@media (prefers-reduced-motion: reduce){.fd *{animation:none!important}.fd i{display:none}}
 /* ACAR (19/12/2026) */
 .acar-brouillon{background:rgba(var(--ambre),.14);border:1px solid rgba(var(--ambre),.5);color:rgb(var(--ambre));border-radius:12px;padding:8px 12px;font-size:13.5px;margin-bottom:10px}
 .acar-chronos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
@@ -1013,7 +1055,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-24-353';
+const VERSION = '2026-12-25-354';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -1490,7 +1532,88 @@ function reposAujHTML(){
     <div>Repos aujourd'hui<small>${phrase}</small></div></div>`;
 }
 
-async function remplirHero(H0){
+// 25/12/2026 (Laurent) : décor animé de la carte « Mon prochain poste » selon le jour férié du jour
+function ferieDuJour(j){
+  const fixes = {'01-01':'nouvelan', '05-01':'muguet', '05-08':'paix', '07-14':'fete', '08-15':'plage', '11-01':'toussaint', '11-11':'bleuet', '12-25':'noel'};   // jours fériés français
+  if(fixes[j.slice(5)]) return fixes[j.slice(5)];
+  const p = paques(+j.slice(0, 4)), dec = n => { const x = new Date(p); x.setDate(x.getDate() + n); return isoL(x); };
+  return { 1: 'paques', 39: 'ascension', 50: 'pentecote' }[[1, 39, 50].find(n => dec(n) === j)] || null;
+}
+function particules(cl, n, couleurs){
+  let h = '';
+  for(let k = 0; k < n; k++){
+    const g = (k * 37 + 11) % 100, dur = 5 + (k * 13 % 6), del = -((k * 7) % 10) * dur / 10;
+    const c = couleurs ? `background:${couleurs[k % couleurs.length]};` : '';
+    h += cl === 'etoile' ? `<i class="etoile" style="left:${g}%;top:${(k * 53 + 7) % 90}%;animation-delay:${-(k % 5) * .5}s"></i>`
+      : `<i class="${cl}" style="left:${g}%;${c}animation-duration:${dur}s;animation-delay:${del}s"></i>`;
+  }
+  return h;
+}
+function feuxArtifice(cols){
+  const bouquet = (x, y, r, c, cl) => `<g class="eclat ${cl}" style="transform-origin:${x}px ${y}px">${[0,30,60,90,120,150,180,210,240,270,300,330].map(a => { const t = a * Math.PI / 180;
+    return `<line x1="${x + Math.cos(t) * r * .35}" y1="${y + Math.sin(t) * r * .35}" x2="${x + Math.cos(t) * r}" y2="${y + Math.sin(t) * r}" stroke="${c}" stroke-width="2" stroke-linecap="round"/><circle cx="${x + Math.cos(t) * r}" cy="${y + Math.sin(t) * r}" r="1.4" fill="${c}"/>`; }).join('')}</g>`;
+  return bouquet(30, 28, 20, cols[0], '') + bouquet(66, 20, 16, cols[1], 'b') + bouquet(58, 54, 14, cols[2], 'c');
+}
+const SCENES_FERIE = {
+  noel: () => ({ msg: 'Joyeux Noël !', part: particules('neige', 22), svg: `
+    <path d="M0 76q46-10 92 0v6H0z" fill="#eef6ff"/>
+    <rect x="35" y="62" width="10" height="10" fill="#6d4c41"/>
+    <path d="M40 12 18 40h9L13 56h11L8 70h64L56 56h11L53 40h9z" fill="#2e7d32"/><path d="M40 12 18 40h9L13 56h11L8 70h32z" fill="#388e3c"/>
+    <path d="M24 44q16 7 32-3M18 60q22 8 44-3" fill="none" stroke="#ffd54f" stroke-width="1.4" stroke-dasharray="2 3"/>
+    <circle class="clig" cx="30" cy="38" r="2.6" fill="#e53935"/><circle class="clig b" cx="48" cy="46" r="2.6" fill="#ffca28"/><circle class="clig c" cx="27" cy="58" r="2.6" fill="#42a5f5"/>
+    <circle class="clig b" cx="52" cy="62" r="2.6" fill="#e53935"/><circle class="clig" cx="40" cy="28" r="2.2" fill="#ab47bc"/><circle class="clig c" cx="58" cy="54" r="2.2" fill="#ffca28"/>
+    <path class="star" d="m40 2 2.4 4.8 5.3.8-3.8 3.7.9 5.3-4.8-2.5-4.8 2.5.9-5.3-3.8-3.7 5.3-.8z" fill="#ffd54f"/>
+    <g class="bonhomme"><circle cx="76" cy="66" r="9" fill="#fff"/><circle cx="76" cy="51" r="6.5" fill="#fff"/>
+      <rect x="70" y="41" width="12" height="2.4" rx="1" fill="#263238"/><rect x="72" y="34" width="8" height="8" rx="1" fill="#263238"/><rect x="72" y="39" width="8" height="1.6" fill="#e53935"/>
+      <circle cx="73.8" cy="50" r=".9" fill="#263238"/><circle cx="78.2" cy="50" r=".9" fill="#263238"/><path d="M76 52.2l5 1.4-5 .9z" fill="#ff7043"/>
+      <path d="M70.5 56.5q5.5 3 11 0" stroke="#e53935" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      <circle cx="76" cy="63" r="1" fill="#263238"/><circle cx="76" cy="67" r="1" fill="#263238"/>
+      <path d="M67 62l-6-5M85 62l5-6" stroke="#6d4c41" stroke-width="1.4" stroke-linecap="round"/></g>` }),
+  nouvelan: j => ({ msg: 'Bonne année ' + j.slice(0, 4) + ' !', part: particules('confetti', 20, ['#ffd54f', '#ef5350', '#42a5f5', '#66bb6a', '#ab47bc']),
+    svg: feuxArtifice(['#ffd54f', '#ef5350', '#4fc3f7']) }),
+  fete: () => ({ msg: 'Bon 14 juillet !', part: particules('confetti', 18, ['#1e88e5', '#ffffff', '#e53935']), svg: feuxArtifice(['#1e88e5', '#ffffff', '#e53935']) }),
+  paques: () => ({ msg: 'Joyeuses Pâques !', part: particules('petale', 8), svg: `
+    <path d="M0 74q46-8 92 0v8H0z" fill="#7cb342"/>
+    <ellipse cx="22" cy="66" rx="9" ry="12" fill="#f48fb1"/><path d="M13 64q9-4 18 0M13.5 69q9 4 17 0" stroke="#fff" stroke-width="1.6" fill="none"/>
+    <ellipse cx="68" cy="68" rx="8" ry="10.5" fill="#81d4fa"/><path d="M60 66l4-3 4 3 4-3 4 3" stroke="#fff" stroke-width="1.5" fill="none"/>
+    <g class="saute"><ellipse cx="45" cy="62" rx="11" ry="10" fill="#ffee58"/><circle cx="45" cy="46" r="8" fill="#ffee58"/>
+      <circle cx="42" cy="44.5" r="1.2" fill="#263238"/><circle cx="48" cy="44.5" r="1.2" fill="#263238"/><path d="M43 48h4l-2 3z" fill="#ff8f00"/>
+      <path d="M45 38q-2-5 1-6M45 38q3-4 5-3" stroke="#fbc02d" stroke-width="1.6" fill="none"/><path d="M35 60q-5 0-6-4 4 0 7 2" fill="#fdd835"/></g>` }),
+  muguet: () => ({ msg: 'Bon 1er mai !', part: '', svg: `
+    <g class="balance"><path d="M30 80q2-40 22-58" stroke="#43a047" stroke-width="2.4" fill="none"/>
+      <path d="M50 24q8 0 12 6M44 32q7 2 9 8M38 42q7 3 8 9M34 54q6 3 6 9" stroke="#43a047" stroke-width="1.4" fill="none"/>
+      ${[[62, 31], [53, 41], [46, 52], [40, 64]].map(([x, y]) => `<path d="M${x - 4.5} ${y}q0-6 4.5-6t4.5 6q-1.5-1.5-3 0-1.5-1.5-3 0-1.5-1.5-3 0" fill="#fff"/>`).join('')}</g>
+    <path d="M18 80q-6-30 14-52 0 30-10 52z" fill="#2e7d32"/><path d="M70 80q8-26-6-46 -2 26 2 46z" fill="#388e3c"/>` }),
+  plage: () => ({ msg: 'Bon 15 août !', part: '', svg: `
+    <g class="flotte"><circle cx="70" cy="18" r="10" fill="#ffca28"/></g>
+    <g class="vague"><path d="M-4 60q5-5 10 0t10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0v24H-4z" fill="#29b6f6"/>
+      <path d="M-4 68q5-4 10 0t10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0v16H-4z" fill="#0288d1"/></g>
+    <path d="M24 60 34 22" stroke="#8d6e63" stroke-width="2"/><path d="M14 28q20-20 40 0q-5-3-10 0-5-3-10 0-5-3-10 0-5-3-10 0z" fill="#ef5350"/><path d="M24 28q10-20 20 0q-5-3-10 0-5-3-10 0z" fill="#fff"/>` }),
+  toussaint: () => ({ msg: 'Toussaint', part: particules('feuille', 14, ['#ef6c00', '#d84315', '#f9a825', '#8d6e63']), svg: `
+    <path d="M46 80V46M46 58l-10-9M46 52l9-8" stroke="#6d4c41" stroke-width="3" stroke-linecap="round" fill="none"/>
+    <g class="flotte"><circle cx="36" cy="36" r="13" fill="#ef6c00"/><circle cx="56" cy="32" r="14" fill="#f9a825"/><circle cx="46" cy="22" r="12" fill="#d84315"/></g>` }),
+  ascension: () => ({ msg: 'Ascension', part: '', svg: `
+    <path d="M4 70q8-8 18 0h10q6-6 14 0H4zM56 30q6-6 14 0h14q-4-6-12-4" fill="rgba(255,255,255,.55)"/>
+    <g class="flotte"><path d="M46 6c-15 0-22 11-18 23 3 8 10 13 14 19h8c4-6 11-11 14-19 4-12-3-23-18-23z" fill="#ef5350"/>
+      <path d="M46 6c-6 0-8 11-6 23 1 8 3 13 2 19h8c-1-6 1-11 2-19 2-12 0-23-6-23z" fill="#ffd54f"/>
+      <path d="M42 48l1 8M50 48l-1 8" stroke="#8d6e63" stroke-width="1"/><rect x="41" y="56" width="10" height="7" rx="1.5" fill="#8d6e63"/></g>` }),
+  paix: () => ({ ...SCENES_FERIE.pentecote(), msg: '8 mai' }),
+  pentecote: () => ({ msg: 'Lundi de Pentecôte', part: '', svg: [['', 0], ['b', 22]].map(([c, dy]) => `
+    <g class="vol ${c}"><g transform="translate(60 ${30 + dy})"><ellipse cx="0" cy="0" rx="9" ry="4.5" fill="#fff"/><circle cx="8" cy="-2" r="3.2" fill="#fff"/><path d="M11 -2l3 1-3 1z" fill="#ffb74d"/>
+      <path class="aile" d="M-4 -2q2-10 8-12 -1 8-1 12z" fill="#eceff1"/><path d="M-9 0l-6-3 1 6z" fill="#fff"/></g></g>`).join('') }),
+  bleuet: () => ({ msg: '11 novembre', part: '', svg: `
+    <g class="balance">${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<path d="M46 40l-4-14 4 3 4-3z" fill="#3f6fd8" transform="rotate(${a} 46 42)"/>`).join('')}<circle cx="46" cy="42" r="4.5" fill="#283593"/>
+      <path d="M46 47v33M46 64l8-6" stroke="#558b2f" stroke-width="2.2" fill="none"/></g>` }),
+};
+function decoFerie(H){
+  if(!H) return;
+  const ancien = H.querySelector(':scope > .fd'); if(ancien) ancien.remove();
+  const j = isoL(new Date()), cle = ferieDuJour(j); if(!cle || !SCENES_FERIE[cle]) return;
+  const s = SCENES_FERIE[cle](j);
+  H.insertAdjacentHTML('afterbegin', `<div class="fd fd-${cle}" aria-hidden="true">${s.part}<svg class="sc" viewBox="0 0 92 82">${s.svg}</svg><div class="msg">${esc(s.msg)}</div></div>`);
+}
+async function remplirHero(H0){ await remplirHero0(H0); decoFerie(H0 || document.getElementById('hero')); }
+async function remplirHero0(H0){
   const H = H0 || document.getElementById('hero'); if(!H) return;
   try{
     await initListe();
@@ -3535,7 +3658,7 @@ function installer() {
  ['--vert', 'tendance', 'Axes d\'amélioration (HM et portail)', `
   <p>Un souci ou une idée pour <b>HM (Hôpital Manager)</b> ? Accueil → <b>Participer</b> → <b>Axes d'amélioration · Hôpital Manager</b> → <b>« Proposer une amélioration d'HM »</b>, en l'écrivant ou au <b>micro</b> (le texte entendu s'affiche en direct ; dis « virgule », « point » ou « à la ligne »). Choisis le ou les <b>secteurs</b> concernés. Toutes les propositions sont visibles par l'équipe, avec le nom et la date, pour les faire remonter ensemble. Tu peux retirer la tienne. Tu peux <b>joindre une capture d'écran d'HM</b> (📷). Les administrateurs ont un bouton <b>« Exporter la liste des desiderata HM »</b> (mail, Signal, copie…).</p>`, 'Participer'],
  ['--vert', 'tendance', 'Nouveautés par version', `
-  <p>Ce que chaque version a apporté, la plus récente en haut. Complété à chaque nouvelle version.</p><div class="ph-table gd-table"><table><tr><td><b>338</b></td><td>Gérer l'équipe : liste rangée par catégorie (administrateurs, cadre, IADE, aides-soignants, accès coupés) avec le nombre de chacun</td></tr><tr><td><b>352 → 353</b></td><td>Bureau de la cadre : tout tient sur un écran d'ordinateur portable, sans défiler ; Notes / Annonces alignées sur le bas du compteur ; compteur plus gros et plus large</td></tr><tr><td><b>351</b></td><td>Compteur du Bureau : libellés plus complets</td></tr><tr><td><b>350</b></td><td>Six cases du Bureau : texte plus grand et une ligne de précision sous chaque élément (qui → qui, horaires, motif…)</td></tr><tr><td><b>349</b></td><td>Compteur du Bureau : libellés courts, plus de place, tout est écrit en entier</td></tr><tr><td><b>348</b></td><td>Bureau de la cadre : « Changements de G. et d'ast. » sur une ligne ; chiffres du compteur bien dans la carte</td></tr><tr><td><b>347</b></td><td>Bureau de la cadre : case « Changements de garde et d'astreinte »</td></tr><tr><td><b>346</b></td><td>Notes du planning : plusieurs jours à la suite (du… au…) et choix des blocs concernés (ou « Tous les blocs »)</td></tr><tr><td><b>345</b></td><td>Bureau de la cadre sur un seul écran, sans défiler : six cases à gauche (gardes / astreintes, échanges, déplacements, heures, absences, désidératas) avec le nombre et les premières lignes ; un clic ouvre la rubrique en pleine page</td></tr><tr><td><b>344</b></td><td>Bureau de la cadre : « Aujourd'hui » tout en haut à droite, « Notes du planning » et « Annonces » juste en dessous</td></tr><tr><td><b>343</b></td><td>Bureau de la cadre : compteur du travail à faire à droite de « Bonjour » (total, dont à reporter dans Chronos, détail par rubrique) ; « Aujourd'hui » au-dessus d'Informations</td></tr><tr><td><b>342</b></td><td>Cadre : « ✏️ Écrire une note » dans Notes du planning ; la note s'affiche sous le jour, dans le planning de toute l'équipe (serveur v28)</td></tr><tr><td><b>341</b></td><td>Cadre : « Notes du planning » et « Annonces » deviennent des cartes en haut à droite, qui ouvrent chacune une page pleine largeur</td></tr><tr><td><b>340</b></td><td>Accueil : la carte « Midline » n'apparaît que s'il y a des midlines à poser (en attente ou prises par toi), « Midlines » au pluriel à partir de 2</td></tr><tr><td><b>339</b></td><td>« Nouveautés par version » et « Couleurs des postes dans Google Agenda » passent de l'Administration au Mode d'emploi : visibles par toute l'équipe</td></tr><tr><td><b>337</b></td><td>Nouveautés : la plus récente en haut</td></tr><tr><td><b>336</b></td><td>Accueil IADE : la carte « Midlines » (pour ceux qui les posent) remonte juste sous « Mon planning »</td></tr><tr><td><b>335</b></td><td>Administration : cette rubrique « Nouveautés par version »</td></tr><tr><td><b>Serveur 27</b></td><td>Installé le 24/12 : Accepter / Refuser les désidératas, annonces par la cadre, Standard / Chronos enregistrés, journal, déplacements reportés, « Pas déplacé », notification de remplacement</td></tr><tr><td><b>334</b></td><td>IADE : bandeau « 🆘 Remplacement demandé par la cadre » dans la bourse ; « ✓ reporté dans Chronos » sur les déplacements et les heures</td></tr><tr><td><b>333</b></td><td>Journal : dates lisibles</td></tr><tr><td><b>331</b></td><td>Récap paie sans les heures +/- (récupérées, pas payées)</td></tr><tr><td><b>330</b></td><td>Planning de travail : brouillon du mois (Excel ou mois vide), pinceau de codes, besoins du jour, contrôles des désidératas, publication avec confirmation (envoi à activer)</td></tr><tr><td><b>327 → 329</b></td><td>Tuile « Planning » unique (L'équipe à gauche) ; « Par IADE » en calendrier de 7 jours, tous les jours affichés</td></tr><tr><td><b>326, 332</b></td><td>Administration : questions à trancher</td></tr><tr><td><b>325</b></td><td>IADE : rappel « Pense à noter ton astreinte » dans Ma semaine, « Pas déplacé » en un toucher ; cadre : Non déplacé / Non renseigné</td></tr><tr><td><b>322 → 324</b></td><td>Tuile unique « Gardes · nuits · astreintes » : tableau À venir / Passées / Déplacements (déplacé ou non)</td></tr><tr><td><b>320 → 321</b></td><td>Ordre de la colonne de gauche ; cartes simples colorées comme à droite</td></tr><tr><td><b>319</b></td><td>Déplacements d'astreinte à reporter dans Chronos (Bureau + suivi) ; correction tuile Astreintes et Récap</td></tr><tr><td><b>317 → 318</b></td><td>Gestion des heures : récapitulatif collectif retiré ; chaque déclaration avec « Reporté dans Chronos »</td></tr><tr><td><b>314 → 316</b></td><td>Colonne de gauche plus lisible, une rubrique = un titre avec son « Suivi mois par mois »</td></tr><tr><td><b>312 → 313</b></td><td>Tuile « Absence » ; fenêtre « Chercher un remplaçant » refaite (3 étapes, plusieurs jours, postes trouvés dans le planning)</td></tr><tr><td><b>311</b></td><td>« À traiter » en groupes de couleur (gardes et astreintes, échanges, désidératas, absences) ; Suivi mois par mois des catégories</td></tr><tr><td><b>308 → 310</b></td><td>Bandeau « Aujourd'hui » à droite de « Bonjour », sans nuits ; garde affichée seulement week-ends / fériés</td></tr><tr><td><b>307</b></td><td>Bandeau « Aujourd'hui », chiffres sur les tuiles, « Chercher un remplaçant », Récap du mois (paie, Excel), Équité, Journal</td></tr><tr><td><b>306</b></td><td>Notes du planning et annonces en bas du Bureau</td></tr><tr><td><b>305</b></td><td>Bureau rééquilibré ; la cadre garde ses propres initiales</td></tr><tr><td><b>304</b></td><td>Planning de la cadre : onglet « Suivi équipe » retiré (déjà sur le Bureau)</td></tr><tr><td><b>301 → 303</b></td><td>Nom définitif « Gestion des heures +/- », pour la cadre et pour les IADE</td></tr><tr><td><b>300</b></td><td>Heures sup. renommées « heures en plus / en moins », suivi mois par mois (puces des mois, solde, validées)</td></tr></table></div>`, 'Participer'],
+  <p>Ce que chaque version a apporté, la plus récente en haut. Complété à chaque nouvelle version.</p><div class="ph-table gd-table"><table><tr><td><b>354</b></td><td>Accueil : décor animé sur « Mon prochain poste » les jours fériés (jours fériés français : sapin et bonhomme de neige à Noël, feux d'artifice au Nouvel An et le 14 juillet, muguet le 1er mai…)</td></tr><tr><td><b>338</b></td><td>Gérer l'équipe : liste rangée par catégorie (administrateurs, cadre, IADE, aides-soignants, accès coupés) avec le nombre de chacun</td></tr><tr><td><b>352 → 353</b></td><td>Bureau de la cadre : tout tient sur un écran d'ordinateur portable, sans défiler ; Notes / Annonces alignées sur le bas du compteur ; compteur plus gros et plus large</td></tr><tr><td><b>351</b></td><td>Compteur du Bureau : libellés plus complets</td></tr><tr><td><b>350</b></td><td>Six cases du Bureau : texte plus grand et une ligne de précision sous chaque élément (qui → qui, horaires, motif…)</td></tr><tr><td><b>349</b></td><td>Compteur du Bureau : libellés courts, plus de place, tout est écrit en entier</td></tr><tr><td><b>348</b></td><td>Bureau de la cadre : « Changements de G. et d'ast. » sur une ligne ; chiffres du compteur bien dans la carte</td></tr><tr><td><b>347</b></td><td>Bureau de la cadre : case « Changements de garde et d'astreinte »</td></tr><tr><td><b>346</b></td><td>Notes du planning : plusieurs jours à la suite (du… au…) et choix des blocs concernés (ou « Tous les blocs »)</td></tr><tr><td><b>345</b></td><td>Bureau de la cadre sur un seul écran, sans défiler : six cases à gauche (gardes / astreintes, échanges, déplacements, heures, absences, désidératas) avec le nombre et les premières lignes ; un clic ouvre la rubrique en pleine page</td></tr><tr><td><b>344</b></td><td>Bureau de la cadre : « Aujourd'hui » tout en haut à droite, « Notes du planning » et « Annonces » juste en dessous</td></tr><tr><td><b>343</b></td><td>Bureau de la cadre : compteur du travail à faire à droite de « Bonjour » (total, dont à reporter dans Chronos, détail par rubrique) ; « Aujourd'hui » au-dessus d'Informations</td></tr><tr><td><b>342</b></td><td>Cadre : « ✏️ Écrire une note » dans Notes du planning ; la note s'affiche sous le jour, dans le planning de toute l'équipe (serveur v28)</td></tr><tr><td><b>341</b></td><td>Cadre : « Notes du planning » et « Annonces » deviennent des cartes en haut à droite, qui ouvrent chacune une page pleine largeur</td></tr><tr><td><b>340</b></td><td>Accueil : la carte « Midline » n'apparaît que s'il y a des midlines à poser (en attente ou prises par toi), « Midlines » au pluriel à partir de 2</td></tr><tr><td><b>339</b></td><td>« Nouveautés par version » et « Couleurs des postes dans Google Agenda » passent de l'Administration au Mode d'emploi : visibles par toute l'équipe</td></tr><tr><td><b>337</b></td><td>Nouveautés : la plus récente en haut</td></tr><tr><td><b>336</b></td><td>Accueil IADE : la carte « Midlines » (pour ceux qui les posent) remonte juste sous « Mon planning »</td></tr><tr><td><b>335</b></td><td>Administration : cette rubrique « Nouveautés par version »</td></tr><tr><td><b>Serveur 27</b></td><td>Installé le 24/12 : Accepter / Refuser les désidératas, annonces par la cadre, Standard / Chronos enregistrés, journal, déplacements reportés, « Pas déplacé », notification de remplacement</td></tr><tr><td><b>334</b></td><td>IADE : bandeau « 🆘 Remplacement demandé par la cadre » dans la bourse ; « ✓ reporté dans Chronos » sur les déplacements et les heures</td></tr><tr><td><b>333</b></td><td>Journal : dates lisibles</td></tr><tr><td><b>331</b></td><td>Récap paie sans les heures +/- (récupérées, pas payées)</td></tr><tr><td><b>330</b></td><td>Planning de travail : brouillon du mois (Excel ou mois vide), pinceau de codes, besoins du jour, contrôles des désidératas, publication avec confirmation (envoi à activer)</td></tr><tr><td><b>327 → 329</b></td><td>Tuile « Planning » unique (L'équipe à gauche) ; « Par IADE » en calendrier de 7 jours, tous les jours affichés</td></tr><tr><td><b>326, 332</b></td><td>Administration : questions à trancher</td></tr><tr><td><b>325</b></td><td>IADE : rappel « Pense à noter ton astreinte » dans Ma semaine, « Pas déplacé » en un toucher ; cadre : Non déplacé / Non renseigné</td></tr><tr><td><b>322 → 324</b></td><td>Tuile unique « Gardes · nuits · astreintes » : tableau À venir / Passées / Déplacements (déplacé ou non)</td></tr><tr><td><b>320 → 321</b></td><td>Ordre de la colonne de gauche ; cartes simples colorées comme à droite</td></tr><tr><td><b>319</b></td><td>Déplacements d'astreinte à reporter dans Chronos (Bureau + suivi) ; correction tuile Astreintes et Récap</td></tr><tr><td><b>317 → 318</b></td><td>Gestion des heures : récapitulatif collectif retiré ; chaque déclaration avec « Reporté dans Chronos »</td></tr><tr><td><b>314 → 316</b></td><td>Colonne de gauche plus lisible, une rubrique = un titre avec son « Suivi mois par mois »</td></tr><tr><td><b>312 → 313</b></td><td>Tuile « Absence » ; fenêtre « Chercher un remplaçant » refaite (3 étapes, plusieurs jours, postes trouvés dans le planning)</td></tr><tr><td><b>311</b></td><td>« À traiter » en groupes de couleur (gardes et astreintes, échanges, désidératas, absences) ; Suivi mois par mois des catégories</td></tr><tr><td><b>308 → 310</b></td><td>Bandeau « Aujourd'hui » à droite de « Bonjour », sans nuits ; garde affichée seulement week-ends / fériés</td></tr><tr><td><b>307</b></td><td>Bandeau « Aujourd'hui », chiffres sur les tuiles, « Chercher un remplaçant », Récap du mois (paie, Excel), Équité, Journal</td></tr><tr><td><b>306</b></td><td>Notes du planning et annonces en bas du Bureau</td></tr><tr><td><b>305</b></td><td>Bureau rééquilibré ; la cadre garde ses propres initiales</td></tr><tr><td><b>304</b></td><td>Planning de la cadre : onglet « Suivi équipe » retiré (déjà sur le Bureau)</td></tr><tr><td><b>301 → 303</b></td><td>Nom définitif « Gestion des heures +/- », pour la cadre et pour les IADE</td></tr><tr><td><b>300</b></td><td>Heures sup. renommées « heures en plus / en moins », suivi mois par mois (puces des mois, solde, validées)</td></tr></table></div>`, 'Participer'],
  ['--rouge', 'cle', 'Confidentialité et sécurité', `
   <p>Le site lui-même ne contient <b>aucune donnée</b> : tout est stocké dans un Google Drive dédié au portail et n'est envoyé qu'aux comptes autorisés. Aucune donnée patient, aucun nom d'établissement. Ce qui est gardé sur le téléphone (pour le mode hors réseau) reste sur le téléphone.</p>
   <p><b>Téléphone perdu ou volé ?</b> Prévenir tout de suite un administrateur du portail : il coupe l'accès depuis le portail, et il se ferme sur ce téléphone dès son ouverture suivante. Il peut ensuite rétablir l'accès : il suffit de se reconnecter avec Google sur le nouveau téléphone, l'ancien reste fermé.</p>
