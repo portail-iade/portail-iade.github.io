@@ -1013,6 +1013,14 @@ html:has(body.sans-defil),body.sans-defil{overflow:hidden!important;overscroll-b
 .qp-q{border-top:1px solid var(--ligne);padding:10px 0}.qp-q p{margin:0 0 4px;font-weight:600}.qp-q small{display:block;color:var(--doux);margin-bottom:6px}
 .qp-q input{width:100%;font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--ligne);background:var(--carte2);color:var(--txt)}
 .qp-ok{color:#81c784;font-weight:700;padding:6px 2px}
+.sal-secret{display:flex;gap:12px;align-items:flex-start;background:rgba(102,187,106,.12);border:1px solid rgba(102,187,106,.45);border-radius:14px;padding:12px 14px;margin:0 0 14px}
+.sal-secret svg{width:26px;height:26px;flex:none;color:#81c784}.sal-secret b{display:block;margin-bottom:3px}.sal-secret small{color:var(--doux);font-size:13px;line-height:1.45}
+.sal-verdict{background:rgba(var(--c),.14);border:1px solid rgba(var(--c),.5);border-radius:16px;padding:14px 16px;margin-bottom:6px}
+.sal-mois{color:var(--doux);font-size:13px}.sal-gros{font-size:24px;font-weight:800;color:rgb(var(--c));margin:4px 0}.sal-verdict small{color:var(--doux);font-size:12.5px}
+.sal-h{font-size:14px;text-transform:uppercase;letter-spacing:.04em;color:var(--doux);margin:18px 2px 8px}
+.sal-p{display:flex;gap:10px;align-items:flex-start;background:var(--carte);border-left:4px solid rgb(var(--c));border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.sal-p b{display:block;font-size:14.5px}.sal-p small{display:block;color:var(--doux);font-size:13px;line-height:1.45;margin-top:2px}
+.sal-i{flex:none;width:24px;height:24px;border-radius:50%;background:rgba(var(--c),.2);color:rgb(var(--c));font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px}
 </style>
 </head>
 <body>
@@ -1055,7 +1063,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxeqP6OzKjt9RrDJfb3CN1B
 // =====================================================
 
 // ---------- Mise à jour automatique : si une nouvelle version du portail est en ligne, on la charge ----------
-const VERSION = '2026-12-27-364';
+const VERSION = '2026-12-28-365';
 // Mise à jour silencieuse (21/12/2026) : la dernière version vue est gardée sur le téléphone ;
 // vérifiée à l'ouverture, au retour dans l'appli et toutes les 30 min. Nouvelle version → rechargement direct ; sinon rien.
 localStorage.setItem('portail_version', VERSION);
@@ -1324,6 +1332,7 @@ async function afficher(){
     const cle = v0 === 'page' && /^antibioprophylaxie/.test(location.hash.split('/')[1] || '') ? 'antibio' : v0;   // 21/12 : nav Antibio + Vidal
     document.querySelectorAll('#nav-bas a').forEach(a => a.classList.toggle('on', a.dataset.v === cle)); }
   const [vue, id, p3] = (location.hash.slice(1) || 'accueil').split('/');
+  if(vue !== 'salaire') SAL = null;   // v365 : le bulletin lu est oublié dès qu'on quitte la page
   const C = $('#contenu');
   try{
     if(vue === 'accueil') return await vueAccueil(C);
@@ -1338,6 +1347,7 @@ async function afficher(){
     if(vue === 'urgence') return await vueUrgence(C);
     if(vue === 'o2') return vueO2(C);
     if(vue === 'calculatrice') return vueCalculatrice(C);
+    if(vue === 'salaire') return vueSalaire(C);   // v365 : Vérifie ton salaire (bulletin lu sur l'appareil seulement)
     if(vue === 'planning-photo') return vuePlanningPhoto(C);
     if(vue === 'echanges') return await vueEchanges(C);
     if(vue === 'midlines') return await vueMidlines(C);   // v261 : demandes de midline (seulement ceux qui les posent)
@@ -1437,6 +1447,7 @@ async function accueilRendu(C, garde){
       ${outil('--ambre','seringue','Calcul des doses','Selon le poids','#page/doses')}
       ${outil('--ambre','bouteille','Autonomie O2','Pour un transfert','#o2')}
       ${outil('--ambre','calc','Calculatrice','','#calculatrice')}
+      ${outil('--ambre','tendance','Vérifie ton salaire','Ton bulletin, lu sur ton téléphone','#salaire')}
     </div>
     <h2>Planning</h2>
     <div class="tuiles">
@@ -1461,7 +1472,6 @@ async function accueilRendu(C, garde){
     <div class="bientot">
       <div style="grid-column:1/-1"><div class="bt-date">En phase de test</div><span style="--c:var(--sarcelle)">${ico('cal')}<span style="display:block;padding:0;border:0;opacity:1"><b style="display:block">Gestion autonome</b><small>Désidératas, astreintes et planning</small></span></span></div>
       <div style="grid-column:1/-1"><div class="bt-date">Janvier 2027</div><span style="--c:var(--bleu)">${ico('info')}<span style="display:block;padding:0;border:0;opacity:1"><b style="display:block">PTAH</b><small>Mode d'emploi</small></span></span></div>
-      <div style="grid-column:1/-1"><div class="bt-date">Janvier 2027</div><span style="--c:var(--ambre)">${ico('calc')}<span style="display:block;padding:0;border:0;opacity:1"><b style="display:block">Vérifie ton salaire</b><small>En fonction de tes gardes et astreintes</small></span></span></div>
       <div style="grid-column:1/-1"><div class="bt-date">01/09/2027</div><span style="--c:var(--vert)">${ico('cal')}<b>Vacances 2028</b></span></div>
       <div style="grid-column:1/-1"><div class="bt-date">01/11/2027</div><span style="--c:var(--violet)">${ico('cal')}<b>Nuits 2028</b></span></div>
     </div>
@@ -2239,7 +2249,7 @@ const ADMIN = [
   <li><b>Validation par un médecin anesthésiste</b> : page Arrêt cardiaque (brouillon ERC 2021 / SFAR ; patient intubé : massage continu + 10 insufflations/min ; 3 chocs d'affilée au bloc ?) et page Calcul des doses.</li>
   <li><b>Ajouter un collègue</b> : choisir le <b>Rôle</b> (Aide-soignant(e), IADE ou Cadre) et <b>Pose de midline</b> (oui / non) — un aide-soignant mal réglé verrait la bourse des IADE.</li>
   <li><b>Recommandations SFAR</b> : une page de la SFAR (actualisation GIHP sur les AOD) est illisible chaque matin ; l'ancienne version reste présente.</li>
-  <li><b>À venir</b> : congés 2027, nuits 2028, « Vérifie ton salaire » (règles de paie à recueillir), PTAH : mode d'emploi.</li></ul>`],
+  <li><b>À venir</b> : congés 2027, nuits 2028, PTAH : mode d'emploi.</li></ul>`],
  ['--ambre', 'info', 'Questions à trancher ensemble', `
   <p>Sujets mis de côté, à décider entre administrateurs. Une fois tranché, le dire à l'administrateur principal (qui le fait faire par Claude).</p>
   <ul><li><b>Agenda automatique (abonnement)</b> (20/12/2026) : aujourd'hui, « Ajouter mes postes à mon agenda » demande 3 appuis à chaque nouveau planning. Possible : une adresse d'agenda personnelle, ajoutée <b>une seule fois</b> (depuis un ordinateur pour Google Agenda), puis les postes arrivent seuls. Contre : mise à jour du serveur, adresse secrète par personne (à garder pour soi), Google met jusqu'à quelques heures à se rafraîchir.</li>
@@ -3547,7 +3557,8 @@ const GUIDE = [
   <p><b>Le portail marche-t-il sans réseau ?</b><br>Oui pour ce qui a déjà été ouvert sur le téléphone (bandeau jaune avec l'heure des données). La bourse, les annonces en direct et l'enregistrement demandent du réseau.</p>
   <p><b>J'ai changé de téléphone / perdu mon téléphone.</b><br>Voir « Confidentialité et sécurité » plus bas : reconnexion avec ton compte Google, ou coupure de l'accès par un administrateur.</p>
   <p><b>Je suis aide-soignant(e) : qu'est-ce qui change ?</b><br>Tu choisis tes initiales dans la rubrique « Aides-soignants », tu vois tes postes et la bourse aux échanges des aides-soignants uniquement.</p>
-  <p><b>Que veulent dire « Vacances 2028 », « Nuits 2028 », « Vérifie ton salaire » ?</b><br>Ce sont des fonctions <b>à venir</b> : inscription aux congés et aux nuits, et vérification du bulletin de paie d'après tes gardes et astreintes. Elles ne sont pas encore actives.</p>
+  <p><b>Que veulent dire « Vacances 2028 », « Nuits 2028 » ?</b><br>Ce sont des fonctions <b>à venir</b> : inscription aux congés et aux nuits. Elles ne sont pas encore actives.</p>
+  <p><b>« Vérifie ton salaire » : qui voit mon bulletin ?</b><br>Personne. Le PDF ou la photo est lu <b>sur ton téléphone</b>, rien n'est envoyé ni enregistré, et tout est effacé en quittant la page. Ni la cadre ni les administrateurs n'y ont accès, et les écarts trouvés ne sont montrés qu'à toi.</p>
   <p><b>La page Arrêt cardiaque est-elle validée ?</b><br>Pas encore : c'est un brouillon d'après l'ERC 2021 et la SFAR, en cours de validation par un médecin anesthésiste (bandeau jaune en haut de la page).</p>
   <p><b>Quelles notifications le portail envoie-t-il ?</b><br>Seulement si tu les as activées (carte « 🔔 Activer les notifications » sur l'accueil) : <b>ton planning a changé</b> (toi seul, et seulement si TES postes changent), <b>quelqu'un répond à ton annonce</b> de la bourse, <b>ton échange est accepté</b>. Pour ceux qui posent les midlines (case cochée par un administrateur dans Gérer l'équipe) : <b>💉 les demandes de midline/VVP</b> lues dans le groupe Signal (nom du patient en initiales), seulement pendant leur poste (30 min avant le début → fin) ; un jour de repos, rien : la demande attend le prochain poste. Elles sont aussi dans la carte « Midline » de l'accueil, visible par eux seuls et seulement s'il y en a à poser (« Je m'en occupe », « Faite », « Déjà faite par un autre collègue »). Pas de discussion ni de messages de groupe. Sur iPhone, il faut d'abord installer le portail sur l'écran d'accueil. Se déconnecter arrête les notifications sur ce téléphone.</p>
 <p><b>Qui est responsable en cas d'erreur dans le portail ?</b><br>Personne : le portail est un aide-mémoire entre collègues. Ni les auteurs des fiches, ni les administrateurs, ni les autres utilisateurs ne peuvent être tenus responsables d'une erreur. <b>En cas de doute, les documents officiels de l'établissement font foi.</b></p>
@@ -3653,6 +3664,12 @@ function installer() {
   <ul><li>Le raccourci <b>Vidal</b> de l'accueil ouvre l'appli <b>VIDAL Mobile</b> si elle est installée (Android), sinon le site <b>vidal.fr</b>.</li>
   <li><b>Chacun utilise son propre compte</b> : le portail ne contient aucun identifiant, seulement le lien. Si tu es déjà connecté à Vidal sur ton téléphone, tu arrives sur ton compte.</li>
   <li><b>Pas de compte Vidal ?</b> Il faut en créer un, il est <b>gratuit pour les professionnels de santé</b> (sur vidal.fr → « Se connecter » → « Créer un compte »). Si vous n'y arrivez pas, vous pouvez vous rapprocher d'un <b>administrateur du portail</b>.</li></ul>`, 'Bibliothèque'],
+ ['--ambre', 'tendance', 'Vérifie ton salaire', `
+  <p>Accueil → <b>Calculs</b> → « Vérifie ton salaire ». Choisis le <b>PDF</b> de ton bulletin (le plus sûr) ou <b>photographie-le</b> (à plat, de face, droit et net).</p>
+  <p><b>Confidentialité</b> : le bulletin est lu <b>sur ton téléphone</b>. Il n'est ni envoyé, ni enregistré, et il est effacé dès que tu quittes la page. Ni la cadre, ni les administrateurs, ni personne d'autre ne le voit ; les écarts ne sont montrés qu'à toi. (Pour une photo, le programme de lecture est téléchargé la première fois ; la photo, elle, reste sur le téléphone.)</p>
+  <p><b>Ce qui est contrôlé</b> : chaque ligne d'heures (heures × taux = montant) ; le taux horaire, calculé d'après ton traitement et ton indemnité de résidence (÷ 162,5 h, × 1,25 pour les heures « -14H », × 2 la nuit de 21h à 6h30, × 5/3 le dimanche et les fériés) ; le traitement indiciaire, la NBI, l'indemnité de résidence ; les indemnités (dimanche et férié 8,10 €/h, nuit 2 €/h, travaux pénibles 0,80 €/jour) et les primes (assiduité en janvier, prime de service en juillet et décembre, ancienneté en novembre).</p>
+  <p><b>Comparaison avec le portail</b> : le bulletin du mois M paie le mois M-1. Tes déplacements notés dans « Mes astreintes » (nuit, dimanche/férié, jour en semaine) et tes gardes du dimanche ou d'un férié (12 h × 8,10 €) sont comparés aux lignes du bulletin. Un oubli peut être rattrapé plus tard : la ligne porte alors le mois d'origine « (MM/AAAA) ». Les astreintes sans déplacement (« Intervention -14H ») sont calculées par l'administration et ne sont pas recalculées.</p>
+  <p>C'est une aide entre collègues : en cas de doute, le bureau du personnel fait foi.</p>`, 'Calculs'],
  ['--ambre', 'seringue', 'Calcul des doses et médicaments d\'urgence', `
   <p>Dans la rubrique <b>Calculs</b> de l'accueil et dans le <b>bouton rouge Urgence</b>. Calculs à partir du poids saisi, d'après les RCP et les recommandations en vigueur. Ce sont des <b>aides au calcul</b> : la prescription médicale et le protocole du service priment toujours.</p>`, 'Calculs'],
  ['--ambre', 'bouteille', 'Calculatrice, bouteille d\'O2 et autres outils', `
@@ -3663,7 +3680,7 @@ function installer() {
  ['--vert', 'tendance', 'Axes d\'amélioration (HM et portail)', `
   <p>Un souci ou une idée pour <b>HM (Hôpital Manager)</b> ? Accueil → <b>Participer</b> → <b>Axes d'amélioration · Hôpital Manager</b> → <b>« Proposer une amélioration d'HM »</b>, en l'écrivant ou au <b>micro</b> (le texte entendu s'affiche en direct ; dis « virgule », « point » ou « à la ligne »). Choisis le ou les <b>secteurs</b> concernés. Toutes les propositions sont visibles par l'équipe, avec le nom et la date, pour les faire remonter ensemble. Tu peux retirer la tienne. Tu peux <b>joindre une capture d'écran d'HM</b> (📷). Les administrateurs ont un bouton <b>« Exporter la liste des desiderata HM »</b> (mail, Signal, copie…).</p>`, 'Participer'],
  ['--vert', 'tendance', 'Nouveautés par version', `
-  <p>Ce que chaque version a apporté, la plus récente en haut. Complété à chaque nouvelle version.</p><div class="ph-table gd-table"><table><tr><td><b>363 → 364</b></td><td>Accueil : « Entre collègues » (Vélotaf) juste au-dessus de « Participer »</td></tr><tr><td><b>360 → 362</b></td><td>SSPI ORL : essai d'une nouvelle règle d'horaires, annulé (retour à la règle d'avant : case jaune 8h → 17h12, sinon 9h → 16h22)</td></tr><tr><td><b>359</b></td><td>À venir : « Gestion autonome » en phase de test, « Vérifie ton salaire » prévu en janvier 2027</td></tr><tr><td><b>358</b></td><td>Accueil : « Entre collègues » (Vélotaf) remonte juste au-dessus d'Administration</td></tr><tr><td><b>357</b></td><td>Vélotaf : le lien n'apparaît qu'une fois connecté (rangé dans l'onglet Liens du classeur)</td></tr><tr><td><b>356</b></td><td>Accueil : tuile « Vélotaf » (en bas, « Entre collègues ») pour voir qui vient à l'hôpital à vélo</td></tr><tr><td><b>355</b></td><td>Décor des jours fériés : message en haut à droite, dessin plus petit en bas à droite</td></tr><tr><td><b>354</b></td><td>Accueil : décor animé sur « Mon prochain poste » les jours fériés (jours fériés français : sapin et bonhomme de neige à Noël, feux d'artifice au Nouvel An et le 14 juillet, muguet le 1er mai…)</td></tr><tr><td><b>338</b></td><td>Gérer l'équipe : liste rangée par catégorie (administrateurs, cadre, IADE, aides-soignants, accès coupés) avec le nombre de chacun</td></tr><tr><td><b>352 → 353</b></td><td>Bureau de la cadre : tout tient sur un écran d'ordinateur portable, sans défiler ; Notes / Annonces alignées sur le bas du compteur ; compteur plus gros et plus large</td></tr><tr><td><b>351</b></td><td>Compteur du Bureau : libellés plus complets</td></tr><tr><td><b>350</b></td><td>Six cases du Bureau : texte plus grand et une ligne de précision sous chaque élément (qui → qui, horaires, motif…)</td></tr><tr><td><b>349</b></td><td>Compteur du Bureau : libellés courts, plus de place, tout est écrit en entier</td></tr><tr><td><b>348</b></td><td>Bureau de la cadre : « Changements de G. et d'ast. » sur une ligne ; chiffres du compteur bien dans la carte</td></tr><tr><td><b>347</b></td><td>Bureau de la cadre : case « Changements de garde et d'astreinte »</td></tr><tr><td><b>346</b></td><td>Notes du planning : plusieurs jours à la suite (du… au…) et choix des blocs concernés (ou « Tous les blocs »)</td></tr><tr><td><b>345</b></td><td>Bureau de la cadre sur un seul écran, sans défiler : six cases à gauche (gardes / astreintes, échanges, déplacements, heures, absences, désidératas) avec le nombre et les premières lignes ; un clic ouvre la rubrique en pleine page</td></tr><tr><td><b>344</b></td><td>Bureau de la cadre : « Aujourd'hui » tout en haut à droite, « Notes du planning » et « Annonces » juste en dessous</td></tr><tr><td><b>343</b></td><td>Bureau de la cadre : compteur du travail à faire à droite de « Bonjour » (total, dont à reporter dans Chronos, détail par rubrique) ; « Aujourd'hui » au-dessus d'Informations</td></tr><tr><td><b>342</b></td><td>Cadre : « ✏️ Écrire une note » dans Notes du planning ; la note s'affiche sous le jour, dans le planning de toute l'équipe (serveur v28)</td></tr><tr><td><b>341</b></td><td>Cadre : « Notes du planning » et « Annonces » deviennent des cartes en haut à droite, qui ouvrent chacune une page pleine largeur</td></tr><tr><td><b>340</b></td><td>Accueil : la carte « Midline » n'apparaît que s'il y a des midlines à poser (en attente ou prises par toi), « Midlines » au pluriel à partir de 2</td></tr><tr><td><b>339</b></td><td>« Nouveautés par version » et « Couleurs des postes dans Google Agenda » passent de l'Administration au Mode d'emploi : visibles par toute l'équipe</td></tr><tr><td><b>337</b></td><td>Nouveautés : la plus récente en haut</td></tr><tr><td><b>336</b></td><td>Accueil IADE : la carte « Midlines » (pour ceux qui les posent) remonte juste sous « Mon planning »</td></tr><tr><td><b>335</b></td><td>Administration : cette rubrique « Nouveautés par version »</td></tr><tr><td><b>Serveur 27</b></td><td>Installé le 24/12 : Accepter / Refuser les désidératas, annonces par la cadre, Standard / Chronos enregistrés, journal, déplacements reportés, « Pas déplacé », notification de remplacement</td></tr><tr><td><b>334</b></td><td>IADE : bandeau « 🆘 Remplacement demandé par la cadre » dans la bourse ; « ✓ reporté dans Chronos » sur les déplacements et les heures</td></tr><tr><td><b>333</b></td><td>Journal : dates lisibles</td></tr><tr><td><b>331</b></td><td>Récap paie sans les heures +/- (récupérées, pas payées)</td></tr><tr><td><b>330</b></td><td>Planning de travail : brouillon du mois (Excel ou mois vide), pinceau de codes, besoins du jour, contrôles des désidératas, publication avec confirmation (envoi à activer)</td></tr><tr><td><b>327 → 329</b></td><td>Tuile « Planning » unique (L'équipe à gauche) ; « Par IADE » en calendrier de 7 jours, tous les jours affichés</td></tr><tr><td><b>326, 332</b></td><td>Administration : questions à trancher</td></tr><tr><td><b>325</b></td><td>IADE : rappel « Pense à noter ton astreinte » dans Ma semaine, « Pas déplacé » en un toucher ; cadre : Non déplacé / Non renseigné</td></tr><tr><td><b>322 → 324</b></td><td>Tuile unique « Gardes · nuits · astreintes » : tableau À venir / Passées / Déplacements (déplacé ou non)</td></tr><tr><td><b>320 → 321</b></td><td>Ordre de la colonne de gauche ; cartes simples colorées comme à droite</td></tr><tr><td><b>319</b></td><td>Déplacements d'astreinte à reporter dans Chronos (Bureau + suivi) ; correction tuile Astreintes et Récap</td></tr><tr><td><b>317 → 318</b></td><td>Gestion des heures : récapitulatif collectif retiré ; chaque déclaration avec « Reporté dans Chronos »</td></tr><tr><td><b>314 → 316</b></td><td>Colonne de gauche plus lisible, une rubrique = un titre avec son « Suivi mois par mois »</td></tr><tr><td><b>312 → 313</b></td><td>Tuile « Absence » ; fenêtre « Chercher un remplaçant » refaite (3 étapes, plusieurs jours, postes trouvés dans le planning)</td></tr><tr><td><b>311</b></td><td>« À traiter » en groupes de couleur (gardes et astreintes, échanges, désidératas, absences) ; Suivi mois par mois des catégories</td></tr><tr><td><b>308 → 310</b></td><td>Bandeau « Aujourd'hui » à droite de « Bonjour », sans nuits ; garde affichée seulement week-ends / fériés</td></tr><tr><td><b>307</b></td><td>Bandeau « Aujourd'hui », chiffres sur les tuiles, « Chercher un remplaçant », Récap du mois (paie, Excel), Équité, Journal</td></tr><tr><td><b>306</b></td><td>Notes du planning et annonces en bas du Bureau</td></tr><tr><td><b>305</b></td><td>Bureau rééquilibré ; la cadre garde ses propres initiales</td></tr><tr><td><b>304</b></td><td>Planning de la cadre : onglet « Suivi équipe » retiré (déjà sur le Bureau)</td></tr><tr><td><b>301 → 303</b></td><td>Nom définitif « Gestion des heures +/- », pour la cadre et pour les IADE</td></tr><tr><td><b>300</b></td><td>Heures sup. renommées « heures en plus / en moins », suivi mois par mois (puces des mois, solde, validées)</td></tr></table></div>`, 'Participer'],
+  <p>Ce que chaque version a apporté, la plus récente en haut. Complété à chaque nouvelle version.</p><div class="ph-table gd-table"><table><tr><td><b>365</b></td><td>« Vérifie ton salaire » (Calculs) : le bulletin (PDF ou photo) est lu sur le téléphone, jamais envoyé ; calculs, taux et primes contrôlés, déplacements et gardes comparés à ce qui est noté dans le portail</td></tr><tr><td><b>363 → 364</b></td><td>Accueil : « Entre collègues » (Vélotaf) juste au-dessus de « Participer »</td></tr><tr><td><b>360 → 362</b></td><td>SSPI ORL : essai d'une nouvelle règle d'horaires, annulé (retour à la règle d'avant : case jaune 8h → 17h12, sinon 9h → 16h22)</td></tr><tr><td><b>359</b></td><td>À venir : « Gestion autonome » en phase de test, « Vérifie ton salaire » prévu en janvier 2027</td></tr><tr><td><b>358</b></td><td>Accueil : « Entre collègues » (Vélotaf) remonte juste au-dessus d'Administration</td></tr><tr><td><b>357</b></td><td>Vélotaf : le lien n'apparaît qu'une fois connecté (rangé dans l'onglet Liens du classeur)</td></tr><tr><td><b>356</b></td><td>Accueil : tuile « Vélotaf » (en bas, « Entre collègues ») pour voir qui vient à l'hôpital à vélo</td></tr><tr><td><b>355</b></td><td>Décor des jours fériés : message en haut à droite, dessin plus petit en bas à droite</td></tr><tr><td><b>354</b></td><td>Accueil : décor animé sur « Mon prochain poste » les jours fériés (jours fériés français : sapin et bonhomme de neige à Noël, feux d'artifice au Nouvel An et le 14 juillet, muguet le 1er mai…)</td></tr><tr><td><b>338</b></td><td>Gérer l'équipe : liste rangée par catégorie (administrateurs, cadre, IADE, aides-soignants, accès coupés) avec le nombre de chacun</td></tr><tr><td><b>352 → 353</b></td><td>Bureau de la cadre : tout tient sur un écran d'ordinateur portable, sans défiler ; Notes / Annonces alignées sur le bas du compteur ; compteur plus gros et plus large</td></tr><tr><td><b>351</b></td><td>Compteur du Bureau : libellés plus complets</td></tr><tr><td><b>350</b></td><td>Six cases du Bureau : texte plus grand et une ligne de précision sous chaque élément (qui → qui, horaires, motif…)</td></tr><tr><td><b>349</b></td><td>Compteur du Bureau : libellés courts, plus de place, tout est écrit en entier</td></tr><tr><td><b>348</b></td><td>Bureau de la cadre : « Changements de G. et d'ast. » sur une ligne ; chiffres du compteur bien dans la carte</td></tr><tr><td><b>347</b></td><td>Bureau de la cadre : case « Changements de garde et d'astreinte »</td></tr><tr><td><b>346</b></td><td>Notes du planning : plusieurs jours à la suite (du… au…) et choix des blocs concernés (ou « Tous les blocs »)</td></tr><tr><td><b>345</b></td><td>Bureau de la cadre sur un seul écran, sans défiler : six cases à gauche (gardes / astreintes, échanges, déplacements, heures, absences, désidératas) avec le nombre et les premières lignes ; un clic ouvre la rubrique en pleine page</td></tr><tr><td><b>344</b></td><td>Bureau de la cadre : « Aujourd'hui » tout en haut à droite, « Notes du planning » et « Annonces » juste en dessous</td></tr><tr><td><b>343</b></td><td>Bureau de la cadre : compteur du travail à faire à droite de « Bonjour » (total, dont à reporter dans Chronos, détail par rubrique) ; « Aujourd'hui » au-dessus d'Informations</td></tr><tr><td><b>342</b></td><td>Cadre : « ✏️ Écrire une note » dans Notes du planning ; la note s'affiche sous le jour, dans le planning de toute l'équipe (serveur v28)</td></tr><tr><td><b>341</b></td><td>Cadre : « Notes du planning » et « Annonces » deviennent des cartes en haut à droite, qui ouvrent chacune une page pleine largeur</td></tr><tr><td><b>340</b></td><td>Accueil : la carte « Midline » n'apparaît que s'il y a des midlines à poser (en attente ou prises par toi), « Midlines » au pluriel à partir de 2</td></tr><tr><td><b>339</b></td><td>« Nouveautés par version » et « Couleurs des postes dans Google Agenda » passent de l'Administration au Mode d'emploi : visibles par toute l'équipe</td></tr><tr><td><b>337</b></td><td>Nouveautés : la plus récente en haut</td></tr><tr><td><b>336</b></td><td>Accueil IADE : la carte « Midlines » (pour ceux qui les posent) remonte juste sous « Mon planning »</td></tr><tr><td><b>335</b></td><td>Administration : cette rubrique « Nouveautés par version »</td></tr><tr><td><b>Serveur 27</b></td><td>Installé le 24/12 : Accepter / Refuser les désidératas, annonces par la cadre, Standard / Chronos enregistrés, journal, déplacements reportés, « Pas déplacé », notification de remplacement</td></tr><tr><td><b>334</b></td><td>IADE : bandeau « 🆘 Remplacement demandé par la cadre » dans la bourse ; « ✓ reporté dans Chronos » sur les déplacements et les heures</td></tr><tr><td><b>333</b></td><td>Journal : dates lisibles</td></tr><tr><td><b>331</b></td><td>Récap paie sans les heures +/- (récupérées, pas payées)</td></tr><tr><td><b>330</b></td><td>Planning de travail : brouillon du mois (Excel ou mois vide), pinceau de codes, besoins du jour, contrôles des désidératas, publication avec confirmation (envoi à activer)</td></tr><tr><td><b>327 → 329</b></td><td>Tuile « Planning » unique (L'équipe à gauche) ; « Par IADE » en calendrier de 7 jours, tous les jours affichés</td></tr><tr><td><b>326, 332</b></td><td>Administration : questions à trancher</td></tr><tr><td><b>325</b></td><td>IADE : rappel « Pense à noter ton astreinte » dans Ma semaine, « Pas déplacé » en un toucher ; cadre : Non déplacé / Non renseigné</td></tr><tr><td><b>322 → 324</b></td><td>Tuile unique « Gardes · nuits · astreintes » : tableau À venir / Passées / Déplacements (déplacé ou non)</td></tr><tr><td><b>320 → 321</b></td><td>Ordre de la colonne de gauche ; cartes simples colorées comme à droite</td></tr><tr><td><b>319</b></td><td>Déplacements d'astreinte à reporter dans Chronos (Bureau + suivi) ; correction tuile Astreintes et Récap</td></tr><tr><td><b>317 → 318</b></td><td>Gestion des heures : récapitulatif collectif retiré ; chaque déclaration avec « Reporté dans Chronos »</td></tr><tr><td><b>314 → 316</b></td><td>Colonne de gauche plus lisible, une rubrique = un titre avec son « Suivi mois par mois »</td></tr><tr><td><b>312 → 313</b></td><td>Tuile « Absence » ; fenêtre « Chercher un remplaçant » refaite (3 étapes, plusieurs jours, postes trouvés dans le planning)</td></tr><tr><td><b>311</b></td><td>« À traiter » en groupes de couleur (gardes et astreintes, échanges, désidératas, absences) ; Suivi mois par mois des catégories</td></tr><tr><td><b>308 → 310</b></td><td>Bandeau « Aujourd'hui » à droite de « Bonjour », sans nuits ; garde affichée seulement week-ends / fériés</td></tr><tr><td><b>307</b></td><td>Bandeau « Aujourd'hui », chiffres sur les tuiles, « Chercher un remplaçant », Récap du mois (paie, Excel), Équité, Journal</td></tr><tr><td><b>306</b></td><td>Notes du planning et annonces en bas du Bureau</td></tr><tr><td><b>305</b></td><td>Bureau rééquilibré ; la cadre garde ses propres initiales</td></tr><tr><td><b>304</b></td><td>Planning de la cadre : onglet « Suivi équipe » retiré (déjà sur le Bureau)</td></tr><tr><td><b>301 → 303</b></td><td>Nom définitif « Gestion des heures +/- », pour la cadre et pour les IADE</td></tr><tr><td><b>300</b></td><td>Heures sup. renommées « heures en plus / en moins », suivi mois par mois (puces des mois, solde, validées)</td></tr></table></div>`, 'Participer'],
  ['--rouge', 'cle', 'Confidentialité et sécurité', `
   <p>Le site lui-même ne contient <b>aucune donnée</b> : tout est stocké dans un Google Drive dédié au portail et n'est envoyé qu'aux comptes autorisés. Aucune donnée patient, aucun nom d'établissement. Ce qui est gardé sur le téléphone (pour le mode hors réseau) reste sur le téléphone.</p>
   <p><b>Téléphone perdu ou volé ?</b> Prévenir tout de suite un administrateur du portail : il coupe l'accès depuis le portail, et il se ferme sur ce téléphone dès son ouverture suivante. Il peut ensuite rétablir l'accès : il suffit de se reconnecter avec Google sur le nouveau téléphone, l'ancien reste fermé.</p>
@@ -3679,6 +3696,7 @@ const GS_OUTILS = [
   ['Calcul des doses', 'Selon le poids du patient', '#page/doses', 'poids dose calcul pediatrie enfant', 'doses'],
   ['Arrêt cardiaque', 'Chronos, chocs, adrénaline, 4H-4T', '#acar', 'acr rcp choc adrenaline massage defibrillation chrono', ''],
   ['Urgence', 'Accès en un geste', '#urgence', 'urgence vitale', ''],
+  ['Vérifie ton salaire', 'Ton bulletin, lu sur ton téléphone', '#salaire', 'salaire paie bulletin fiche de paie astreinte garde verifier taux horaire prime', ''],
   ['Calculatrice', 'Façon moniteur · mg ↔ µg, /min ↔ /h', '#calculatrice', 'calculatrice calcul calculer addition multiplication division conversion mg microgramme', ''],
   ['Autonomie bouteille O2', 'Pour un transfert', '#o2', 'oxygene o2 bouteille transfert autonomie', ''],
   ['Mon planning', 'Mes postes, l\'équipe jour par jour', '#planning', 'planning poste horaire equipe semaine', ''],
@@ -4331,6 +4349,261 @@ function vuePlanningPhoto(C){
   };
   zone();
 }
+// ===== Vérifie ton salaire (28/12/2026) =====
+// Le bulletin (PDF ou photo) est lu SUR L'APPAREIL : il n'est jamais envoyé, ni enregistré, ni vu par la cadre ou un administrateur.
+// Il reste en mémoire le temps de l'affichage et il est effacé en quittant la page (ou avec « Effacer »).
+// Règles de paie recueillies auprès de l'équipe (questionnaire du 28/12/2026) :
+//  · paie à M+1 (le bulletin de novembre paie les astreintes et gardes d'octobre) ; un rattrapage porte « (MM/AAAA) » ;
+//  · taux horaire de base = (traitement indiciaire + indemnité de résidence) ÷ 162,5 h (37,5 h × 52 ÷ 12) ;
+//    heures « -14H » = taux de base × 1,25 ; « +14H » = × 1,27 (au-delà de 14 h dans le mois) ;
+//  · intervention de nuit (21h → 6h30) = taux -14H × 2 ; dimanche (0h → 23h59) et férié = × 5/3 ;
+//  · déplacement compté de l'appel au retour au domicile (trajet compris) ;
+//  · indemnité dimanche et férié = 8,10 € par heure travaillée (garde de 12 h = 97,20 €) ;
+//  · indemnité de nuit = 2,00 € par heure entre 21h et 6h ; travaux pénibles = 0,80 € par jour travaillé ;
+//  · assiduité en janvier (entière sans absence, moitié avec 1 jour, rien à partir de 3 jours) ; prime de service :
+//    acompte en juillet, solde en décembre ; ancienneté en novembre.
+var SAL = null;   // { b: bulletin lu, cmp: comparaison portail, src: 'pdf'|'photo' } — mémoire seulement
+const SAL_MOIS = ['JANVIER','FEVRIER','MARS','AVRIL','MAI','JUIN','JUILLET','AOUT','SEPTEMBRE','OCTOBRE','NOVEMBRE','DECEMBRE'];
+const salSansAcc = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’`]/g, "'");
+const salNb = s => parseFloat(String(s).replace(/\s/g, '').replace(',', '.'));
+const salE = v => (v == null || isNaN(v)) ? '—' : v.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+const salT = v => (v == null || isNaN(v)) ? '—' : v.toLocaleString('fr-FR', { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + ' €';
+const salH = m => m == null ? '—' : (m < 0 ? '−' : '') + Math.floor(Math.abs(m) / 60) + 'h' + String(Math.round(Math.abs(m) % 60)).padStart(2, '0');
+
+// Jours fériés de l'établissement (fériés locaux ; un férié fixe tombant un dimanche est reporté au lundi)
+function salFeries(an){
+  const l = ['01-01', '01-27', '05-01', '08-15', '11-01', '11-19', '12-08', '12-25'].map(x => an + '-' + x);
+  l.slice().forEach(j => { const d = dloc(j); if(d.getDay() === 0){ d.setDate(d.getDate() + 1); l.push(isoL(d)); } });
+  const p = paques(an); [1, 39, 50, 60].forEach(n => { const d = new Date(p); d.setDate(d.getDate() + n); l.push(isoL(d)); });   // lundi de Pâques, Ascension, lundi de Pentecôte, Fête-Dieu
+  return new Set(l);
+}
+
+// Lignes du bulletin → { titre, mois, an, inm, point, quotite, lignes:[{lib, cle, min, rappel, base, taux, montant}] }
+const SAL_CLES = [
+  ['TI', /^traitement indiciaire/], ['NBI', /^nouvelle bon/], ['IR', /^indemnite de residence/],
+  ['AST14', /^astreintes? -14h/], ['AST14P', /^astreintes? \+14h/], ['INT14', /^intervention -14h/], ['INT14P', /^intervention \+14h/],
+  ['INTN', /^intervention nuit/], ['INTD', /^interv\.? dim/], ['HSP14', /^hsp -14h/], ['HSP14P', /^hsp \+14h/], ['HSPD', /^hsp dim/],
+  ['IDIM', /^indemnite travaux dim/], ['INUIT', /^indemnite travail de nuit/], ['IPEN', /^indemnite travaux penibles/],
+  ['PASS', /^prime d'assiduite/], ['PSERV', /^prime de service/], ['PSERVR', /^acompte prime de service/], ['PANC', /^prime d'anciennete/],
+  ['BRUT', /^salaire brut/], ['NET', /^net a payer/],
+];
+function salAnalyserLignes(rangs){
+  const b = { lignes: [] }, tout = salSansAcc(rangs.map(r => r.txt).join('\n'));
+  let m = tout.match(/BULLETIN\s+([A-Z]+)\s+(\d{4})/i);
+  if(m){ b.mois = SAL_MOIS.indexOf(m[1].toUpperCase()) + 1; b.an = +m[2]; }
+  if((m = tout.match(/\bINM\s*:?\s*(\d{3,4})/))) b.inm = +m[1];
+  if((m = tout.match(/Valeur du point\s*:?\s*(\d+[.,]\d+)/i))) b.point = salNb(m[1]);
+  if((m = tout.match(/Temps de travail\s*:?\s*(\d{2,3})\s*%/i))) b.quotite = +m[1] / 100;
+  rangs.forEach(r => {
+    let lib = salSansAcc(r.lib != null ? r.lib : r.txt).replace(/\s+/g, ' ').trim();
+    const cle = (SAL_CLES.find(([, re]) => re.test(lib.toLowerCase())) || [])[0];
+    if(!cle) return;
+    const x = { lib: (r.lib != null ? r.lib : r.txt).replace(/\s+/g, ' ').trim(), cle };
+    const h = lib.match(/-\s*(\d{1,3})\s*[:h]\s*(\d{2})/); if(h) x.min = (+h[1]) * 60 + (+h[2]);
+    const rp = lib.match(/\((\d{2})\/(\d{4})\)/); if(rp) x.rappel = rp[2] + '-' + rp[1];
+    // nombres : ceux des colonnes (PDF) ou ceux qui suivent le libellé (photo) ; le dernier = montant, l'avant-dernier = taux, puis base/nombre
+    let n = r.nums;
+    if(!n){ let reste = salSansAcc(r.txt); reste = reste.replace(/^[^0-9-]*?(?=\s-?\d)/, '');
+      reste = reste.replace(/-\s*\d{1,3}\s*[:h]\s*\d{2}/, ' ').replace(/\(\d{2}\/\d{4}\)/g, ' ').replace(/-14H|\+14H/gi, ' ');
+      n = (reste.match(/-?\d+(?:[.,]\d+)?/g) || []).map(salNb).filter(v => !isNaN(v)); }
+    if(n.length) x.montant = n[n.length - 1];
+    if(n.length > 1) x.taux = n[n.length - 2];
+    if(n.length > 2) x.base = n[n.length - 3];
+    b.lignes.push(x);
+  });
+  return b;
+}
+
+async function salLirePdf(octets){
+  const pdfjs = await import('./pdfjs/pdf.min.mjs');
+  pdfjs.GlobalWorkerOptions.workerSrc = new URL('./pdfjs/pdf.worker.min.mjs', location.href).href;
+  const doc = await pdfjs.getDocument({ data: octets, isEvalSupported: false }).promise, rangs = [];
+  try{
+    for(let p = 1; p <= Math.min(doc.numPages, 3); p++){
+      const tc = await (await doc.getPage(p)).getTextContent(), par = [];
+      tc.items.forEach(it => { if(!it.str.trim()) return; const y = it.transform[5], x = it.transform[4];
+        let r = par.find(q => Math.abs(q.y - y) < 2.5); if(!r) par.push(r = { y, it: [] }); r.it.push([x, it.str]); });
+      par.sort((a, b) => b.y - a.y).forEach(r => {
+        r.it.sort((a, b) => a[0] - b[0]);
+        const lib = r.it.filter(([x]) => x < 280).map(([, s]) => s).join(' ');
+        // colonnes « base / nombre », « taux », « à payer / à retenir » (les cotisations patronales, plus à droite, sont ignorées)
+        const nums = r.it.filter(([x, s]) => x >= 280 && x < 445 && /^-?\d+(?:[.,]\d+)?$/.test(s.trim())).map(([, s]) => salNb(s));
+        rangs.push({ txt: r.it.map(([, s]) => s).join(' '), lib, nums });
+      });
+    }
+  }finally{ doc.destroy(); }
+  return rangs;
+}
+
+function salScript(src){
+  return new Promise((ok, ko) => { if(window.Tesseract) return ok(); const s = document.createElement('script'); s.src = src; s.onload = ok;
+    s.onerror = () => ko(new Error('Le lecteur de photo n\'a pas pu être chargé (connexion ?). Le PDF marche sans.')); document.head.appendChild(s); });
+}
+async function salLirePhoto(fichier, etat){
+  // le programme de lecture (Tesseract) est téléchargé, mais la photo reste dans le téléphone : la lecture se fait ici
+  await salScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
+  const bmp = await createImageBitmap(fichier), k = Math.min(1, 2600 / Math.max(bmp.width, bmp.height));
+  const cv = document.createElement('canvas'); cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
+  const cx = cv.getContext('2d'); cx.filter = 'grayscale(1) contrast(1.4)'; cx.drawImage(bmp, 0, 0, cv.width, cv.height); bmp.close && bmp.close();
+  const w = await Tesseract.createWorker('fra', 1, { logger: m => { if(m.status === 'recognizing text') etat(Math.round(m.progress * 100)); } });
+  try{ const { data } = await w.recognize(cv); return data.text.split('\n').filter(t => t.trim()).map(txt => ({ txt })); }
+  finally{ await w.terminate(); cv.width = cv.height = 0; }
+}
+
+// Comparaison avec le portail : déplacements notés et gardes du mois travaillé (M-1)
+async function salComparer(b){
+  const am = b.mois === 1 ? b.an - 1 : b.an, mm = b.mois === 1 ? 12 : b.mois - 1, cle = am + '-' + String(mm).padStart(2, '0');
+  const r = { cle, lib: MOIS[mm - 1] + ' ' + am, nuit: 0, dim: 0, sem: 0, ind_nuit: 0, nbDep: 0, nonDep: 0, gardesDim: 0, gardes: 0, ok: false };
+  const fer = new Set([...salFeries(am), ...salFeries(am + 1)]), ini = mesInitiales();
+  const [ast, gn] = await Promise.all([api('astr').then(x => x.lignes || []).catch(() => null), chargerGN().catch(() => null)]);
+  if(ast){
+    ast.filter(x => String(x.date).startsWith(cle)).forEach(x => {
+      if(!x.debut || !(x.minutes > 0)){ r.nonDep++; return; }
+      r.nbDep++;
+      const [hd, md] = x.debut.split(':').map(Number); let t = dloc(x.date); t.setHours(hd, md, 0, 0);
+      for(let k = 0; k < x.minutes; k++){   // minute par minute : nuit 21h → 6h30, sinon dimanche / férié, sinon semaine
+        const h = t.getHours() + t.getMinutes() / 60, j = isoL(t);
+        if(h >= 21 || h < 6.5) r.nuit++; else if(t.getDay() === 0 || fer.has(j)) r.dim++; else r.sem++;
+        if(h >= 21 || h < 6) r.ind_nuit++;
+        t = new Date(t.getTime() + 60000);
+      }
+    });
+    r.ok = true;
+  }
+  if(gn && gn.jours){
+    Object.keys(gn.jours).filter(j => j.startsWith(cle)).forEach(j => {
+      if((gn.jours[j].G || []).includes(ini)){ r.gardes++; if(dloc(j).getDay() === 0 || fer.has(j)) r.gardesDim++; }
+    });
+    r.gnDebut = (Object.keys(gn.jours).sort()[0] || '');
+  }
+  r.couvert = cle >= '2026-12';   // le portail note les déplacements depuis le 21/12/2026
+  return r;
+}
+
+function salVerifier(b, c){
+  const P = [], q = b.quotite || 1, L = k => b.lignes.filter(x => x.cle === k && !x.rappel), un = k => L(k)[0];
+  const qu = (t, d) => P.push({ s: 'q', t, d }), ok = (t, d) => P.push({ s: 'ok', t, d }), ko = (t, d) => P.push({ s: 'ko', t, d }), info = (t, d) => P.push({ s: 'info', t, d });
+  const ti = un('TI'), ir = un('IR'), nbi = un('NBI');
+  // 1. traitement et taux horaire
+  let taux = null;
+  if(ti && ir && ti.montant && ir.montant){
+    taux = (ti.montant + ir.montant) / (130 * q);
+    if(b.inm && b.point){ const att = b.inm * b.point * q; (Math.abs(att - ti.montant) <= .05 ? ok : ko)('Traitement indiciaire', `INM ${b.inm} × point ${String(b.point).replace('.', ',')}${q !== 1 ? ' × ' + Math.round(q * 100) + ' %' : ''} = ${salE(att)} · bulletin ${salE(ti.montant)}`); }
+    if(nbi && nbi.base && b.point){ const att = nbi.base * b.point; (Math.abs(att - nbi.montant) <= .05 ? ok : ko)('Bonification indiciaire (NBI)', `${nbi.base} points × ${String(b.point).replace('.', ',')} = ${salE(att)} · bulletin ${salE(nbi.montant)}`); }
+    const attIR = .01 * (ti.montant + (nbi ? nbi.montant : 0)); (Math.abs(attIR - ir.montant) <= .05 ? ok : ko)('Indemnité de résidence', `1 % de ${salE(ti.montant + (nbi ? nbi.montant : 0))} = ${salE(attIR)} · bulletin ${salE(ir.montant)}`);
+    info('Ton taux horaire', `(traitement ${salE(ti.montant)} + résidence ${salE(ir.montant)}) ÷ 162,5 h = <b>${salE(taux / 1.25)}</b> de l'heure ; heures « -14H » × 1,25 = <b>${salE(taux)}</b>, nuit × 2 = ${salE(taux * 2)}, dimanche / férié × 5/3 = ${salE(taux * 5 / 3)}`);
+  }else{
+    const t = b.lignes.find(x => /14$/.test(x.cle) && !x.rappel && x.taux);
+    if(t) taux = t.taux;
+    info('Taux horaire', 'Traitement ou indemnité de résidence non lus : les taux sont seulement comparés entre eux.');
+  }
+  // 2. lignes d'heures (astreintes, interventions, HSP) : heures × taux = montant, et bon taux
+  const coef = { AST14: 1, INT14: 1, HSP14: 1, AST14P: 1.27 / 1.25, INT14P: 1.27 / 1.25, HSP14P: 1.27 / 1.25, INTN: 2, INTD: 5 / 3, HSPD: 5 / 3 };
+  b.lignes.filter(x => coef[x.cle]).forEach(x => {
+    const d = [];
+    if(x.rappel) return info(x.lib, `Rattrapage du mois ${x.rappel.slice(5)}/${x.rappel.slice(0, 4)} : ${salE(x.montant)}${x.montant < 0 ? ' (repris)' : ''}`);
+    let bon = true;
+    if(x.min != null && x.taux && x.montant != null){
+      // les heures sont arrondies à la minute sur le bulletin (3h07 = 3,125 h) : une minute d'écart est tolérée
+      const calc = Math.round(x.min / 60 * x.taux * 100) / 100, hPay = Math.abs(x.montant) / x.taux * 60;
+      if(Math.abs(hPay - x.min) > 1.01 && Math.abs(calc - Math.abs(x.montant)) > .03){ bon = false; d.push(`${salH(x.min)} × ${salT(x.taux)} = ${salE(calc)}, le bulletin dit ${salE(Math.abs(x.montant))}`); }
+      else d.push(`${salH(x.min)} × ${salT(x.taux)} = ${salE(Math.abs(x.montant))}${x.montant < 0 ? ' (retenue)' : ''}`);
+    }else d.push('Ligne mal lue : compare-la avec ton bulletin.');
+    if(taux && x.taux && !x.rappel){
+      const att = taux * coef[x.cle];
+      if(Math.abs(att - x.taux) > .006){ bon = false; d.push(`taux attendu ${salT(att)}`); }
+    }
+    (bon ? ok : ko)(x.lib.replace(/\s*-\s*\d{1,3}\s*[:h]\s*\d{2}/, ''), d.join(' · '));
+  });
+  // 3. seuil de 14 h dans le mois
+  const tot = ['AST14', 'INT14', 'INTN', 'INTD'].reduce((s, k) => s + L(k).reduce((a, x) => a + (x.min || 0), 0), 0);
+  if(tot > 14 * 60 && !L('AST14P').length && !L('INT14P').length)
+    qu('Plus de 14 h d\'astreinte dans le mois', `${salH(tot)} payées, toutes au tarif « -14H » (× 1,25). Au-delà de 14 h, le tarif « +14H » (× 1,27) devrait s'appliquer : quelques euros d'écart. Question à poser au bureau du personnel.`);
+  // 4. comparaison avec ce que tu as noté dans le portail
+  if(c){
+    const lig = (k) => L(k).reduce((a, x) => a + (x.min || 0), 0);
+    if(!c.couvert || !c.ok) info(`Tes déplacements de ${c.lib}`, c.couvert ? 'Le portail n\'a pas pu les lire (connexion ?).' : `Le portail note les déplacements depuis le 21/12/2026 : pas de comparaison possible pour ${c.lib}. Elle se fera dès le bulletin de janvier 2027 (pour décembre, partiellement) et complètement à partir de celui de février 2027.`);
+    else{
+      const tol = 15 + 30 * c.nbDep, cmp = (t, noté, payé, ligne) => {
+        if(!noté && !payé) return;
+        const e = payé - noté, d = `noté dans le portail ${salH(noté)} · payé ${salH(payé)} (${ligne})`;
+        if(Math.abs(e) <= tol) ok(t, d);
+        else ko(t, d + (e < 0 ? ` : il manque ${salH(-e)}. Elles peuvent arriver sur un bulletin suivant avec « (${c.cle.slice(5)}/${c.cle.slice(0, 4)}) » ; sinon, en parler à la cadre.` : ` : ${salH(e)} de plus que noté (déplacement oublié dans le portail ?).`));
+      };
+      info(`Ton activité de ${c.lib} (portail)`, `${c.nbDep} déplacement${c.nbDep > 1 ? 's' : ''} noté${c.nbDep > 1 ? 's' : ''} (${salH(c.nuit + c.dim + c.sem)}), ${c.nonDep} astreinte${c.nonDep > 1 ? 's' : ''} sans déplacement, ${c.gardes} garde${c.gardes > 1 ? 's' : ''} dont ${c.gardesDim} un dimanche ou un férié.`);
+      cmp('Déplacements de nuit (21h → 6h30)', c.nuit, lig('INTN'), 'Intervention nuit');
+      cmp('Déplacements le dimanche ou un férié', c.dim, lig('INTD'), 'Interv. dim. et jours fériés');
+      cmp('Déplacements de jour en semaine', c.sem, lig('AST14'), 'Astreintes -14H');
+      if(c.nonDep || L('INT14').length) info('Astreintes sans déplacement', `« Intervention -14H » : ${salH(lig('INT14'))} payées pour ${c.nonDep} astreinte${c.nonDep > 1 ? 's' : ''} sans déplacement notée${c.nonDep > 1 ? 's' : ''}. Calculées par l'administration : non recalculées ici.`);
+      if(c.gardesDim){ const u = L('IDIM').reduce((a, x) => a + (x.base || 0), 0), att = 12 * c.gardesDim;
+        (Math.abs(u - att) < .5 ? ok : ko)('Indemnité dimanche et férié (gardes)', `${c.gardesDim} garde${c.gardesDim > 1 ? 's' : ''} de 12 h un dimanche ou un férié = ${att} h × 8,10 € = ${salE(att * 8.1)} · bulletin ${u} h${u < att ? ' (peut arriver plus tard avec « (MM/AAAA) »)' : ''}`); }
+    }
+  }
+  // 5. petites indemnités et primes : calcul de la ligne + rappel de la règle
+  const ind = (k, t, pu, regle) => L(k).forEach(x => {
+    if(x.base == null || x.montant == null) return info(t, 'Ligne mal lue : compare-la avec ton bulletin.');
+    const att = Math.round(x.base * pu * 100) / 100;
+    (Math.abs(att - x.montant) <= .03 ? ok : ko)(t, `${String(x.base).replace('.', ',')} × ${salE(pu)} = ${salE(att)}${Math.abs(att - x.montant) > .03 ? ', bulletin ' + salE(x.montant) : ''} · ${regle}`);
+  });
+  ind('IDIM', 'Indemnité dimanche et férié', 8.1, 'par heure travaillée un dimanche ou un férié');
+  ind('INUIT', 'Indemnité de nuit', 2, `par heure travaillée entre 21h et 6h${c && c.couvert && c.ok ? ` (déplacements notés : ${salH(c.ind_nuit)} dans cette plage)` : ''}`);
+  ind('IPEN', 'Travaux pénibles', .8, `par jour travaillé : vérifie que ${L('IPEN')[0] ? String(L('IPEN')[0].base).replace('.', ',') : '…'} = ton nombre de jours travaillés en ${c ? c.lib : 'mois précédent'}`);
+  const pa = un('PASS'); if(pa) info('Prime d\'assiduité', `${salE(pa.montant)} : versée en janvier, entière sans aucune absence, moitié avec 1 jour d'absence, rien à partir de 3 jours.`);
+  else if(b.mois === 1) info('Prime d\'assiduité', 'Pas de prime d\'assiduité sur ce bulletin de janvier : normal seulement s\'il y a eu au moins 3 jours d\'absence dans l\'année.');
+  const ps = un('PSERV'); if(ps) info('Prime de service', `${salE(ps.montant)} : acompte en juillet, solde en décembre.`);
+  else if(b.mois === 12) info('Prime de service', 'Le solde de la prime de service est attendu en décembre : pas trouvé sur ce bulletin.');
+  const an = un('PANC'); if(an) info('Prime d\'ancienneté', `${salE(an.montant)} : versée une fois par an, en novembre.`);
+  b.lignes.filter(x => x.rappel && !coef[x.cle]).forEach(x => info(x.lib, `Rattrapage du mois ${x.rappel.slice(5)}/${x.rappel.slice(0, 4)} : ${salE(x.montant)}`));
+  return P;
+}
+
+async function salTraiter(f){
+  const z = $('#sal-z'), etat = t => { z.innerHTML = `<div class="vide">${t}</div>`; };
+  etat('Lecture du bulletin sur ton téléphone…');
+  try{
+    const pdf = /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name);
+    const rangs = pdf ? await salLirePdf(new Uint8Array(await f.arrayBuffer()))
+      : await salLirePhoto(f, p => etat(`Lecture de la photo sur ton téléphone… ${p} %<br><small>La photo n'est envoyée nulle part.</small>`));
+    const b = salAnalyserLignes(rangs); rangs.length = 0;
+    if(!b.mois || !b.lignes.length){ SAL = null; z.innerHTML = `<div class="msg">Je n'ai pas reconnu de bulletin de salaire${pdf ? '' : ' sur cette photo. Reprends-la bien à plat, de face, droite et nette, ou utilise le PDF'}.</div>`; return; }
+    const cmp = await salComparer(b).catch(() => null);
+    SAL = { b, cmp, src: pdf ? 'pdf' : 'photo' };
+    if((location.hash.slice(1) || '').split('/')[0] === 'salaire') salRendu();
+    else SAL = null;
+  }catch(e){ SAL = null; z.innerHTML = `<div class="msg">${esc(e.message || 'Lecture impossible')}</div>`; }
+}
+
+function salRendu(){
+  const z = $('#sal-z'); if(!z || !SAL) return;
+  const { b, cmp, src } = SAL, P = salVerifier(b, cmp), nKo = P.filter(p => p.s === 'ko').length;
+  const pas = { ok: ['✓', '102,187,106'], ko: ['!', '255,167,38'], q: ['?', '66,165,245'], info: ['i', '120,144,156'] };
+  const ligne = p => `<div class="sal-p" style="--c:${pas[p.s][1]}"><span class="sal-i">${pas[p.s][0]}</span><div><b>${esc(p.t)}</b><small>${p.d}</small></div></div>`;
+  z.innerHTML = `<div class="sal-verdict" style="--c:${nKo ? '255,167,38' : '102,187,106'}">
+      <div class="sal-mois">Bulletin de ${MOIS[b.mois - 1]} ${b.an}${cmp ? ` · paie ton activité de ${cmp.lib}` : ''}</div>
+      <div class="sal-gros">${nKo ? `${nKo} point${nKo > 1 ? 's' : ''} à vérifier` : 'Tout est juste'}</div>${P.some(p => p.s === 'q') ? '<small>+ une question à poser (voir plus bas)</small><br>' : ''}
+      <small>${src === 'photo' ? 'Lu sur une photo : si un chiffre paraît faux, vérifie d\'abord la lecture sur ton bulletin (le PDF est plus sûr).' : 'Lu dans le PDF.'}</small></div>
+    ${nKo ? `<h3 class="sal-h">À vérifier</h3>${P.filter(p => p.s === 'ko').map(ligne).join('')}` : ''}
+    ${P.some(p => p.s === 'q') ? `<h3 class="sal-h">Question à poser</h3>${P.filter(p => p.s === 'q').map(ligne).join('')}` : ''}
+    <h3 class="sal-h">Juste</h3>${P.filter(p => p.s === 'ok').map(ligne).join('') || '<div class="calc-note">—</div>'}
+    <h3 class="sal-h">À savoir</h3>${P.filter(p => p.s === 'info').map(ligne).join('')}
+    <button class="bouton-plein" style="margin-top:16px;background:var(--carte2)" onclick="SAL=null;afficher()">Effacer et vérifier un autre bulletin</button>
+    <div class="calc-note" style="margin-top:10px">Ce contrôle est une aide entre collègues : en cas de doute, le bureau du personnel fait foi. Rien n'a été envoyé ni gardé : tout disparaît en quittant cette page.</div>`;
+}
+
+function vueSalaire(C){
+  barre('Vérifie ton salaire', 'Ton bulletin, lu sur ton téléphone', true);
+  C.innerHTML = `<div class="sal-secret">${ico('cle')}<div><b>Ton bulletin ne quitte pas ton téléphone.</b><small>Il est lu ici, sur l'appareil, puis effacé en quittant la page. Il n'est ni envoyé, ni enregistré : ni la cadre, ni les administrateurs, ni personne d'autre ne le voit. Les écarts trouvés ne sont montrés qu'à toi.</small></div></div>
+    <input type="file" id="sal-pdf" accept="application/pdf,.pdf" hidden><input type="file" id="sal-photo" accept="image/*" hidden>
+    <div id="sal-z">
+      <button class="bouton-plein" style="padding:18px 0;font-size:18px" onclick="$('#sal-pdf').click()">📄 Choisir le PDF de mon bulletin</button>
+      <button class="bouton-plein" style="margin-top:10px;padding:16px 0;background:var(--carte2)" onclick="$('#sal-photo').click()">📷 Photographier mon bulletin</button>
+      <div class="calc-note" style="margin-top:12px">Le <b>PDF</b> est le plus sûr. Pour une <b>photo</b> : bulletin à plat, de face, droit et net (le lecteur de photo se télécharge la première fois, la photo reste sur ton téléphone).<br><br>
+      Le bulletin du mois <b>M</b> paie les astreintes et les gardes du mois <b>M-1</b> : celui de février contrôle ce que tu as noté en janvier dans « Mes astreintes ».</div>
+    </div>`;
+  ['#sal-pdf', '#sal-photo'].forEach(s => $(s).onchange = e => { const f = e.target.files[0]; e.target.value = ''; if(f) salTraiter(f); });
+  if(SAL) salRendu();
+}
+
 // ---------- Calculatrice simple (21/12/2026) : + − × ÷, parenthèses, %, sans eval ----------
 const CALC = { e: '', h: '' };
 function calcEval(x){
